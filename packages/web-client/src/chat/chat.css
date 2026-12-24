@@ -1,0 +1,127 @@
+/*
+ * The Chat pane (SYS-platform-beta/client-chat-pane). Skin tokens only (--surface, --border, --text, ...), so every skin
+ * colours it; placement is the same in every skin, like layout.css.
+ */
+.chat-win, .chat-drawer, .chat-dock { display: flex; flex-direction: column; min-width: 0; min-height: 0; font-family: var(--font-ui); color: var(--text); background: var(--surface); }
+
+/* desktop: the floating window. Under the term overlays (5) and the menu (10), over the terminal. */
+.chat-win { position: fixed; z-index: 4; border: 1px solid var(--border-strong); border-radius: 3px; box-shadow: 0 12px 30px rgb(0 0 0 / .6); overflow: hidden; }
+.chat-title, .chat-dhead { flex: none; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 10px; border-bottom: 1px solid var(--border); }
+.chat-title { height: 28px; cursor: move; user-select: none; touch-action: none; }
+.chat-title .t, .chat-dhead .t { flex: 1; font: 400 14px var(--font-display); letter-spacing: .08em; color: var(--accent); }
+.chat-btn { flex: none; font: 500 12px var(--font-ui); color: var(--text-mute); background: none; border: 1px solid transparent; border-radius: 3px; padding: 2px 8px; cursor: pointer; }
+.chat-btn:hover, .chat-btn:focus-visible { color: var(--text); border-color: var(--border); }
+.chat-btn[aria-pressed="true"] { color: var(--text); border-color: var(--border-strong); }
+.chat-grip { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; touch-action: none;
+  background: linear-gradient(135deg, transparent 55%, var(--text-mute) 55%, var(--text-mute) 63%, transparent 63%, transparent 75%, var(--text-mute) 75%, var(--text-mute) 83%, transparent 83%); opacity: .7; }
+
+/* tabs */
+/* one line that scrolls sideways (owner s434): the strip draws its own bottom line so the picked tab still covers it */
+.chat-tabbar { flex: none; position: relative; min-width: 0; display: flex; align-items: stretch; }
+.chat-tabs { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: nowrap; gap: 3px 4px; padding: 6px 8px 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain;
+  background: linear-gradient(var(--border), var(--border)) left bottom / 100% 1px no-repeat; }
+.chat-tabs::-webkit-scrollbar { display: none; }
+.chat-tabwrap { flex: none; display: inline-flex; align-items: stretch; }
+/* an end with more tabs past it: a fade over the cut-off tab, an arrow, and a dot when a hidden tab has new lines */
+.chat-tabmore { position: absolute; top: 0; bottom: 1px; z-index: 1; display: flex; align-items: center; justify-content: center; width: 30px; padding: 0; font: 700 17px/1 var(--font-ui); color: var(--text); border: 0; cursor: pointer; }
+.chat-tabmore[data-side="left"] { left: 0; background: linear-gradient(to right, var(--surface) 55%, transparent); padding-right: 8px; }
+.chat-tabmore[data-side="right"] { right: 30px; background: linear-gradient(to left, var(--surface) 55%, transparent); padding-left: 8px; }
+.chat-tabmore:hover { color: var(--accent); }
+.chat-tabmore .dot { position: absolute; top: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.chat-tabmore[data-side="left"] .dot { left: 4px; }
+.chat-tabmore[data-side="right"] .dot { right: 4px; }
+.chat-tabwrap[data-first-person] { margin-left: 6px; padding-left: 8px; border-left: 1px solid var(--border); }
+.chat-tab { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 4px; font: 500 12px var(--font-ui); color: var(--text-mute); background: none; border: 1px solid transparent; border-bottom: 0; border-radius: 3px 3px 0 0; cursor: pointer; white-space: nowrap; }
+.chat-tab[aria-selected="true"] { color: var(--text); background: var(--surface-2); border-color: var(--border-strong); }
+.chat-tab[data-muted] { opacity: .55; text-decoration: line-through; text-decoration-color: var(--text-mute); }
+.chat-tab .at { color: var(--text-mute); margin-right: -3px; }
+.chat-tab .n, .chat-chip .n { min-width: 16px; padding: 0 5px; border-radius: 8px; font: 700 11px var(--font-ui); line-height: 16px; text-align: center; color: var(--accent-text); background: var(--accent); text-decoration: none; }
+.chat-tabx { flex: none; padding: 0 4px; font: 500 13px var(--font-ui); line-height: 1; color: var(--text-mute); background: none; border: 0; cursor: pointer; }
+.chat-tabx:hover, .chat-tabx:focus-visible { color: var(--text); }
+/* the strip's + (owner s641): opens a person's tab by name; it sits past the scroller so it never scrolls away */
+.chat-tabadd { flex: none; display: flex; align-items: center; justify-content: center; width: 30px; padding: 6px 0 0; color: var(--text-mute); background: linear-gradient(var(--border), var(--border)) left bottom / 100% 1px no-repeat; border: 0; cursor: pointer; }
+.chat-tabadd:hover, .chat-tabadd:focus-visible, .chat-tabadd[aria-expanded="true"] { color: var(--accent); }
+.chat-ask { flex: none; display: flex; align-items: center; gap: 6px; margin: 6px 8px 0; font: 500 12px var(--font-ui); color: var(--text-mute); }
+.chat-ask label { flex: none; }
+.chat-ask input { flex: 1; min-width: 0; height: 26px; padding: 0 8px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 3px; font: 400 13px var(--font-mono); outline: 0; }
+.chat-ask input:focus { border-color: var(--focus); }
+.chat-ask .chat-btn[data-primary] { color: var(--text); border-color: var(--border-strong); }
+.chat-ask .chat-btn:disabled { opacity: .5; cursor: default; }
+
+/* the log: the only scroller */
+.chat-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px 10px; font: 400 13px/1.45 var(--font-mono); scrollbar-width: thin; }
+.chat-empty { margin: 4px 0; font: 400 12px var(--font-ui); color: var(--text-mute); }
+.chat-line { position: relative; padding-right: 4px; overflow-wrap: anywhere; white-space: pre-wrap; border-radius: 2px; }
+/* Time gutter (owner s643, chat-line-timestamps, candidate D): 24-hour local time on the first line of each minute; wrapped
+   text lines up under the text, not the time. Seconds are in the line's hover tooltip. */
+.chat-line { display: grid; grid-template-columns: 5ch minmax(0, 1fr); column-gap: 8px; }
+.chat-line .ts { color: var(--text-mute); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; user-select: none; }
+.chat-line .cl-body { min-width: 0; }
+/* Speaker names read semi-bold in every skin but ANSI (the plain terminal look); your own lines stay plain (no span). */
+.chat-line .who { font-weight: 600; }
+[data-skin="ansi"] .chat-line .who { font-weight: inherit; }
+.chat-line:hover, .chat-line[data-picked] { background: rgb(127 127 127 / .12); }
+.chat-line .chip { display: inline-block; margin-right: 6px; padding: 0 4px; border-radius: 2px; font: 600 10px var(--font-ui); letter-spacing: .04em; text-transform: uppercase; vertical-align: 1px; color: var(--bg); background: var(--text-mute); white-space: nowrap; }
+.chat-line[data-ch="room"] { color: var(--text); }
+.chat-line[data-ch="gossip"] { color: var(--npc); } .chat-line[data-ch="gossip"] .chip { background: var(--npc); }
+.chat-line[data-ch="auction"] { color: var(--exit); } .chat-line[data-ch="auction"] .chip { background: var(--exit); }
+.chat-line[data-ch="broadcast"] { color: var(--warn); } .chat-line[data-ch="broadcast"] .chip { background: var(--warn); }
+.chat-line[data-ch="gang"] { color: var(--ok); } .chat-line[data-ch="gang"] .chip { background: var(--ok); }
+.chat-line[data-ch="telepath"] { color: color-mix(in srgb, var(--pool) 65%, var(--text)); } .chat-line[data-ch="telepath"] .chip { background: var(--pool); color: #fff; }
+.chat-line[data-ch="sysop"] { color: var(--accent); } .chat-line[data-ch="sysop"] .chip { background: var(--accent); color: var(--accent-text); }
+.chat-line[data-mine] .tx { opacity: .8; }
+/* Ignore and Report: shown on hover, on a tapped line, and to the keyboard */
+.chat-acts { position: absolute; top: 1px; right: 4px; display: flex; gap: 4px; }
+.chat-report { margin: 0; padding: 0 6px; font: 500 11px/16px var(--font-ui); color: var(--text-mute); background: var(--surface); border: 1px solid var(--border); border-radius: 3px; cursor: pointer; opacity: 0; }
+.chat-line:hover .chat-report, .chat-line[data-picked] .chat-report, .chat-report:focus-visible { opacity: 1; }
+.chat-report:hover { color: var(--text); border-color: var(--border-strong); }
+
+/* the send row */
+.chat-send { flex: none; display: flex; align-items: center; gap: 6px; margin: 6px 8px 8px; padding: 0 8px; height: 32px; background: var(--bg); border: 1px solid var(--border); border-radius: 3px; font: 400 13px var(--font-mono); }
+.chat-send:focus-within { border-color: var(--focus); }
+.chat-send .pre { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--accent); }
+.chat-send input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--text); font: inherit; }
+.chat-send input::placeholder { color: var(--text-mute); opacity: .85; }
+.chat-send .go { flex: none; font: 500 11px var(--font-ui); color: var(--text-mute); }
+/* a tab's hint where its box would be (Broadcast before a channel): plain text, not a field (owner s803) */
+.chat-hint { flex: none; margin: 4px 10px 8px; font: 400 12.5px/1.35 var(--font-ui); color: var(--text-mute); }
+.chat-win .chat-send, .chat-win .chat-hint { margin-bottom: 12px; margin-right: 14px; }
+
+/* the desktop top bar's button */
+
+/* phone: the Chat button over the game text's corner, and the drawer */
+.chat-chip { position: absolute; right: 8px; bottom: 6px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 64px; justify-content: center; padding: 4px 14px; font: 600 13px var(--font-ui); color: var(--accent); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 22px; box-shadow: 0 2px 8px rgb(0 0 0 / .4); }
+/* upright: the button at the command bar's right end, so it never covers game text (phone-chat-bubble-covers-table-end, owner pick s815) */
+.ph .cmd .chat-chip { position: static; flex: none; align-self: center; margin: 0 2px 0 2px; min-height: 44px; padding: 4px 12px; box-shadow: none; }
+.chat-drawer { position: fixed; left: 0; right: 0; bottom: 0; height: 38%; z-index: 12; border-top: 2px solid var(--border-strong); border-radius: 10px 10px 0 0; box-shadow: 0 -10px 30px rgb(0 0 0 / .55); padding-bottom: env(safe-area-inset-bottom); }
+.ph[data-keyboard="1"] .chat-drawer { height: max(38%, 210px); padding-bottom: 0; }
+/* sideways: over the right-hand column, so the game text stays in view */
+.ph[data-phone="landscape"] .chat-drawer { left: auto; top: 0; width: min(340px, 50%); height: auto; border-top: 0; border-left: 2px solid var(--border-strong); border-radius: 10px 0 0 10px; }
+.chat-dhead { min-height: 46px; }
+.chat-drawer .chat-btn { min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 13.5px; }
+.chat-drawer .chat-tabs { padding-top: 4px; }
+.chat-drawer .chat-tabmore { width: 44px; font-size: 22px; }
+.chat-drawer .chat-tab { padding: 6px 10px 7px; font-size: 13.5px; min-height: 44px; }
+.chat-drawer .chat-tabx { min-width: 44px; min-height: 44px; font-size: 16px; }
+.chat-drawer .chat-tabadd { width: 44px; min-height: 44px; padding-top: 4px; }
+.chat-drawer .chat-tabmore[data-side="right"] { right: 44px; }
+.chat-drawer .chat-ask input { height: 44px; font-size: 16px; }
+.chat-drawer .chat-log { font-size: 13.5px; }
+/* a phone has no hover: Report shows on the tapped line only, and is not there to be tapped by mistake before */
+:is(.chat-drawer, .vlp-leaf) .chat-report { visibility: hidden; }
+/* Phone drawer, and the Chat leaf of a Lazarus phone (s643 live check): a picked line's 44 px Ignore and Report would cover its text as an overlay, so there they sit in flow on
+   its own row under the line, right-aligned. Only the picked line grows; every other line keeps its full-width wrap. */
+:is(.chat-drawer, .vlp-leaf) .chat-line[data-picked] .chat-acts { position: static; justify-content: flex-end; gap: 8px; margin: 4px 0 2px; }
+:is(.chat-drawer, .vlp-leaf) .chat-line[data-picked] .chat-report { visibility: visible; opacity: 1; min-height: 44px; padding: 0 14px; font-size: 13px; }
+.chat-drawer .chat-send { height: 50px; padding-right: 2px; }
+.chat-drawer .chat-send input { font-size: 16px; }
+.chat-go { flex: none; min-height: 44px; padding: 0 14px; }
+
+/* VT323 (ansi) is a narrow pixel face: it needs a bigger size to read the same */
+[data-skin="ansi"] .chat-tab { font-size: 16px; padding: 2px 7px 3px; }
+[data-skin="ansi"] .chat-tab .n, [data-skin="ansi"] .chat-chip .n { font-size: 14px; line-height: 15px; }
+[data-skin="ansi"] .chat-log { font-size: 17px; line-height: 1.3; }
+[data-skin="ansi"] .chat-line .chip { font-size: 13px; }
+[data-skin="ansi"] .chat-hint, [data-skin="ansi"] .chat-btn, [data-skin="ansi"] .chat-report, [data-skin="ansi"] .chat-empty { font-size: 15px; }
+[data-skin="ansi"] .chat-send { font-size: 17px; }
+[data-skin="ansi"] .chat-send .go { font-size: 14px; }

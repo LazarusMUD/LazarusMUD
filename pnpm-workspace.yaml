@@ -1,0 +1,15 @@
+packages:
+  - "packages/*"
+allowBuilds:
+  esbuild: true
+  # 13 ships a prebuilt file for every platform we support in the package itself and has no install script: never compile it.
+  better-sqlite3: false
+# Dev-only: vite 8 resolves its optional esbuild peer to 0.27.x (GHSA-g7r4-m6w7-qqqr, fixed in 0.28.1). dev-deps-major s342.
+overrides:
+  esbuild: ^0.28.1
+  # Dev-only (Portal, 2026-12-18): @stryker-mutator/core 10.x pins minimatch ~10.2 (GHSA-c859-jr93-m5j4, GHSA-g3hv-75wg-m249,
+  # fixed in 11.0.8) and typed-rest-client ~2.3 pulls qs 6.15 (GHSA-4mjr, -6pq8, -q8mj, -x5fp; fixed in 6.16.1).
+  "@stryker-mutator/core>minimatch": ^11.0.8
+  qs: ^6.16.1
+  # Dev-only: vite 8.3.6 dev server RCE (GHSA-p4f5-76q4-ffq7, fixed in 8.3.7). One vite for every package, vitest's peer included.
+  vite: ~8.3.8

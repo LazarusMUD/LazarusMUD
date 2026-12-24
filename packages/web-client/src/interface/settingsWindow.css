@@ -1,0 +1,48 @@
+/* SYS-platform-beta/v15-settings-one-window (M1): the one Settings window under Lazarus. It reuses the Automation window's
+   two-pane frame (.automation-panes, .settings-nav, .settings-pane in layout.css), so every theme's styling carries over. */
+.settings-window .settings-nav { overflow-y: auto; }
+
+/* A place drawn inside the window: the old window's card chrome stands aside. */
+.settings-window .sw-embed { display: flex; flex-direction: column; gap: 14px; width: auto; max-width: none; padding: 0; border: 0; background: none; box-shadow: none; }
+.settings-window .sw-embed .rows { max-height: none; overflow: visible; }
+.settings-window .sw-embed .card-btns { justify-content: flex-start; }
+.settings-window .settings.sv.sw-embed { position: static; inset: auto; min-width: 0; }
+
+/* Automation keeps its own list of sections inside its place. */
+.settings-window .sw-inner { flex: 1; min-height: 0; display: flex; margin: -22px -28px; }
+
+/* The places in a row of tabs across the top (owner pick c, s712); the body stacks under it. */
+.settings-window.sw-tabs .automation-body { flex-direction: column; }
+.settings-window .settings-nav.sw-tabs { width: auto; flex-direction: row; flex-wrap: wrap; gap: 4px; padding: 8px 18px; border-right: 0; border-bottom: 1px solid var(--border, var(--kit-rule)); }
+.settings-window .settings-nav.sw-tabs .settings-nav-item { width: auto; padding: 9px 14px; }
+.settings-window .settings-nav.sw-tabs .settings-nav-item[aria-current="true"] { box-shadow: inset 0 -3px 0 var(--kit-mark); }
+.settings-window.sw-tabs .settings-pane:has(> .sw-inner) { padding: 0; }
+.settings-window.sw-tabs .sw-inner { margin: 0; }
+
+/* phone: a solid sheet (style guide: phone sheets are solid); the places drill in. */
+.settings-window.sw-phone .automation-body { flex-direction: column; }
+.settings-window .settings-nav.sw-list { width: auto; border-right: 0; }
+.settings-window .sw-list .settings-nav-item { grid-template-columns: 1fr auto; align-items: center; }
+.settings-window .sw-back { flex: none; }
+/* A phone inside a place: the back and Done buttons share the top row and the title (with Automation's who line,
+   phone-automation-who-line) takes the full width under them, so a one-word title such as the book's "Automation" never
+   runs under Done at 375. */
+.settings-window.sw-phone .automation-head:has(> .sw-back) { flex-wrap: wrap; row-gap: 8px; }
+.settings-window.sw-phone .automation-head:has(> .sw-back) > .automation-head-text { order: 3; flex: 1 0 100%; }
+.settings-window.sw-phone .automation-head:has(> .sw-back) > .sw-back + .automation-head-text + * { margin-left: auto; }
+
+/* SYS-platform-beta/v15-player-options: Game Options, grouped rows; the `set` word sits under each label, a rate under its switch. */
+.settings-window .game-options { display: flex; flex-direction: column; gap: 18px; }
+.settings-window .go-group h3 { margin: 0 0 8px; }
+.settings-window .go-row { display: flex; flex-direction: column; gap: 8px; }
+.settings-window .go-switch { display: flex; flex-direction: column; gap: 2px; }
+/* The set word under a switch lines up with its label text (box + gap), at the size the other rows' words get. */
+.settings-window .go-switch > small { padding-left: 19px; font-size: 12px; opacity: .7; }
+.settings-window .go-rate { margin-left: 19px; }
+.settings-window .go-rate input { width: 7em; }
+.settings-window .game-options code { font-family: var(--font-mono, monospace); }
+.settings-window .game-options small { font-size: 12px; }
+/* A phone: one column, and the 44 px tap row (screens.css) keeps the set word right under its switch. */
+.settings-window.sw-phone .game-options .go-rows { grid-template-columns: minmax(0, 1fr); }
+.settings-window.sw-phone .go-switch { gap: 0; }
+.settings-window.sw-phone .go-switch > small { margin-top: -12px; }

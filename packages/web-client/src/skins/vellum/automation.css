@@ -1,0 +1,97 @@
+/*
+ * The Automation window in the book (opened from Travel's "Automation…" and from Settings; SYS-platform-beta/vellum-travel,
+ * style guide §7.1 rule 6). Same window, same sections, same controls as Original's (AutomationSettings.tsx, SettingsCards.tsx):
+ * only the look changes. Drawn like Travel (travel.css): the title on a vermilion rule with the lapis initial, the section list a
+ * ruled ledger with the open section marked in vermilion, every group a rubric on its rule, the groups' boxes gone (rows on
+ * dotted rules instead), fields in the command line's field, the phone's Start From picks and section heads as the book's
+ * stamps and ledger. Every colour is a token from surfaces.css, so Slate and Dark need nothing here. Visual properties only.
+ * Gate: travelLook.test.ts covers this file's classes too.
+ */
+
+/* ---- the window: one page of the book, the title on the vermilion rule */
+[data-skin="vellum"] .term-overlay .card.automation-settings { background: var(--surface); }
+[data-skin="vellum"] .automation-head { border-bottom: 1.5px solid var(--verm); }
+/* :not(#_) outranks surfaces.css's shared window-title rule (see travel.css) */
+[data-skin="vellum"] .term-overlay :is(.automation-head h2, .card.automation-settings > p:first-child):not(#_) {
+  font: 700 30px/1.15 var(--vl-text); letter-spacing: 0; color: var(--ink); }
+[data-skin="vellum"] .term-overlay :is(.automation-head h2, .card.automation-settings > p:first-child)::first-letter { color: var(--lapis); font-size: 1.25em; }
+[data-skin="vellum"] .automation-head .hint, [data-skin="vellum"] .card.automation-settings > .hint { font-style: italic; color: var(--ink2); opacity: 1; }
+[data-skin="vellum"] .automation-body { border-top: 0; }
+
+/* ---- the section list: a ledger down the page's margin, a rule between it and the pane */
+[data-skin="vellum"] .automation-settings .settings-nav { background: none; border-right: 1px solid var(--rule); }
+[data-skin="vellum"] .automation-settings .settings-nav-item { border-radius: 0; border-bottom: 1px dotted var(--rule); }
+[data-skin="vellum"] .automation-settings .settings-nav-item[aria-current="true"] { background: color-mix(in srgb, var(--verm) 7%, transparent); box-shadow: inset 3px 0 0 var(--verm); }
+[data-skin="vellum"] .automation-settings .settings-nav-title { font: 700 17px/1.25 var(--vl-text); color: var(--ink); }
+[data-skin="vellum"] .automation-settings .settings-nav-item[aria-current="true"] .settings-nav-title { color: var(--vl-head); }
+[data-skin="vellum"] .automation-settings .settings-nav-sum { font: italic 500 13.5px/1.35 var(--vl-text); color: var(--ink2); opacity: 1; }
+[data-skin="vellum"] .automation-settings .settings-nav-fill { background: none; }
+
+/* ---- the pane: rubrics on their rule, the groups' boxes gone */
+[data-skin="vellum"] .automation-settings .settings-pane { background: var(--surface); }
+[data-skin="vellum"] .automation-settings .settings-pane-group h3 { margin: 14px 0 4px; padding: 0 0 3px; border-bottom: 1px solid var(--rule);
+  font: 700 17px/1.3 var(--vl-text); color: var(--vl-head); }
+[data-skin="vellum"] .automation-settings .settings-pane-box { padding: 6px 2px 10px; background: none; border: 0; border-radius: 0; box-shadow: none; }
+[data-skin="vellum"] .automation-settings :is(.settings-group h5, .settings-card-body h5) { font: italic 700 15px/1.3 var(--vl-text); color: var(--ink); }
+[data-skin="vellum"] .automation-settings :is(.hint, .settings-note, .settings-sub) { color: var(--ink2); opacity: 1; }
+[data-skin="vellum"] .automation-settings .settings-sub { font-style: italic; }
+[data-skin="vellum"] .automation-settings label { color: var(--ink); }
+
+/* fields: the command line's field */
+[data-skin="vellum"] .term-overlay .automation-settings :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+  color: var(--vl-field-ink); background: var(--vl-field); border: 1.5px solid var(--ink2); border-radius: 3px; font: 500 15px var(--vl-text); }
+[data-skin="vellum"] .term-overlay .automation-settings :is(input, select, textarea):focus-visible { outline: 2px solid var(--verm); outline-offset: 1px; }
+
+/* the HP and mana markers: the rail an ink rule, the figures in the stat line's mono */
+[data-skin="vellum"] .automation-settings .marker-rail { background: var(--vl-well); border: 1px solid var(--rule); border-radius: 2px; }
+[data-skin="vellum"] .automation-settings .marker-thumb { font-family: var(--vl-mono); border-radius: 3px; }
+[data-skin="vellum"] .automation-settings :is(.marker-legend, .marker-numbers, .line-mean) { font-family: var(--vl-text); color: var(--ink2); opacity: 1; }
+[data-skin="vellum"] .automation-settings .line-name { font: 700 15.5px var(--vl-text); color: var(--ink); }
+[data-skin="vellum"] .automation-settings :is(.line-hp, .line-val) { font-family: var(--vl-mono); color: var(--ink2); }
+[data-skin="vellum"] .automation-settings .marker-lines > * + * { border-top: 1px dotted var(--rule); }
+
+/* lists inside a pane (attack spells, heal list, stat goals): a ledger */
+[data-skin="vellum"] .automation-settings :is(.attack-spell-list, .heal-list, .travel-statgoals, .travel-items) > *, [data-skin="vellum"] .automation-settings .travel-statgoal { border-bottom: 1px dotted var(--rule); border-radius: 0; background: none; }
+
+/* ---- Start From: the menu a stamp; the phone's picks as door stamps, not pills */
+[data-skin="vellum"] .automation-settings .settings-menu-list { background: var(--surface); border: 1px solid var(--border-strong); box-shadow: var(--vl-shadow); }
+[data-skin="vellum"] .automation-settings .settings-menu-item { font: 600 15px var(--vl-text); color: var(--ink); }
+[data-skin="vellum"] .automation-settings .settings-menu-item:is(:hover, :focus-visible) { background: var(--vl-hover); }
+[data-skin="vellum"] .automation-settings .settings-menu-tick { color: var(--verm); }
+[data-skin="vellum"] .automation-settings .settings-presets { padding: 8px 0 10px; background: none; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; }
+[data-skin="vellum"] .automation-settings .settings-chip { padding: 6px 12px; font: 600 14.5px/1.2 var(--vl-lab); color: var(--ink);
+  background: var(--vl-stamp); border: 1px solid var(--rule); border-radius: 3px; }
+[data-skin="vellum"] .automation-settings .settings-chip:hover { background: var(--vl-hover); border-color: var(--ink2); }
+[data-skin="vellum"] .automation-settings .settings-chip:is([aria-pressed="true"], [aria-checked="true"], .on) { color: var(--vl-fill-ink); background: var(--vl-fill); border-color: var(--vl-fill); }
+
+/* ---- the phone: the sections a ledger of rubric heads, opened in place */
+[data-skin="vellum"] .automation-settings .settings-cards { gap: 0; }
+[data-skin="vellum"] .automation-settings .settings-card { background: none; border: 0; border-bottom: 1px dotted var(--rule); border-radius: 0; box-shadow: none; }
+[data-skin="vellum"] .automation-settings .settings-card-head { padding: 10px 6px 10px 10px; }
+[data-skin="vellum"] .automation-settings .settings-card-title { font: 700 18px/1.25 var(--vl-text); color: var(--vl-head); }
+[data-skin="vellum"] .automation-settings .settings-card-sum { font: italic 500 14px/1.35 var(--vl-text); color: var(--ink2); opacity: 1; }
+[data-skin="vellum"] .automation-settings .settings-card-chev { color: var(--vl-head); }
+[data-skin="vellum"] .automation-settings .settings-card-body { padding: 0 2px 12px; }
+[data-skin="vellum"] .automation-settings > .card-btns { padding-top: 10px; border-top: 1px solid var(--rule); }
+[data-skin="vellum"] .automation-settings .settings-card[data-open="1"] .settings-card-head { background: color-mix(in srgb, var(--verm) 7%, transparent); border-bottom: 1px solid var(--rule); box-shadow: inset 3px 0 0 var(--verm); }
+[data-skin="vellum"] .automation-settings .settings-card-head:hover { background: var(--vl-hover); }
+
+/* small print: group summaries, the preset line, the stopped-by note, the coins rule */
+[data-skin="vellum"] .automation-settings :is(.settings-group-sum, .settings-presets-state) { font: italic 500 13.5px/1.35 var(--vl-text); color: var(--ink2); opacity: 1; }
+[data-skin="vellum"] .automation-settings .marker-refuse { font: italic 600 13px var(--vl-text); }
+[data-skin="vellum"] .automation-settings .marker-refuse.on { color: var(--danger); background: none; padding: 0 0 0 8px; border-left: 2px solid var(--danger); border-radius: 0; }
+[data-skin="vellum"] .automation-settings .coins-leave > summary { font: 700 15px var(--vl-text); color: var(--vl-head); }
+[data-skin="vellum"] .automation-settings .travel-limit { font: italic 500 13.5px var(--vl-text); color: var(--ink2); }
+/* party-join-immediately: the invite rows are the ledger's own (dotted rules above); the name reads in the page's ink */
+[data-skin="vellum"] .automation-settings .invite-list { gap: 0; }
+[data-skin="vellum"] .automation-settings .invite-list .invite-name { color: var(--ink); }
+[data-skin="vellum"] .automation-settings :is(.attack-spells, .travel-monsters) > li { border-bottom: 1px dotted var(--rule); padding: 3px 0; }
+[data-skin="vellum"] .automation-settings .settings-hidden { font: italic 500 13.5px/1.4 var(--vl-text); color: var(--ink2); opacity: 1; }
+/* Dark only: the two dimmed small texts (a line's hits figure, a number's "0 = never" hint) keep 7:1 on near-black pages. */
+:root[data-vellum="dark"] .automation-settings :is(.line-hp, small:not(.settings-note)) { opacity: .85; }
+/* Slate only (7:1, s866): its slip is lighter than Dark's, so the hits figure is not dimmed (4.9:1 before), the "0 = never" hint
+   and a card's summary are dimmed less (5.3, 6.1), the "Start From" label is not dimmed (5.2), and the chosen section sits on
+   the well, not a red wash (its title 6.3, its summary 6.4). */
+:root[data-vellum="slate"] .automation-settings small:not(.settings-note), :root[data-vellum="slate"] .settings-card-sum:not(.automation-settings *) { opacity: .85; }
+:root[data-vellum="slate"] .automation-settings small.line-hp, :root[data-vellum="slate"] .settings-presets-label { opacity: 1; }
+:root[data-vellum="slate"] .automation-settings .settings-nav-item[aria-current="true"] { background: var(--vl-well); }

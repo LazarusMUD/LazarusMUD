@@ -1,0 +1,168 @@
+/*
+ * SKIN · IRONBOUND (default) — forged iron, tallow light, brass. From mockup v2 (owner sign-off
+ * 2026-10-11). Visual properties only (client-ui-spec §5.2): no position, size, display,
+ * grid/flex or gaps on zones, frames or fixed regions.
+ */
+/* The :root[data-skin="ironbound"] tokens live in @lazarus/themes (src/ironbound.css), shared with the editor (O49). */
+
+[data-skin="ironbound"] .game-screen { background: radial-gradient(120% 90% at 50% 0%, #1d1812 0%, var(--bg) 60%); font-size: 14px; }
+[data-skin="ironbound"] .game-screen button:focus-visible,
+[data-skin="ironbound"] .game-screen input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+/* top bar */
+[data-skin="ironbound"] .topbar { background: linear-gradient(180deg, #1f1a14, #15110d); border: 1px solid var(--border); border-radius: 3px; }
+[data-skin="ironbound"] .brand { font: 400 22px/1 var(--font-display); color: var(--accent); letter-spacing: .04em; }
+[data-skin="ironbound"] .loc { font: 400 17px/1 var(--font-display); letter-spacing: .05em; }
+[data-skin="ironbound"] .tbtn { font: 500 13px var(--font-ui); color: var(--text-mute); background: none; border: 1px solid var(--border); border-radius: 3px; padding: 6px 12px; cursor: pointer; }
+[data-skin="ironbound"] .tbtn:hover,
+[data-skin="ironbound"] .tbtn[aria-expanded="true"] { color: var(--text); border-color: var(--border-strong); }
+[data-skin="ironbound"] .tbtn.primary { color: var(--accent-text); background: var(--accent); border-color: var(--accent); }
+/* a disabled button reads as one (s593: a no-route Start Run looked live); .6 keeps its text at the 3:1 disabled floor (s595) */
+[data-skin="ironbound"] .tbtn:disabled { opacity: .6; cursor: default; }
+[data-skin="ironbound"] .tbtn:disabled:hover { color: var(--text-mute); border-color: var(--border); }
+/* The phone menu has no hover, so its buttons (Travel…, Auto-Combat, Characters, Leave the Realm) rest in the hover look:
+   muted words read as disabled next to the bright menu rows (style audit s634 item 8). */
+[data-skin="ironbound"] .ph .ph-menu-panel .tbtn:not(.primary, :disabled) { color: var(--text); border-color: var(--border-strong); }
+[data-skin="ironbound"] .tbtn.primary:disabled:hover { color: var(--accent-text); border-color: var(--accent); }
+
+/* module frames: riveted iron plates */
+[data-skin="ironbound"] .mod { background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--border); border-radius: 3px; box-shadow: inset 0 1px 0 #3d3226, 0 6px 16px #0008; }
+[data-skin="ironbound"] .mod::before,
+[data-skin="ironbound"] .mod::after { content: ""; position: absolute; top: 5px; width: 5px; height: 5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #a58a5e, #4a3b28); pointer-events: none; }
+[data-skin="ironbound"] .mod::before { left: 5px; }
+[data-skin="ironbound"] .mod::after { right: 5px; }
+[data-skin="ironbound"] .mod-h { border-bottom: 1px solid var(--border); font: 400 14px var(--font-display); letter-spacing: .08em; color: var(--accent); }
+
+/* terminal and command line */
+[data-skin="ironbound"] .term { background: #050403; border: 1px solid #2c241b; box-shadow: inset 0 0 40px #000; border-radius: 3px; }
+[data-skin="ironbound"] .game-screen[data-combat="1"] .term { box-shadow: 0 0 0 1px #7a2620, 0 0 26px #a3302a44, inset 0 0 40px #000; }
+[data-skin="ironbound"] .cmd { background: #0b0907; border: 1px solid var(--border); border-radius: 3px; box-shadow: inset 0 2px 6px #000; font: 400 15px var(--font-mono); }
+[data-skin="ironbound"] .cmd:focus-within { border-color: var(--border-strong); }
+[data-skin="ironbound"] .cmd input:focus-visible { outline: none; }
+[data-skin="ironbound"] .cmd .p { color: var(--accent); }
+[data-skin="ironbound"] .cmd input::placeholder { color: var(--text-mute); opacity: .7; }
+
+/* module internals */
+[data-skin="ironbound"] .sigil { border: 2px solid #8a7146; background: radial-gradient(circle at 50% 40%, #2c241b, #120f0c); color: var(--accent); }
+[data-skin="ironbound"] .c-name { font: 400 18px var(--font-display); }
+[data-skin="ironbound"] .c-sub,
+[data-skin="ironbound"] .bar-l,
+[data-skin="ironbound"] .kv dt,
+[data-skin="ironbound"] .list i,
+[data-skin="ironbound"] .tgt-cond { color: var(--text-mute); font-style: normal; }
+[data-skin="ironbound"] .empty { color: var(--text-mute); font-style: italic; }
+[data-skin="ironbound"] .track { background: var(--hp-track); border: 1px solid var(--border); border-radius: 2px; box-shadow: inset 0 2px 3px #000; }
+[data-skin="ironbound"] .fill.hp { background: linear-gradient(180deg, #d2483d, var(--hp) 60%, #6e1c17); }
+[data-skin="ironbound"] .fill.pool { background: linear-gradient(180deg, #7aa3d8, var(--pool) 60%, #2c4a74); }
+[data-skin="ironbound"] .fill.xp { background: linear-gradient(180deg, #e2c27a, #a17d3a); }
+[data-skin="ironbound"] .chip { font-family: var(--font-ui); border: 1px solid #4a6b5a; color: var(--exit); background: #10201a; border-radius: 2px; }
+[data-skin="ironbound"] .chip:hover { border-color: var(--exit); }
+[data-skin="ironbound"] .npc { color: var(--npc); }
+[data-skin="ironbound"] .list .player { color: var(--text); }
+
+/* map: parchment */
+[data-skin="ironbound"] .mapbox { background: radial-gradient(circle, #e6d6ad 0%, #cdb784 70%, #a88f5b 100%); box-shadow: inset 0 0 22px #5b4423aa; border-radius: 2px; }
+[data-skin="ironbound"] .mapbox .panel-placeholder { color: #5b4423; font-style: italic; font-size: 13px; }
+[data-skin="ironbound"] .minimap-edge { stroke: #6b4f2a; stroke-width: 1.6; }
+[data-skin="ironbound"] .mapbox .minimap-zoom .tbtn { color: #3b2a14; background: #efe3c4; border-color: #6b4f2a; font-size: var(--zoom-glyph, 16px); font-weight: 700; }
+[data-skin="ironbound"] .mapbox .minimap-zoom .tbtn:hover:not(:disabled) { color: #1f150a; border-color: #3b2a14; }
+[data-skin="ironbound"] .minimap-edge-door { stroke-dasharray: 3 2; }
+[data-skin="ironbound"] .minimap-edge-locked { stroke: #8a2a20; }
+[data-skin="ironbound"] .minimap-edge-hidden { stroke-dasharray: 1 2; opacity: .7; }
+[data-skin="ironbound"] .minimap-room { fill: #f0e3c2; stroke: #6b4f2a; stroke-width: 1.2; }
+[data-skin="ironbound"] .minimap-room-current { fill: #a3302a; stroke: #5a1a14; }
+[data-skin="ironbound"] .minimap-trail { stroke: #a3302a; }
+[data-skin="ironbound"] .minimap-edge-stub { opacity: .6; }
+/* Owner s629 (client-map-flat-look-pick B): the way up/down badges read too small on parchment; larger, in the trail red (placed off the tile's corners: Minimap.tsx WayBadge). */
+[data-skin="ironbound"] .minimap-way { fill: #a3302a; stroke: #5a1a14; stroke-width: .6; transform-box: fill-box; transform-origin: center; transform: scale(1.35); }
+[data-skin="ironbound"] .mapbox .minimap-north { color: #3b2a14; background: #efe3c4cc; }
+[data-skin="ironbound"] .minimap-mark { fill: #5a1a14; font: bold 8px monospace; pointer-events: none; }
+[data-skin="ironbound"] .minimap-room-current + .minimap-mark { fill: #f0e3c2; }
+[data-skin="ironbound"] .minimap-edge-route { stroke: #a3302a; }
+[data-skin="ironbound"] .minimap-room-selected { stroke: #5a1a14; }
+
+/* movement pad */
+[data-skin="ironbound"] .pad button { font-family: var(--font-display); color: var(--text-mute); background: #15110d; border: 1px solid var(--border); border-radius: 2px; }
+[data-skin="ironbound"] .pad button.ok { color: var(--text); border-color: #8a7146; background: #2a2116; }
+[data-skin="ironbound"] .pad button:hover { border-color: var(--accent); }
+[data-skin="ironbound"] .pad .hub { border-radius: 50%; background: radial-gradient(circle at 40% 35%, #a58a5e, #3c2f20); color: transparent; }
+
+/* actions */
+[data-skin="ironbound"] .act { font-family: var(--font-ui); font-weight: 500; color: var(--text); border: 1px solid #4a3c2a; border-radius: 2px; background: linear-gradient(180deg, #2c241b, #1b1611); box-shadow: inset 0 1px 0 #4a3c2a88, 0 2px 0 #000; }
+[data-skin="ironbound"] .act:hover { border-color: var(--accent); }
+[data-skin="ironbound"] .act svg { color: var(--text-mute); }
+[data-skin="ironbound"] .act[data-group="combat"] { border-color: #6e2a22; color: #f0b3a8; background: linear-gradient(180deg, #3a1714, #221010); }
+[data-skin="ironbound"] .act[data-group="stealth"] { border-color: #3d4e5e; color: #b8cde0; background: linear-gradient(180deg, #1c2631, #121820); }
+[data-skin="ironbound"] .act[data-group="loot"] { border-color: #8a7146; color: #f1dca8; }
+[data-skin="ironbound"] .act.hot { box-shadow: 0 0 0 1px #d2483d, 0 0 12px #d2483d66; }
+[data-skin="ironbound"] .gsep { background: var(--border); }
+
+/* overlays and settings */
+[data-skin="ironbound"] .term-overlay { background: #050403cc; }
+[data-skin="ironbound"] .term-overlay .card { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); border-radius: 3px; box-shadow: 0 12px 30px #000c; font-family: var(--font-ui); }
+[data-skin="ironbound"] .term-overlay .card p { margin: 0; }
+[data-skin="ironbound"] .term-overlay .card .error { color: #e8695e; }  /* --danger is under 4.5:1 on --surface */
+[data-skin="ironbound"] .party-buffs-missing i { color: #e8695e; border-color: #e8695e; }  /* mudplay-party-buffs-glance: --danger is under 4.5:1 */
+[data-skin="ironbound"] .lz-code-why { color: #e8695e; }  /* the share-paste error: same reason, 5.9:1 (client-style-audit-fixes-s748) */
+[data-skin="ironbound"] .settings { background: #1c1814; border: 1px solid var(--border-strong); box-shadow: 0 12px 30px #000c; border-radius: 3px; color: var(--text); }
+[data-skin="ironbound"] .settings h4 { color: var(--accent); font-family: var(--font-ui); }
+[data-skin="ironbound"] .settings .hint { color: var(--text-mute); }
+[data-skin="ironbound"] .settings input { accent-color: var(--accent); }
+[data-skin="ironbound"] .settings .opt[aria-checked="true"] { border-color: var(--accent); color: var(--accent); }
+
+/* Stream Tap */
+[data-skin="ironbound"] .debug-panel-clear { font: 500 11px var(--font-ui); color: var(--text-mute); background: none; border: 1px solid var(--border); border-radius: 2px; cursor: pointer; }
+[data-skin="ironbound"] .debug-panel-count { color: var(--text-mute); }
+
+/* scrollbars on every screen (client-themed-controls, owner s362) */
+[data-skin="ironbound"] * { scrollbar-color: var(--border-strong) transparent; }
+
+/* screens outside the game (login, wizard, stat editor, character form; client-ui-spec §5.5.6) */
+[data-skin="ironbound"] :is(.auth-page, .connection-status, .creation-wizard) { background: radial-gradient(120% 90% at 50% 0%, #1d1812 0%, var(--bg) 60%); }
+[data-skin="ironbound"] :is(.auth-card, .stat-editor, .char-form) { border-radius: 3px; box-shadow: inset 0 1px 0 #3d3226, 0 12px 30px #000c; }
+[data-skin="ironbound"] :is(.auth-card, .stat-editor, .char-form)::before,
+[data-skin="ironbound"] :is(.auth-card, .stat-editor, .char-form)::after { content: ""; position: absolute; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #a58a5e, #4a3b28); pointer-events: none; }
+[data-skin="ironbound"] :is(.auth-card, .stat-editor, .char-form)::before { left: 7px; }
+[data-skin="ironbound"] :is(.auth-card, .stat-editor, .char-form)::after { right: 7px; }
+[data-skin="ironbound"] :is(.race-card, .class-card, .race-detail, .class-detail) { border-radius: 3px; box-shadow: inset 0 1px 0 #3d3226; }
+[data-skin="ironbound"] .btn { background: linear-gradient(180deg, #e2c27a, var(--accent) 55%, #a17d3a); border-color: #8a7146; border-radius: 2px; box-shadow: inset 0 1px 0 #f0d9a0, 0 2px 0 #000; }
+[data-skin="ironbound"] :is(.btn-secondary, .lawful-btn-no) { background: linear-gradient(180deg, #2c241b, #1b1611); border-color: #4a3c2a; color: var(--text); box-shadow: inset 0 1px 0 #4a3c2a88, 0 2px 0 #000; }
+[data-skin="ironbound"] :is(.creation-wizard-header h1, .stat-editor-header h2, .char-form-header h2, .detail-header h3) { letter-spacing: .04em; }
+
+/* layout editor (mockup v2) */
+[data-skin="ironbound"] .editbar { background: #241c12; border: 1px solid var(--accent); border-radius: 3px; font-size: 13px; color: var(--text); }
+[data-skin="ironbound"] .dchip { font: 500 12px var(--font-ui); padding: 3px 9px; border: 1px dashed var(--border-strong); background: none; color: var(--text); border-radius: 2px; cursor: pointer; white-space: nowrap; }
+[data-skin="ironbound"] .mod.lifted { box-shadow: 0 0 0 2px var(--accent), 0 10px 24px #000c; }
+[data-skin="ironbound"] .panel-tabs { --tabs-bg: var(--surface-2); }
+/* Automation, wider than a phone (ux-automation-sidebar; canvas Ironbound-Automation): a serif title, the selected
+   section ruled in brass, accent group heads over sunken boxes */
+/* One title face for every dialog, as ANSI Revival and Modern HUD already have (style audit s634 item 6): Automation had the
+   display face, Travel, Actions and Keyboard Shortcuts a small sans, Message Sysop and Report a Bug body text. */
+[data-skin="ironbound"] :is(.automation-head h2, .travel .travel-head > p, .card.automation-settings > p:first-child,
+  .term-overlay .card:is(.bugreport, .controls:not(.automation-settings)) > p:first-child, .sv-dlg-head h2) {
+  font: 400 22px/1.1 var(--font-display); letter-spacing: .04em; color: var(--text);
+}
+[data-skin="ironbound"] .automation-head .hint { margin-top: 2px; color: var(--text-mute); opacity: 1; }
+[data-skin="ironbound"] .settings-nav-item { border-radius: 2px; padding: 12px 18px 12px 12px; gap: 2px; }
+[data-skin="ironbound"] .settings-nav-item:hover { background: #241e18; }
+[data-skin="ironbound"] .settings-nav-item[aria-current="true"] { background: #2e2519; box-shadow: inset 0 0 0 1px #5a4830; }
+[data-skin="ironbound"] .settings-nav-title { font: 400 16px/1.2 var(--font-display); letter-spacing: .05em; }
+[data-skin="ironbound"] .settings-nav .settings-link { color: var(--accent); font-weight: 400; }
+[data-skin="ironbound"] .settings-menu-list { border-radius: 3px; }
+[data-skin="ironbound"] .settings-menu-item { border-radius: 2px; }
+[data-skin="ironbound"] .settings-pane-group h3 { margin: 0 0 2px; font: 400 15px/1.1 var(--font-display); letter-spacing: .07em; text-transform: none; color: var(--accent); }
+[data-skin="ironbound"] .settings-pane-box { background: #15110d; border-radius: 3px; box-shadow: inset 0 2px 4px #0008; }
+
+/* Loop Confirm (canvas Ironbound-LoopConfirm, ux-loop-confirm-layout): the map is a parchment sheet, the lap in red ink, the
+   player a red diamond, the area on a brown pill. */
+[data-skin="ironbound"] .loop-map { --loop-map-bg: radial-gradient(circle, #e6d6ad 0%, #cdb784 70%, #a88f5b 100%); --loop-map-edge: #6b4f2a;
+  --loop-map-lap: #a3302a; --loop-map-walk: #6b4f2a; --loop-map-room: #f0e3c2; --loop-map-room-edge: #6b4f2a; --loop-map-start: #5a1a14;
+  --loop-map-me: #a3302a; --loop-map-tag-bg: #3b2a14; --loop-map-tag: #f0e3c2; --loop-map-shadow: #5b4423aa; }
+[data-skin="ironbound"] .loop-map-legend .key-walk { border-top-color: #8a7146; }
+/* Travel group labels and their count pills at full gold (SYS-platform-beta/travel-group-label-contrast, owner pick A s589):
+   the base .85 dimming put them at 4.47:1 and 3.66:1 on the band; full gold is 5.56:1. */
+[data-skin="ironbound"] .travel-body h4, [data-skin="ironbound"] .travel-group .count { opacity: 1; }
+
+/* P28g status line: square-ish iron plate edges; the tints stay the base's warn/hp mixes */
+[data-skin="ironbound"] .status-line { border-radius: 3px; }
+[data-skin="ironbound"] .status-line .sl-btn { padding: 2px 10px; }

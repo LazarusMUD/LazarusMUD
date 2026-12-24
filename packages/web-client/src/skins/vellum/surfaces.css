@@ -1,0 +1,181 @@
+/*
+ * The book's look on every surface opened from it (style guide §7.1 rule 6, owner s803). While the book is open, <html> carries
+ * data-skin="vellum" (skins/index.ts BOOK_SKIN), so Travel, Settings, menus and dialogs portalled to <body> take these tokens
+ * instead of the account's Original skin. Same values as .vl-stage in vellum.css (light) and its [data-dark] page (dark).
+ * The frames below cover Ironbound's skin.css selector set (the account default), drawn in the book's language: paper cards on a
+ * ruled edge, vermilion stamps for buttons, Grenze titles. Every colour is a token here, so Slate and Dark (`data-vellum="slate"`, `"dark"`) need
+ * only the second token block. Visual properties only (client-ui-spec §5.2), as a skin.
+ */
+:root[data-skin="vellum"] {
+  color-scheme: light;
+  --bg: #f1e6ca; --surface: #f6eedb; --surface-2: #efe3c4;
+  --border: #b89a66; --border-strong: #4a3219;
+  --text: #231407; --text-mute: #4a3219;
+  --accent: #861808; --accent-text: #fff6dc; --focus: #1b3780;
+  --hp: #9a1e0d; --hp-track: #e9dcbc; --pool: #2f3f7c; --xp: #525b65;
+  --danger: #861808; --warn: #643800; --ok: #0f4a34; --exit: #0f4a34; --npc: #5e1a45; --heal-line: #5e1a45;
+  --fx-heal: #0f4a34; --fx-guard: #643800; --fx-harm: #861808; --fx-cold: #1b3780; --fx-cure: #0c4452;
+  --fx-bind: #5e1a45; --fx-song: #5e1a45; --fx-kai: #643800; --fx-sight: #1b3780; --fx-act: #6b5130;
+  --fx1: #861808; --fx2: #643800;
+  --font-display: "Vellum Grenze", Georgia, serif;
+  --font-ui: "Vellum Vollkorn", Georgia, serif;
+  --font-mono: "Vellum Plex Mono", "IBM Plex Mono", ui-monospace, monospace;
+  /* the book's own inks (vellum.css .vl-stage), for the frames below */
+  --ink: #231407; --ink2: #4a3219; --ink3: #6b5130; --verm: #861808; --rule: #b89a66; --slip: #f1e6ca; --vellum: #e9dcbc;
+  --vl-card: #fbf5e4; --vl-well: #efe3c4; --vl-stamp: #f6edd6; --vl-stamp-ink: #861808; --vl-fill: #861808; --vl-fill-ink: #fff6dc; --vl-head: #861808;
+  --vl-hover: rgba(134, 24, 8, .08); --vl-scrim: rgba(35, 20, 7, .45); --vl-shadow: 0 14px 36px rgba(40, 22, 4, .45);
+  --lapis: #1b3780; --ochre: #643800; --verd: #0f4a34; --vl-field: #f8f0db; --vl-field-ink: #120a03;
+  --vl-accent: #aab2bb; --vl-map-mark: #231407; --vl-map-way-edge: #231407; --vl-accent-ink: #525b65; --vl-tab: rgba(35, 20, 7, .06);
+  --vl-lab: "Vellum Grenze", Georgia, serif; --vl-text: "Vellum Vollkorn", Georgia, serif; --vl-mono: var(--font-mono);
+}
+/* Slate and Dark (Settings "Pages"): Slate's whole set, then what Dark changes (as vellum.css `.vl-stage[data-dark]`). */
+:root[data-skin="vellum"]:is([data-vellum="slate"], [data-vellum="dark"]) {
+  color-scheme: dark;
+  --bg: #252d37; --surface: #303a46; --surface-2: #171c23;
+  --border: #6a798b; --border-strong: #93a1b1;
+  --text: #eceff2; --text-mute: #c6ced7;
+  --accent: #2a5b88; --accent-text: #ffffff; --focus: #a9d0f2;
+  --hp: #ffa198; --hp-track: #171c23; --pool: #b3c8ff; --xp: #a9d0f2;
+  --danger: #ffa198; --warn: #ece08e; --ok: #95e0b0; --exit: #95e0b0; --npc: #f0b4e4; --heal-line: #f0b4e4;
+  --fx-heal: #95e0b0; --fx-guard: #ece08e; --fx-harm: #ffa198; --fx-cold: #b3c8ff; --fx-cure: #8fdcea;
+  --fx-bind: #f0b4e4; --fx-song: #f0b4e4; --fx-kai: #ece08e; --fx-sight: #b3c8ff; --fx-act: #aab4bf;
+  --fx1: #a9d0f2; --fx2: #ffa198;
+  --ink: #eceff2; --ink2: #c6ced7; --ink3: #aab4bf; --verm: #ffa198; --rule: #6a798b; --slip: #303a46; --vellum: #252d37;
+  --vl-card: #171c23; --vl-well: #171c23; --vl-stamp: transparent; --vl-stamp-ink: #a9d0f2; --vl-fill: #2a5b88; --vl-fill-ink: #ffffff; --vl-head: #a9d0f2;
+  --vl-hover: rgba(255, 255, 255, .08); --vl-scrim: rgba(0, 0, 0, .6); --vl-shadow: 0 14px 36px rgba(0, 0, 0, .7);
+  --lapis: #b3c8ff; --ochre: #ece08e; --verd: #95e0b0; --vl-field: #171c23; --vl-field-ink: #ffffff;
+  --vl-accent: #a9d0f2; --vl-map-mark: #171c23; --vl-map-way-edge: #171c23; --vl-accent-ink: #2a5b88; --vl-tab: #171c23; --vl-map-ground: #1e252e;
+}
+:root[data-skin="vellum"][data-vellum="dark"] {
+  --bg: #111317; --surface: #1a1d22; --surface-2: #0a0b0d;
+  --border: #3a3f47; --border-strong: #5a616b;
+  --accent: #3a3f47; --focus: #d0d4da;
+  --hp-track: #0a0b0d; --xp: #d0d4da; --fx1: #d0d4da;
+  --rule: #3a3f47; --slip: #1a1d22; --vellum: #111317;
+  --vl-card: #0a0b0d; --vl-well: #0a0b0d; --vl-stamp-ink: #d0d4da; --vl-fill: #3a3f47; --vl-head: #d0d4da;
+  --vl-field: #0a0b0d;
+  --vl-accent: #d0d4da; --vl-map-mark: #0a0b0d; --vl-map-way-edge: #0a0b0d; --vl-accent-ink: #3a3f47; --vl-tab: #0a0b0d; --vl-map-ground: #0e1013;
+}
+
+/* ---- frames: every surface opened from the book ---- */
+[data-skin="vellum"] * { scrollbar-color: var(--rule) transparent; }
+[data-skin="vellum"] :is(button, input, select, textarea):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+/* buttons: the book's stamps (vellum.css .vl-stamp); the main one filled */
+[data-skin="vellum"] .tbtn { font: 600 14px/1.1 var(--vl-lab); letter-spacing: .3px; color: var(--vl-stamp-ink); background: var(--vl-stamp);
+  border: 1.5px solid var(--vl-stamp-ink); border-radius: 3px; padding: 6px 12px; cursor: pointer; }
+[data-skin="vellum"] .debug-panel-count { color: var(--text-mute); }
+[data-skin="vellum"] .tbtn:hover, [data-skin="vellum"] .tbtn[aria-expanded="true"] { background: var(--vl-hover); }
+[data-skin="vellum"] :is(.tbtn.primary, .tbtn[aria-pressed="true"], .tbtn[aria-selected="true"], .tbtn.on) { color: var(--vl-fill-ink); background: var(--vl-fill); border-color: var(--vl-fill); }
+[data-skin="vellum"] .tbtn:disabled { opacity: .55; cursor: default; }
+[data-skin="vellum"] .tbtn:disabled:hover { background: var(--vl-stamp); }
+[data-skin="vellum"] .tbtn.primary:disabled:hover { background: var(--vl-fill); }
+[data-skin="vellum"] .ph .ph-menu-panel .tbtn:not(.primary, :disabled) { color: var(--vl-stamp-ink); }
+[data-skin="vellum"] .btn { font-family: var(--vl-lab); color: var(--vl-fill-ink); background: var(--vl-fill); border: 1.5px solid var(--vl-fill); border-radius: 3px; box-shadow: none; }
+[data-skin="vellum"] :is(.btn-secondary, .lawful-btn-no) { color: var(--vl-stamp-ink); background: var(--vl-stamp); border: 1.5px solid var(--vl-stamp-ink); box-shadow: none; }
+[data-skin="vellum"] .act { font-family: var(--vl-lab); font-weight: 600; color: var(--vl-stamp-ink); background: var(--vl-stamp); border: 1.5px solid var(--vl-stamp-ink); border-radius: 3px; box-shadow: none; }
+[data-skin="vellum"] .act:hover { background: var(--vl-hover); }
+[data-skin="vellum"] .act svg { color: currentColor; }
+[data-skin="vellum"] .act[data-group="combat"] { color: var(--verm); border-color: var(--verm); }
+[data-skin="vellum"] .act[data-group="stealth"] { color: var(--focus); border-color: var(--focus); }
+[data-skin="vellum"] .act[data-group="loot"] { color: var(--warn); border-color: var(--warn); }
+[data-skin="vellum"] .act.hot { box-shadow: 0 0 0 2px var(--verm); }
+[data-skin="vellum"] .chip { font-family: var(--vl-lab); color: var(--ok); background: var(--vl-card); border: 1px solid var(--ok); border-radius: 3px; }
+[data-skin="vellum"] .chip:hover { background: var(--vl-hover); }
+[data-skin="vellum"] .gsep { background: var(--rule); }
+
+/* the product name (TopBarBrand, brandMark "text" in the book): the book's own brand line, vellum.css .vl-brand */
+[data-skin="vellum"] .brand .system-name { font: 600 1.35em/1 var(--vl-lab); letter-spacing: .5px; color: var(--vl-head); }
+
+/* fields */
+[data-skin="vellum"] :is(.term-overlay, .settings, .stat-editor, .char-form, .auth-card, .creation-wizard) :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+  color: var(--text); background: var(--vl-card); border: 1px solid var(--rule); border-radius: 3px; font-family: var(--vl-text); }
+[data-skin="vellum"] :is(input, select, textarea)::placeholder { color: var(--ink3); opacity: 1; }
+[data-skin="vellum"] input:is([type="checkbox"], [type="radio"], [type="range"]) { accent-color: var(--verm); }
+[data-skin="vellum"] .cmd { background: var(--vl-card); border: 1px solid var(--border-strong); border-radius: 3px; font: 500 15px var(--vl-mono); }
+[data-skin="vellum"] .cmd .p { color: var(--verm); }
+
+/* windows, cards and popovers: a page of the book on a dimmed desk */
+[data-skin="vellum"] .term-overlay { background: var(--vl-scrim); }
+[data-skin="vellum"] .term-overlay .card { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); border-radius: 3px;
+  box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--rule), var(--vl-shadow); font-family: var(--vl-text); }
+[data-skin="vellum"] .term-overlay .card p { margin: 0; }
+[data-skin="vellum"] :is(.term-overlay .card .error, .party-buffs-missing i, .lz-code-why) { color: var(--danger); border-color: var(--danger); }
+[data-skin="vellum"] .settings { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); border-radius: 3px; box-shadow: var(--vl-shadow); font-family: var(--vl-text); }
+[data-skin="vellum"] .settings h4 { color: var(--vl-head); font: 600 16px/1.2 var(--vl-lab); letter-spacing: .02em; text-transform: none; opacity: 1; }
+[data-skin="vellum"] .settings .hint { color: var(--text-mute); }
+[data-skin="vellum"] .settings input { accent-color: var(--verm); }
+[data-skin="vellum"] .settings .opt[aria-checked="true"] { border-color: var(--verm); color: var(--verm); }
+[data-skin="vellum"] :is(.automation-head h2, .travel .travel-head > p, .card.automation-settings > p:first-child,
+  .term-overlay .card:is(.bugreport, .controls:not(.automation-settings)) > p:first-child, .sv-dlg-head h2) {
+  font: 600 24px/1.1 var(--vl-lab); letter-spacing: .02em; color: var(--vl-head); }
+[data-skin="vellum"] .automation-head .hint { margin-top: 2px; color: var(--text-mute); opacity: 1; }
+[data-skin="vellum"] .settings-nav-item { border-radius: 2px; padding: 12px 18px 12px 12px; gap: 2px; }
+[data-skin="vellum"] .settings-nav-item:hover { background: var(--vl-hover); }
+[data-skin="vellum"] .settings-nav-item[aria-current="true"] { background: var(--vl-well); box-shadow: inset 3px 0 0 var(--verm); }
+[data-skin="vellum"] .settings-nav-title { font: 600 17px/1.2 var(--vl-lab); color: var(--text); }
+[data-skin="vellum"] .settings-nav .settings-link { color: var(--vl-head); font-weight: 600; }
+[data-skin="vellum"] .settings-menu-list { border-radius: 3px; }
+[data-skin="vellum"] .settings-menu-item { border-radius: 2px; }
+[data-skin="vellum"] .settings-pane-group h3 { margin: 0 0 2px; font: 700 15px/1.2 var(--vl-text); text-transform: none; letter-spacing: 0; color: var(--vl-head); }
+[data-skin="vellum"] .settings-pane-box { background: var(--vl-card); border: 1px solid var(--rule); border-radius: 3px; box-shadow: none; }
+[data-skin="vellum"] .panel-tabs { --tabs-bg: var(--vl-well); }
+
+/* the panel kit (layout.css "Panel hierarchy kit"): bands on the book's well, ruled in vermilion; section heads and Travel's group
+   rows in the book's text face, not the Original's spaced mono capitals */
+:root[data-skin="vellum"] { --kit-mark: var(--vl-head); --kit-band: var(--vl-well); --kit-rule: var(--rule); }
+[data-skin="vellum"] :is(.kit-section-title, .settings-group h5, .settings-card-body h5, .travel-group, .travel-body h4, .settings-presets-label) {
+  font: 700 15px/1.2 var(--vl-text); letter-spacing: 0; text-transform: none; color: var(--vl-head); }
+[data-skin="vellum"] .travel-confirm .meta { font: italic 600 14px var(--vl-text); letter-spacing: 0; text-transform: none; color: var(--vl-head); }
+[data-skin="vellum"] :is(.kit-card-title, .settings-card-title, .travel-confirm h3) { font-family: var(--vl-lab); color: var(--vl-head); }
+[data-skin="vellum"] .travel-row .lvl { font-family: var(--vl-mono); color: var(--vl-head); }
+[data-skin="vellum"] .settings-list dt { font-family: var(--vl-text); }
+
+/* Travel */
+[data-skin="vellum"] .travel-body h4, [data-skin="vellum"] .travel-group .count { opacity: 1; }
+[data-skin="vellum"] .travel-group .count { font: 600 12px var(--vl-text); }
+
+/* maps in a window: the book's paper map */
+[data-skin="vellum"] .mapbox { background: var(--vl-card); border: 1px solid var(--rule); border-radius: 2px; box-shadow: none; }
+[data-skin="vellum"] .mapbox .panel-placeholder { color: var(--ink2); font-style: italic; }
+[data-skin="vellum"] .minimap-edge { stroke: var(--ink); stroke-width: 1.8; }
+[data-skin="vellum"] .minimap-edge-door { stroke-dasharray: 3 2; }
+[data-skin="vellum"] .minimap-edge-locked, [data-skin="vellum"] :is(.minimap-trail, .minimap-edge-route) { stroke: var(--verm); }
+[data-skin="vellum"] .minimap-edge-hidden { stroke-dasharray: 1 2; opacity: .7; }
+[data-skin="vellum"] .minimap-room { fill: var(--surface); stroke: var(--ink); stroke-width: 1.2; }
+[data-skin="vellum"] .minimap-room-current { fill: var(--verm); stroke: var(--ink); }
+[data-skin="vellum"] :is(.minimap-room-selected) { stroke: var(--verm); }
+[data-skin="vellum"] .minimap-way { fill: var(--verm); stroke: var(--ink); stroke-width: .6; transform-box: fill-box; transform-origin: center; transform: scale(1.35); }
+[data-skin="vellum"] .mapbox .minimap-north { color: var(--ink); background: var(--vl-stamp); }
+[data-skin="vellum"] .mapbox .minimap-zoom .tbtn { color: var(--ink); background: var(--vl-stamp); border-color: var(--rule); font-size: var(--zoom-glyph, 16px); font-weight: 700; }
+[data-skin="vellum"] .minimap-edge-stub { opacity: .6; }
+[data-skin="vellum"] .minimap-mark { fill: var(--ink); font: bold 8px monospace; pointer-events: none; }
+[data-skin="vellum"] .minimap-room-current + .minimap-mark { fill: var(--surface); }
+[data-skin="vellum"] .loop-map { --loop-map-bg: var(--vl-card); --loop-map-edge: var(--ink2); --loop-map-lap: var(--verm); --loop-map-walk: var(--ink3);
+  --loop-map-room: var(--surface); --loop-map-room-edge: var(--ink); --loop-map-start: var(--ink); --loop-map-me: var(--verm);
+  --loop-map-tag-bg: var(--ink2); --loop-map-tag: var(--surface); --loop-map-shadow: transparent; }
+[data-skin="vellum"] .loop-map-legend .key-walk { border-top-color: var(--ink3); }
+
+/* bars and lists inside windows; a bar's label and a menu's group head in the book's type, not spaced capitals */
+[data-skin="vellum"] :is(.vl-leaf, .term-overlay) .bar-l { font: 500 14px/1.3 var(--vl-text); letter-spacing: 0; text-transform: none; }
+[data-skin="vellum"] :is(.c-sub, .bar-l, .kv dt, .list i, .tgt-cond) { color: var(--text-mute); font-style: normal; }
+[data-skin="vellum"] .empty { color: var(--text-mute); font-style: italic; }
+[data-skin="vellum"] .track { background: var(--vl-well); border: 1px solid var(--rule); border-radius: 2px; }
+[data-skin="vellum"] .fill.hp { background: var(--hp); }
+[data-skin="vellum"] .fill.pool { background: var(--pool); }
+[data-skin="vellum"] .fill.xp { background: var(--xp); }
+[data-skin="vellum"] .npc { color: var(--npc); }
+[data-skin="vellum"] .status-line { border-radius: 3px; }
+[data-skin="vellum"] .status-line .sl-btn { padding: 2px 10px; }
+
+/* screens outside the game while the book is open (stat and train editors, the character form) */
+[data-skin="vellum"] :is(.auth-page, .connection-status, .creation-wizard) { background: var(--bg); }
+[data-skin="vellum"] :is(.auth-card, .stat-editor, .char-form) { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); border-radius: 3px;
+  box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--rule), var(--vl-shadow); }
+[data-skin="vellum"] :is(.race-card, .class-card, .race-detail, .class-detail) { background: var(--vl-card); border-color: var(--rule); border-radius: 3px; }
+[data-skin="vellum"] :is(.creation-wizard-header h1, .stat-editor-header h2, .char-form-header h2, .detail-header h3) { font-family: var(--vl-lab); color: var(--vl-head); }
+[data-skin="vellum"] .stat-editor-section h3 { font: 700 15px/1.2 var(--vl-text); letter-spacing: 0; text-transform: none; color: var(--vl-head); }
+[data-skin="vellum"] .cp-chart { font-family: var(--vl-text); }
+[data-skin="vellum"] .debug-panel-clear { font: 600 11px var(--vl-lab); color: var(--text-mute); background: none; border: 1px solid var(--rule); border-radius: 2px; cursor: pointer; }
+[data-skin="vellum"] .debug-panel-count { color: var(--text-mute); }
+[data-skin="vellum"] .settings-nav-item[aria-current="true"] .settings-nav-title { color: var(--vl-head); }

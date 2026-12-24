@@ -1,0 +1,1115 @@
+/*
+ * The screens outside the game screen (client-ui-spec §5.5.6): login, the connecting spinner, the
+ * creation wizard, the stat editor and the legacy character-form overlay. Shared structure
+ * coloured only from the skin tokens (§5.3), so every skin covers them; a skin adds its own
+ * touches in its skin.css. Font sizes are in em off each screen root (14px), so a skin with a
+ * larger face (ANSI Revival's VT323) scales a whole screen with one rule.
+ */
+.auth-page,
+.connection-status,
+.creation-wizard,
+.stat-editor-overlay,
+.char-form-overlay {
+  font-size: 14px;
+  font-family: var(--font-ui);
+  color: var(--text);
+}
+
+/*
+ * iOS Safari zooms the page when a text field under 16px takes focus, and leaves it zoomed after
+ * the keyboard closes (device walk, bugs #4). Every field on a touch screen or at phone
+ * size (layout/phone.ts) is at least 16px; larger skin faces keep their size. !important because
+ * skin and layout rules of equal weight load after this file.
+ */
+@media (pointer: coarse), (max-width: 767px), (max-height: 499px) {
+  input, textarea, select { font-size: max(16px, 1em) !important; }
+  /* client-style-guide §7: a tap target is at least 44 px tall on touch layouts. Fields (ux-tap-targets-fields): the
+     sign-in, contact, character-form, stat-editor and Travel fields and the Settings pop-ups. Check boxes, the stat
+     steppers and the command line are other rows (ux-tap-targets-links, ux-tap-targets-dense). */
+  :is(.auth-card, .bugreport, .char-form-field, .stat-editor-field, .travel, .sv-row) :is(input:not([type=checkbox], [type=radio], [type=range]), select, textarea) { min-height: 44px; }
+  /* buttons (ux-tap-targets-buttons): shared buttons, sign-in and stat-editor toggles, Travel group heads, Settings rows */
+  .btn, .auth-mode-btn, .toggle-btn, .travel-group, .sv-row { min-height: 44px; }
+  /* baseline would pin the label to the top of the taller head, away from its caret; the head's own height now spaces the
+     groups, so the skins' heading margins shrink (the specificity beats [data-skin] .travel-body h4) */
+  .travel-group { align-items: center; }
+  .travel .travel-body h4:has(> .travel-group) { margin-block: 4px 0; }
+  /* links and small check boxes (ux-tap-targets-links): an invisible padded hit area round the control (a pseudo-element
+     hit-tests as its owner), so nothing moves. A check box's label is its hit area; stacked Travel ticks get a 44 px row. */
+  :is(.auth-footnote a, .powered-by a, .link-btn, .wz-more, .info-card a, .form-check > label, .travel-check) { position: relative; }
+  :is(.auth-footnote a, .powered-by a, .link-btn, .wz-more, .info-card a)::after { content: ""; position: absolute; inset: -15px -10px; }
+  .auth-footnote a::after { inset: -16px -10px; } /* a 12 px link line: 44 px with the 16 px gap above, not into the button over it */
+  .form-check > label::after { content: ""; position: absolute; inset: -16px -16px; }
+  .travel-check { min-height: 44px; padding-left: 4px; }
+  .automation-settings label.travel-check { align-items: center; } /* the 44px sits around the line, not all under it */
+  :is(.form-check > label, .travel-check) > input { position: relative; z-index: 1; } /* the box itself stays on top of its hit area */
+  .travel-check::after { content: ""; position: absolute; inset: -3px -12px; }
+  /* the Travel list's and the trip plan's scroll boxes reach into the card's padding (contents stay put), so a tick's hit area is not clipped.
+     The trip plan's box sits in .travel-confirm, so that wrapper reaches into the card's padding too and holds the bleed in its own
+     padding: otherwise the box overflows it and the phone card scrolls sideways (one-way-banner-phone-skins). */
+  .travel :is(.travel-body, .confirm-body, .travel-confirm) { margin-inline: -12px; padding-inline: 12px; }
+  /* room under the banner's powered-by link for its hit area, above the sign-in tabs */
+  .sysop-banner .powered-by { margin-bottom: 14px; }
+  .sysop-banner .powered-by a { z-index: 1; } /* above the sign-in card that follows it */
+  .powered-by a::after { inset-block: -17px; } /* its small face needs the extra reach */
+}
+
+/* client-themed-controls (owner s362): a dropdown takes the skin's colours on every screen, its open list too. Low
+   weight (:where), so a screen's own field style still wins. */
+:where(select) { color: var(--text); background-color: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 3px; }
+:where(option, optgroup) { color: var(--text); background-color: var(--surface-2); }
+
+/* shared controls */
+.btn {
+  display: inline-block;
+  width: 100%;
+  padding: 10px 20px;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent-text);
+  font: 600 1em var(--font-ui);
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) { filter: brightness(1.12); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn-secondary { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
+.btn:focus-visible,
+.auth-page input:focus-visible,
+.creation-wizard button:focus-visible,
+.stat-editor-overlay button:focus-visible,
+.char-form-overlay button:focus-visible,
+.creation-step-content h2:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }  /* the step heading takes focus (ux-wizard-step-focus) */
+
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── login ─── */
+.auth-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 16px 0;
+  overflow-y: auto; /* a tall card (7-slot picker) scrolls instead of clipping: picker-tall-clip */
+  background: var(--bg);
+}
+.auth-card {
+  position: relative;
+  margin: auto; /* auto margins centre when it fits and pin to the top when it overflows */
+  width: 100%;
+  max-width: 400px;
+  padding: 32px;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 32px #0007;
+}
+.auth-footnote { margin-top: 16px; text-align: center; font-size: .87em; }
+.auth-footnote a, .info-card a { color: var(--accent); }
+.link-btn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+.auth-sub { margin: 0 0 8px; font-size: 1.05em; text-align: center; }
+.lobby-ok { color: var(--accent); }
+.auth-page.info-page { align-items: flex-start; overflow-y: auto; }
+.auth-card.info-card { max-width: 720px; margin: 24px 16px; line-height: 1.5; }
+.info-card h2 { margin: 20px 0 8px; font: 500 1.1em var(--font-ui); color: var(--accent); }
+.info-card p, .info-card li { color: var(--text); }
+.info-card ul { margin: 0 0 8px; padding-left: 20px; }
+.info-card li + li { margin-top: 4px; }
+.auth-card h1 { margin-bottom: 24px; font: 400 2em/1.1 var(--font-display); color: var(--accent); text-align: center; }
+.auth-mode-toggle { display: flex; margin-bottom: 20px; border: 1px solid var(--border-strong); border-radius: 4px; overflow: hidden; }
+.auth-mode-btn { flex: 1; padding: 8px 12px; background: var(--bg); border: 0; color: var(--text-mute); font: 500 .93em var(--font-ui); cursor: pointer; }
+.auth-mode-btn + .auth-mode-btn { border-left: 1px solid var(--border-strong); }
+.auth-mode-btn.active { background: var(--surface-2); color: var(--accent); }
+.auth-mode-btn:hover:not(.active) { color: var(--text); }
+.form-field { margin-bottom: 16px; }
+.form-field label { display: block; margin-bottom: 4px; color: var(--text-mute); font-size: .93em; }
+.form-field input {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  color: var(--text);
+  font: 1em var(--font-mono);
+  outline: none;
+}
+.form-field input:focus { border-color: var(--focus); }
+.form-field.form-check input { width: auto; margin-right: 6px; vertical-align: middle; }
+.email-prompt { display: grid; gap: 6px; margin-bottom: 12px; }
+.form-error { margin-bottom: 12px; color: var(--danger); font-size: .93em; }
+.form-hint { margin-top: 4px; color: var(--text-mute); font-size: .88em; }
+.auth-card.lobby { display: grid; gap: 12px; }
+.auth-card.lobby h1 { margin-bottom: 12px; }
+.lobby-who { text-align: center; color: var(--text-mute); }
+/* SYS-platform-beta/rates-line: the event text over the rates line, under the wordmark (sign-in, sign-up, character list). */
+.server-rates { display: grid; gap: 2px; text-align: center; font-size: 13px; color: var(--text-mute); overflow-wrap: anywhere; }
+.server-rates p { margin: 0; }
+.server-rates-event { color: var(--accent); font-weight: 600; }
+.lobby-slots { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+/* My requests (owner s370): Open, then Closed folded away by default */
+.requests-head { font-size: 1em; font-weight: 600; margin: 12px 0 6px; }
+/* In game, My Requests heads the second half of the Message Sysop card: a section header, not a second title (style audit s634 item 6). */
+.card.bugreport > h2 { margin: 16px 0 6px; font: 600 1.07em var(--font-ui); }
+.requests-closed > summary { cursor: pointer; padding: 4px 0; }
+.requests-closed > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.lobby-slot { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface-2); }
+.lobby-slot-info { display: grid; gap: 2px; align-content: center; min-width: 0; }
+/* SYS-platform-beta/avatar-compositor: the slot's 48x72 avatar beside its name. */
+.lobby-avatar { flex: none; }
+.lobby-slot-detail, .lobby-slot-note { font-size: .87em; color: var(--text-mute); }
+.lobby-slot-actions { display: flex; gap: 8px; }
+.lobby-slot-actions .btn { width: auto; flex: 1; }
+.lobby-delete { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border-strong); }
+.lobby-delete input { padding: 6px 8px; }
+.lobby-delete-error { color: var(--danger, #e06c6c); }
+.auth-card.lobby .btn { min-height: 44px; }
+
+/* ─── connecting ─── */
+.connection-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text-mute);
+}
+
+/* ─── creation wizard ─── */
+.creation-wizard {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: calc(100vh - var(--top-notices-h, 0px));
+  overflow: hidden;
+  background: var(--bg);
+}
+.creation-wizard-header {
+  flex-shrink: 0;
+  padding: 16px 24px;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  border-bottom: 1px solid var(--border);
+}
+/* SYS-platform-beta/wizard-layout-960 (owner s413): every step, the header and the Back/Next row sit in one 960px
+   column, so a wide window doesn't stretch the cards into a wall of text. A page, not an overlay (the stat editor's 720). */
+.creation-wizard-col,
+.creation-wizard-header-row { width: 100%; max-width: 960px; margin: 0 auto; }
+.creation-wizard-header-row { display: flex; align-items: center; justify-content: space-between; }
+.creation-wizard-header h1 { margin: 0; font: 400 1.43em var(--font-display); color: var(--accent); }
+.creation-step-indicator { display: flex; gap: 4px; align-items: center; }
+.creation-step { display: flex; gap: 6px; align-items: center; padding: 4px 12px; font-size: .86em; color: var(--text-mute); opacity: .6; }
+.creation-step-num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  font: 600 .79em var(--font-mono);
+}
+.creation-step.active { color: var(--text); opacity: 1; }
+.creation-step.active .creation-step-num { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.creation-step.completed { opacity: 1; }
+.creation-step.completed .creation-step-num { border-color: var(--ok); color: var(--ok); }
+.creation-step-label { display: none; }
+@media (min-width: 640px) {
+  .creation-step-label { display: inline; }
+}
+.creation-error { flex-shrink: 0; padding: 10px 24px; box-sizing: border-box; background: color-mix(in srgb, var(--danger) 14%, transparent); border: 1px solid var(--danger); color: var(--danger); font-size: .93em; }
+/* scrollbar-gutter: the column doesn't jog sideways when a step grows a scrollbar (the race detail panel). */
+.creation-wizard-body { flex: 1; overflow-y: auto; padding: 24px; scrollbar-gutter: stable; }
+/* SYS-platform-beta/avatar-compositor: the live 48x72 avatar (drawn x2) above the step, with the facial-hair pick on the last step. */
+.creation-avatar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: center; margin: 0 auto 16px; }
+.creation-avatar-colors { display: grid; gap: 8px; }
+.creation-avatar-colors label { display: flex; align-items: center; gap: 8px; }
+.creation-avatar-colors input[type="color"] { width: 36px; height: 26px; padding: 0; border: 0; background: none; }
+.creation-avatar-colors .btn { width: auto; }
+.creation-step-content h2 { margin: 0 0 16px; font: 400 1.29em var(--font-display); color: var(--text); }
+
+.creation-step-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.creation-step-head h2 { margin: 0; }
+
+/* race and class cards (SYS-platform-beta/wizard-cards-d, owner s413 option D): 3 columns, 2 on tablets, 1 on phones */
+.race-grid,
+.class-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+@media (max-width: 900px) {
+  .race-grid,
+  .class-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .race-grid,
+  .class-grid { grid-template-columns: 1fr; }
+}
+.wz-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.wz-card:hover { border-color: var(--border-strong); }
+.wz-card:has(.wz-card-pick:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.wz-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.wz-card-band {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface-2));
+  border-bottom: 1px solid var(--border-strong);
+}
+/* The pick button's hit area is the whole card; More sits above it. */
+.wz-card-pick {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--text);
+  font: 400 1.25em var(--font-display);
+  text-align: left;
+  cursor: inherit;
+}
+.wz-card-pick::after { content: ""; position: absolute; inset: 0; }
+.creation-wizard .wz-card-pick:focus-visible { outline: none; }
+.wz-card-name { overflow-wrap: anywhere; }
+.wz-card-exp { flex-shrink: 0; color: var(--accent); font: 600 .8em var(--font-mono); white-space: nowrap; }
+.wz-seal {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  overflow: hidden;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 30%, var(--surface-2)), var(--surface));
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  color: var(--accent);
+  font: 400 1.3em/1 var(--font-display);
+}
+.wz-seal { position: relative; }
+.wz-seal-probe { position: absolute; top: 0; left: 0; visibility: hidden; white-space: pre; pointer-events: none; }
+.wz-seal svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wz-seal text { fill: currentColor; }
+.wz-card.selected .wz-card-band { background: var(--accent); border-bottom-color: var(--accent); }
+.wz-card.selected :is(.wz-card-pick, .wz-card-exp) { color: var(--accent-text); }
+.wz-card.selected .wz-seal { background: var(--accent-text); border-color: var(--accent-text); color: var(--accent); }
+.wz-card-body { display: grid; gap: 10px; padding: 10px 12px 12px; }
+.wz-ledger { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; font-size: .86em; }
+.wz-ledger dt { color: var(--text-mute); }
+.wz-ledger dd { margin: 0; color: var(--text); font-weight: 500; }
+.wz-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+/* SYS-platform-beta/creation-race-abilities: the help page's Abilities words; never clamped, wraps freely. */
+.wz-abil { overflow-wrap: anywhere; }
+.wz-abil-note { display: block; margin-top: 2px; color: var(--text-mute); font-weight: 400; }
+.wz-detail-abil { margin: 0 0 12px; font-size: .9em; }
+.wz-statrow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 4px; text-align: center; }
+.wz-statrow div { padding: 4px 0; color: var(--text-mute); font-size: .74em; letter-spacing: .04em; }
+.wz-statrow div + div { border-left: 1px solid var(--border); }
+.wz-statrow b { display: block; color: var(--text); font: 600 1.25em var(--font-mono); letter-spacing: 0; }
+.wz-desc {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-mute);
+  font-size: .86em;
+  line-height: 1.4;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.wz-desc.open { display: block; -webkit-line-clamp: unset; }
+.wz-more {
+  position: relative;
+  z-index: 1;
+  margin-top: 2px;
+  padding: 2px 0;
+  background: none;
+  border: 0;
+  color: var(--accent);
+  font: 500 .82em var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+/* F-114: classes withheld from the current playable slice: shown but not selectable */
+.class-card.unavailable { opacity: .45; cursor: not-allowed; filter: grayscale(.7); }
+.class-card.unavailable:hover { border-color: var(--border); }
+.class-card-soon { color: var(--text-mute); font-size: .63em; font-family: var(--font-ui); font-style: italic; }
+
+/* race and class detail panels */
+.race-detail,
+.class-detail {
+  margin-bottom: 16px;
+  padding: 16px;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.detail-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.detail-header h3 { margin: 0; font: 400 1.14em var(--font-display); color: var(--accent); }
+.btn-scroll-top {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--ok);
+  border-radius: 4px;
+  color: var(--ok);
+  font: 1em var(--font-ui);
+  cursor: pointer;
+}
+.btn-scroll-top:hover { background: var(--surface-2); }
+.race-detail-desc,
+.class-detail-desc { margin: 0 0 12px; color: var(--text-mute); font-size: .86em; line-height: 1.5; }
+.class-detail-note { margin: 10px 0 0; color: var(--text-mute); font-size: .82em; line-height: 1.5; }
+.race-detail-stats { display: flex; flex-direction: column; gap: 6px; }
+.race-detail-stat-row { display: flex; align-items: center; gap: 8px; }
+.race-detail-stat-name { width: 80px; color: var(--text-mute); font-size: .86em; }
+.race-detail-stat-bar-wrap { position: relative; flex: 1; height: 12px; overflow: hidden; background: var(--hp-track); border-radius: 2px; }
+.race-detail-stat-bar { position: absolute; top: 0; left: 0; height: 100%; border-radius: 2px; }
+.race-detail-stat-bar.max { background: var(--border-strong); }
+.race-detail-stat-bar.base { z-index: 1; background: var(--accent); }
+.race-detail-stat-nums { width: 60px; text-align: right; color: var(--text-mute); font: .79em var(--font-mono); }
+.race-detail-footer { display: flex; gap: 16px; margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border); color: var(--text-mute); font-size: .86em; }
+.class-detail-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 16px; }
+@media (max-width: 560px) {
+  .class-detail-stats { grid-template-columns: repeat(2, 1fr); }
+}
+.class-detail-stat { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--border); font-size: .86em; }
+.class-detail-stat span:first-child { color: var(--text-mute); }
+.class-detail-stat span:last-child { color: var(--text); }
+
+/* lawful step */
+.lawful-card { max-width: 600px; margin: 0 auto; }
+.lawful-text { margin-bottom: 20px; }
+.lawful-text p { margin: 0 0 12px; color: var(--text); font-size: .93em; line-height: 1.6; }
+.lawful-text p.lawful-warning { color: var(--accent); font-weight: 700; }
+.lawful-question { margin: 0 0 12px; color: var(--text); font-weight: 700; }
+.lawful-buttons { display: flex; gap: 12px; margin-bottom: 20px; }
+.lawful-btn-yes,
+.lawful-btn-no { flex: 1; padding: 12px; }
+.lawful-btn-no { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
+
+/* stats step */
+.stats-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.stats-body { display: flex; gap: 24px; }
+.stats-left { flex: 1; }
+.stats-right { flex-shrink: 0; width: 240px; }
+@media (max-width: 700px) {
+  .stats-body { flex-direction: column; }
+  .stats-right { width: 100%; }
+}
+.stat-editor-cp-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.stat-editor-cp-bar .cp-label { color: var(--text-mute); font-size: .86em; }
+.stat-editor-cp-bar .cp-value { color: var(--ok); font: 700 .93em var(--font-mono); }
+.stat-editor-cp-bar .cp-value.cp-over { color: var(--danger); }
+.stat-editor-cp-bar .cp-value.cp-zero { color: var(--accent); }
+.stat-btn-5 { width: 28px; font-size: .72em; }
+.stat-val-display { width: 30px; text-align: center; font: 700 .93em var(--font-mono); }
+/* A stat's place in its race's range: high, middle, low, lowest. */
+.stat-val-display[data-tier="high"] { color: var(--ok); }
+.stat-val-display[data-tier="mid"] { color: var(--accent); }
+.stat-val-display[data-tier="low"] { color: color-mix(in srgb, var(--accent) 50%, var(--danger)); }
+.stat-val-display[data-tier="min"] { color: var(--danger); }
+.stat-val-display[data-tier="flat"] { color: var(--text-mute); }
+.stat-bar-mini { flex: 1; min-width: 30px; height: 4px; overflow: hidden; background: var(--hp-track); border-radius: 2px; }
+.stat-bar-mini-fill { height: 100%; background: var(--ok); border-radius: 2px; transition: width .1s ease; }
+.creation-wizard-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+.creation-wizard-footer .btn { width: auto; padding: 10px 32px; }
+
+/* ─── stat editor (wizard stats step and `train stats`) ─── */
+.stat-editor-overlay {
+  position: fixed;
+  inset: var(--top-notices-h, 0px) 0 0 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+}
+.stat-editor {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: 0 8px 32px #0009;
+}
+.stat-editor-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.stat-editor-header h2 { margin: 0; font: 400 1.29em var(--font-display); color: var(--accent); }
+.stat-editor-cp { display: flex; gap: 8px; align-items: center; }
+.cp-label { color: var(--text-mute); font-size: 1em; }
+.cp-value { color: var(--ok); font: 700 1.43em var(--font-mono); }
+.cp-value.cp-over { color: var(--danger); }
+.stat-editor-body { display: flex; gap: 24px; }
+.stat-editor-left { flex: 1; }
+.stat-editor-right { flex-shrink: 0; width: 240px; }
+@media (max-width: 700px) {
+  .stat-editor { max-height: 90dvh; padding: 16px; }
+  .stat-editor-body { flex-direction: column; }
+  .stat-editor-right { width: 100%; }
+  /* thumb-sized steppers (§7.4.1) */
+  .stat-editor .stat-name { width: 72px; }
+  .stat-editor .stat-range { width: 52px; }
+  .stat-editor .stat-btn { width: 40px; height: 40px; }
+  .stat-editor .stat-val-input { height: 40px; }
+}
+.stat-editor-section { margin-bottom: 20px; }
+.stat-editor-avatar { display: flex; justify-content: center; margin-bottom: 12px; line-height: 0; }
+.stat-editor-section h3 { margin: 0 0 10px; color: var(--text-mute); font-size: .93em; letter-spacing: .08em; text-transform: uppercase; }
+.stat-editor-field { margin-bottom: 10px; }
+.stat-editor-field label { display: block; margin-bottom: 3px; color: var(--text-mute); font-size: .86em; }
+/* SYS-character-creation/name-guidance: the rule under a name field, or the refusal and its hint. */
+.name-help { margin: 4px 0 0; color: var(--text-mute); font-size: .8em; line-height: 1.35; }
+.name-help p { margin: 0; }
+.name-help-error { color: var(--danger); }
+.name-help-error .name-hint { margin-top: 2px; color: var(--text); }
+.stat-editor-field input[aria-invalid="true"],
+.stat-editor-field input[aria-invalid="true"]:focus { border-color: var(--danger); }
+.name-preview { margin: -2px 0 12px; color: var(--text-mute); font-size: .86em; }
+.name-preview strong { color: var(--ok); }
+.stat-editor-field input,
+.stat-editor-field select {
+  width: 100%;
+  padding: 6px 8px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  color: var(--text);
+  font: .93em var(--font-ui);
+  outline: none;
+}
+.stat-editor-field input:focus,
+.stat-editor-field select:focus { border-color: var(--focus); }
+.stat-editor-field input:disabled { opacity: .5; cursor: not-allowed; }
+/* Customize (wizard-layout-960): the two names side by side at a name's width; race and class as text; gender compact. */
+.wz-names { display: grid; grid-template-columns: repeat(2, minmax(0, 320px)); gap: 0 16px; }
+@media (max-width: 640px) { .wz-names { grid-template-columns: minmax(0, 1fr); } }
+.wz-build { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; margin: 4px 0 10px; }
+.wz-build-facts { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; }
+.wz-build-facts div { display: flex; gap: 8px; align-items: baseline; }
+.wz-build-facts dt { color: var(--text-mute); font-size: .86em; }
+.wz-build-facts dd { margin: 0; color: var(--text); font: 400 1.14em var(--font-display); }
+.wz-gender { display: inline-flex; gap: 8px; align-items: center; }
+.wz-gender-label { color: var(--text-mute); font-size: .86em; }
+.wz-gender .toggle-btn { flex: none; min-width: 72px; }
+.stat-editor-row-pair { display: flex; gap: 10px; }
+.stat-editor-row-pair .stat-editor-field { flex: 1; }
+.stat-editor-toggle { display: flex; }
+.toggle-btn {
+  flex: 1;
+  padding: 6px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  color: var(--text-mute);
+  font: .93em var(--font-ui);
+  cursor: pointer;
+}
+.toggle-btn:first-child { border-radius: 4px 0 0 4px; }
+/* Each button keeps all four borders and they overlap by 1px; the chosen one sits on top, so its accent border shows on
+   every side (owner s414: with border-left removed, Female's left edge was Male's plain border). */
+.toggle-btn { position: relative; }
+.toggle-btn:last-child { margin-left: -1px; border-radius: 0 4px 4px 0; }
+.toggle-btn.active { z-index: 1; background: var(--surface-2); border-color: var(--accent); color: var(--accent); }
+.toggle-btn:focus-visible { z-index: 2; }
+.toggle-btn:disabled { opacity: .5; cursor: not-allowed; }
+.stat-row-editor { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; padding: 2px 0; }
+.stat-name { flex-shrink: 0; width: 84px; color: var(--text); font-size: .93em; }
+.stat-range { flex-shrink: 0; width: 64px; color: var(--text-mute); font: .79em var(--font-mono); }
+.stat-controls { display: flex; align-items: center; gap: 3px; }
+.stat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  color: var(--text);
+  font: .93em var(--font-ui);
+  cursor: pointer;
+}
+.stat-btn:hover:not(:disabled) { border-color: var(--accent); }
+.stat-btn:disabled { opacity: .3; cursor: not-allowed; }
+.stat-val-input {
+  width: 44px;
+  padding: 2px 0;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  color: var(--accent);
+  font: 700 1em var(--font-mono);
+  text-align: center;
+  outline: none;
+  -moz-appearance: textfield;
+}
+.stat-val-input::-webkit-outer-spin-button,
+.stat-val-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.stat-val-input:focus { border-color: var(--focus); }
+.stat-cost { flex-shrink: 0; width: 42px; margin-left: auto; color: var(--text-mute); font: .79em var(--font-mono); text-align: right; }
+.cp-chart { color: var(--text-mute); font: .79em/1.6 var(--font-mono); }
+.cp-chart-dim { opacity: .6; }
+.cp-chart-spacer { height: 6px; }
+.stat-editor-footer { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+.stat-editor-save { width: auto; padding: 10px 32px; }
+.stat-editor-quit { width: auto; padding: 10px 24px; margin-left: 12px; }
+
+/* ─── legacy character-form overlay (form-detector path) ─── */
+.char-form-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+}
+/* a phone's sheets are solid in every skin, so no game text shows through (owner pick, 2026-11-22) */
+@media (max-width: 640px) {
+  .stat-editor-overlay, .char-form-overlay { background: var(--bg); }
+}
+.char-form {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 460px;
+  max-height: 90%;
+  overflow-y: auto;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  box-shadow: 0 8px 32px #0009;
+}
+.char-form-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.char-form-header h2 { margin: 0; font: 400 1.14em var(--font-display); color: var(--accent); }
+.char-form-cp { display: flex; flex-direction: column; align-items: flex-end; }
+.char-form-cp-value { color: var(--ok); font: 700 1.14em var(--font-mono); }
+.char-form-cp-over { color: var(--danger); }
+.char-form-cp-label { color: var(--text-mute); font-size: .64em; letter-spacing: .04em; text-transform: uppercase; }
+.char-form-body { display: flex; flex-direction: column; gap: 16px; padding: 12px 16px; }
+.char-form-section h3 { margin: 0 0 8px; color: var(--text-mute); font-size: .72em; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.char-form-cost-hint { margin-bottom: 6px; color: var(--text-mute); font-size: .64em; }
+.char-form-field { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.char-form-field label { flex-shrink: 0; width: 90px; color: var(--text); font-size: .72em; }
+.char-form-field input[type="text"],
+.char-form-field select {
+  flex: 1;
+  padding: 4px 8px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  color: var(--text);
+  font: .72em var(--font-mono);
+}
+.char-form-field input[type="text"]:focus,
+.char-form-field select:focus { outline: none; border-color: var(--focus); }
+.char-form-readonly { color: var(--text-mute); font: .72em var(--font-mono); }
+.char-form-stat { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.char-form-stat label { flex-shrink: 0; width: 72px; color: var(--text); font-size: .72em; }
+.char-form-stat-controls { display: flex; align-items: center; gap: 4px; }
+.char-form-stat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  color: var(--text);
+  font: 700 .79em var(--font-ui);
+  cursor: pointer;
+}
+.char-form-stat-btn:hover:not(:disabled) { border-color: var(--accent); }
+.char-form-stat-btn:disabled { opacity: .3; cursor: default; }
+.char-form-stat-input {
+  width: 48px;
+  padding: 2px 4px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  color: var(--text);
+  font: .72em var(--font-mono);
+  text-align: center;
+  -moz-appearance: textfield;
+}
+.char-form-stat-input::-webkit-outer-spin-button,
+.char-form-stat-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.char-form-stat-input:focus { outline: none; border-color: var(--focus); }
+.char-form-stat-range { min-width: 56px; color: var(--text-mute); font: .64em var(--font-mono); }
+.char-form-stat-cost { min-width: 42px; color: var(--text-mute); font: .64em var(--font-mono); text-align: right; }
+.char-form-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); }
+.char-form-footer .btn { width: auto; padding: 6px 20px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stat-bar-mini-fill { animation: none; transition: none; }
+}
+
+.lobby-notice { color: var(--danger, #e06c6c); text-align: center; display: grid; gap: 6px; }
+.lobby-realm { display: grid; gap: 8px; }
+.lobby-realm h2 { margin: 0; font-size: 1em; color: var(--text-mute); }
+.lobby-realm .lobby-slot-actions { flex-wrap: wrap; }
+.lobby-realm-panel:empty { display: none; }
+.creation-back-to-picker { width: auto; min-height: 36px; margin: 0 12px; }
+
+/* ─── account tab, contact the sysop, recovery code ─── */
+.lobby-deleting { border: 1px solid var(--danger, #e06c6c); border-radius: 6px; padding: 10px 12px; }
+.account { gap: 14px; }
+.account-section { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border-strong); }
+.account-section h3 { margin: 0; font-size: 1em; color: var(--text-mute); }
+.account-info { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0; }
+.account-info dt { color: var(--text-mute); }
+.account-info dd { margin: 0; }
+.account-chars { margin: 0; padding-left: 18px; font-size: .93em; }
+.lobby select, .lobby textarea, .lobby #req-contact, .account input { box-sizing: border-box; width: 100%; padding: 6px 8px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border-strong); border-radius: 4px; }
+.lobby-realm h2 { margin: 0; font-size: 1em; color: var(--text-mute); }
+.recovery-notice { position: fixed; inset: var(--top-notices-h, 0px) 0 0 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .7); }
+.recovery-card { display: grid; gap: 12px; width: min(420px, 100%); box-sizing: border-box; padding: 20px; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 8px; color: var(--text); }
+.recovery-card h2 { margin: 0; }
+.recovery-code { margin: 0; padding: 12px; text-align: center; font: 1.4em var(--font-mono, ui-monospace, monospace); letter-spacing: .08em; user-select: all; background: var(--bg); border: 1px dashed var(--border-strong); border-radius: 6px; word-break: break-all; }
+
+/* The Realm's lists (pages/LobbyRealm.tsx) are page tables in the hub's own type; the terminal-styled panel is retired (owner s802). */
+.lobby-realm-panel { min-width: 0; container-type: inline-size; }
+
+/* SYS-platform-beta/picker-native-views: Help as its own page (pages/HelpPage.tsx) */
+.auth-page.help-page-wrap { align-items: flex-start; }
+.help-page { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 16px 24px; box-sizing: border-box; display: grid; gap: 16px; line-height: 1.5; }
+.help-header { position: sticky; top: -16px; z-index: 2; display: grid; gap: 10px; padding: 16px 0 12px; background: var(--bg); border-bottom: 1px solid var(--border); }
+.help-header h1 { margin: 0; font: 400 1.7em/1.1 var(--font-display); color: var(--accent); overflow-wrap: anywhere; }
+.help-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.help-back, .help-all { justify-self: start; width: auto; min-height: 40px; padding: 6px 14px; }
+.help-search { display: grid; gap: 4px; }
+.help-search label { font-size: .87em; color: var(--text-mute); }
+.help-search-row { display: flex; gap: 8px; }
+.help-search-row input { flex: 1; min-width: 0; box-sizing: border-box; padding: 8px 10px; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 4px; }
+.help-search-row .btn { width: auto; padding: 6px 16px; }
+/* SYS-platform-beta/help-sideways-header-height: on a phone held sideways (390 px tall) the sticky head took ~60% of the height.
+   A short screen packs it in two rows: Close and Back, the title and All Topics on one; the search (or the Manual's line) under
+   them. The search's label stays for screen readers. Both looks: skins/vellum/help.css sizes the book's title to match. */
+@media (min-width: 560px) {
+  :where([data-short]) .help-header { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; padding: 8px 0 6px; top: -8px; }
+  :where([data-short]) .help-header > .help-buttons { grid-column: 1; grid-row: 1; flex-wrap: nowrap; }
+  :where([data-short]) .help-header > h1 { grid-column: 2; grid-row: 1; font-size: 1.25em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :where([data-short]) .help-header > .help-all { grid-column: 3; grid-row: 1; }
+  :where([data-short]) .help-header > :is(.help-search, .manual-whose) { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+  :where([data-short]) .help-header .help-search label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+.help-body { display: grid; gap: 12px; min-width: 0; }
+.help-para { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.help-words { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--border); }
+.help-words h2 { margin: 0 0 8px; font-size: 1em; }
+.help-words dl { margin: 0; display: grid; gap: 8px; }
+.help-word dt { font-weight: 600; }
+.help-word dd { margin: 2px 0 0; color: var(--text-mute); line-height: 1.5; }
+/* SYS-platform-beta/client-manual: the app's manual reuses the Help page's frame. */
+.manual-link { padding: 0; font: inherit; font-size: .95em; color: var(--accent); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.manual-whose { margin: 0; font-size: .9em; color: var(--text-mute); }
+.manual-sub { margin: 8px 0 0; font-size: 1.05em; color: var(--accent); }
+.manual-list { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+.manual-tag { margin-left: 6px; padding: 0 5px; font-size: .78em; font-weight: 600; color: var(--text-mute); border: 1px solid var(--border); border-radius: 4px; white-space: nowrap; }
+.manual-devices { margin: 0; display: grid; gap: 6px; padding: 8px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; }
+.manual-devices dt { font-weight: 600; font-size: .9em; }
+.manual-devices dd { margin: 0; }
+.manual-nav { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
+.help-words-list { margin: 0; display: grid; gap: 8px; }
+.help-manual { display: grid; gap: 6px; margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--border); }
+.help-manual p { margin: 0; color: var(--text-mute); }
+.help-loading { color: var(--text-mute); }
+.help-topics { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+.help-topic { display: grid; gap: 2px; width: 100%; height: 100%; padding: 10px 12px; text-align: left; font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 6px; cursor: pointer; }
+.help-topic:hover, .help-topic:focus-visible { border-color: var(--accent); outline: none; }
+.help-topic-name { font-weight: 600; color: var(--accent); }
+.help-topic-desc { font-size: .9em; color: var(--text-mute); }
+.help-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.help-link { min-height: 36px; padding: 4px 12px; font: inherit; color: var(--accent); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 999px; cursor: pointer; }
+.help-link:hover, .help-link:focus-visible { border-color: var(--accent); outline: none; }
+/* client-help-unified (owner pick s649, option A): one ranked list, each row tagged Game, App or FAQ */
+.help-results ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.help-results li { border-bottom: 1px solid var(--border); }
+.help-result { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; align-items: baseline; width: 100%; min-height: 44px; padding: 8px 6px; text-align: left; font: inherit; color: var(--text); background: none; border: 0; cursor: pointer; }
+.help-result:hover, .help-result:focus-visible { background: var(--surface-2); outline: none; }
+.help-result-title { font-weight: 600; overflow-wrap: anywhere; }
+.help-result-snippet { grid-column: 2; font-size: .9em; color: var(--text-mute); overflow-wrap: anywhere; }
+.help-results-none { color: var(--text-mute); }
+/* Scoped to the Help page (s749): unscoped it also shrank the Lazarus Help Target tag (interface/helpTarget.css) to .72em. */
+.help-page .help-tag { font-size: .72em; letter-spacing: .08em; text-transform: uppercase; padding: 1px 6px; border: 1px solid currentColor; border-radius: 3px; white-space: nowrap; }
+/* help-tags-dark-fill-light-skins: the topic tags are outlined words; they share the class with the Help Target chip
+   (helpTarget.css, vellum.css .vl-stage), whose dark fill made the FAQ tag black on black on light skins. */
+.help-page .help-tag:is(.help-tag-game, .help-tag-app, .help-tag-faq) { background: none; }
+/* Vellum's chip colour (.vl-stage .help-tag: cream, and the dark ink on Slate and Dark) was chosen for its fill; with the fill gone the
+   tags take the page's own tokens back (they flip with Slate and Dark on .vl-page). */
+.vl-stage .help-page .help-tag.help-tag-game:not(.away) { color: var(--verm); }
+.vl-stage .help-page .help-tag.help-tag-app:not(.away) { color: var(--ok); }
+.vl-stage .help-page .help-tag.help-tag-faq:not(.away) { color: var(--text); }
+.help-tag-game { color: var(--accent); }
+.help-tag-app { color: var(--ok); }
+.help-tag-faq { color: var(--text); }
+.help-faq-answer { display: grid; gap: 6px; padding: 4px 6px 12px; }
+.help-faq-answer p { margin: 0; }
+.help-faq-sources { font-size: .9em; color: var(--text-mute); }
+.help-advice-note { font-size: .9em; font-style: italic; color: var(--text-mute); }
+/* Owner rule s650: a command the player types stands apart from the prose, in every theme (theme tokens only). */
+.help-cmd { font: .92em var(--font-mono, ui-monospace, monospace); padding: 1px 6px; border-radius: 4px; color: var(--accent); background: var(--surface-2, var(--surface)); border: 1px solid var(--border-strong); white-space: pre-wrap; overflow-wrap: anywhere; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.help-advice { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--border); }
+.help-advice .help-heading { display: flex; gap: 8px; align-items: baseline; }
+.help-heading { margin: 4px 0 0; font: 400 1.35em/1.2 var(--font-display); color: var(--accent); overflow-wrap: anywhere; }
+.help-subheading { margin: 0 0 4px; font-size: .9em; font-weight: 600; color: var(--text-mute); }
+.help-fields-group { display: grid; gap: 2px; }
+.help-fields { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.help-field { display: flex; gap: 6px; min-width: 0; }
+.help-fields dt { font-weight: 600; color: var(--text-mute); }
+.help-fields dd { margin: 0; overflow-wrap: anywhere; }
+.help-field-bare dt { font-weight: 400; color: var(--text); }
+.help-defs { margin: 0; display: grid; gap: 8px; }
+.help-def { display: grid; grid-template-columns: minmax(7em, 14em) minmax(0, 1fr); gap: 2px 14px; }
+.help-defs dt { font-weight: 600; color: var(--accent); white-space: pre-line; overflow-wrap: anywhere; }
+.help-defs dd { margin: 0; overflow-wrap: anywhere; }
+.help-table-wrap { max-width: 100%; overflow-x: auto; }
+.help-table { border-collapse: collapse; }
+.help-table th, .help-table td { padding: 4px 16px 4px 0; text-align: left; vertical-align: top; }
+.help-table th { font-weight: 600; color: var(--text-mute); border-bottom: 1px solid var(--border-strong); }
+.help-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.help-chips li { padding: 2px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; overflow-wrap: anywhere; }
+.help-list { margin: 0; padding-left: 1.3em; display: grid; gap: 2px; }
+@media (max-width: 520px) { .help-def { grid-template-columns: minmax(0, 1fr); } }
+.help-footer { padding-top: 8px; border-top: 1px solid var(--border); }
+
+/* SYS-platform-beta/creation-wizard-phone-overflow: at 390 px the header (title + four steps) and the stat rows (name,
+   steppers, bar, cost) were 448 px wide. The header wraps under the title; the stat row's bar gives way first. */
+@media (max-width: 520px) {
+  .creation-wizard-header { padding: 12px 16px; }
+  .creation-wizard-header-row { flex-wrap: wrap; gap: 8px; }
+  .creation-step { padding: 4px 6px; }
+  .creation-wizard-body { padding: 16px; }
+  .stat-row-editor { gap: 4px; }
+  .stat-row-editor .stat-name { width: 64px; }
+  .stat-row-editor .stat-bar-mini { min-width: 0; }
+  .stat-cost { width: auto; }
+}
+
+/* SYS-platform-beta/turnstile-option */
+.turnstile-field { margin: 8px 0; }
+.turnstile-box:empty { display: none; }
+.turnstile-interstitial {
+  position: fixed; inset: var(--top-notices-h, 0px) 0 0 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; background: rgba(0, 0, 0, 0.85); color: var(--text);
+}
+
+/*
+ * SYS-platform-beta/client-ios-edge-blur (owner rule s341: no iOS status-bar blur on any Home Screen page). iOS/iPadOS 26
+ * blurs a ~40pt band at the top of an installed app over whatever scrolls under it, and there is no off switch. The admin
+ * console's fix (console.css, standalone block): a solid fixed strip at top:0 (safe-area inset is 0 in standalone, so it has
+ * its own 12px), everything moves down by it, and nothing scrolls under it: each scroller (the login/character list, the
+ * help sheet, the wizard body) starts below. The strip wears the page background: the game screen's top bar already sits a
+ * few px below a band of --bg, so the strip reads as that band. Installed app only; a browser tab is unchanged.
+ * Proof is a real device (no simulator or Chromium draws the blur).
+ */
+#root { padding-top: var(--top-notices-h, 0px); }
+@media (display-mode: standalone) {
+  #root { padding-top: calc(12px + env(safe-area-inset-top) + var(--top-notices-h, 0px)); }
+  #root::before { content: ""; position: fixed; z-index: 2000; top: 0; left: 0; right: 0; height: calc(12px + env(safe-area-inset-top)); background: var(--bg, #000); }
+  :root:has(.creation-wizard) .companion-alerts { top: calc(84px + env(safe-area-inset-top) + var(--top-notices-h, 0px)); } /* under the wizard header, below the strip */
+  /* The game screen is fixed to the window, so it makes its own room: the wide one starts below the strip (its padding is
+     inline, from the layout), the phone screen pads (its height is the viewport's) and keeps its 6px gap under the strip. */
+  html .game-screen:not(.ph) { top: calc(12px + env(safe-area-inset-top) + var(--top-notices-h, 0px)); }
+  html .game-screen.ph { padding-top: calc(18px + env(safe-area-inset-top) + var(--top-notices-h, 0px)); }
+  /* Travel and the map open on <body> (portals), fixed over the window: below the strip, and their phone-size cards
+     (100dvh tall) fit what is left. */
+  html .term-overlay.controls-overlay { top: calc(12px + env(safe-area-inset-top) + var(--top-notices-h, 0px)); }
+  html .term-overlay.controls-overlay :is(.travel, .map-card) { max-height: calc(100dvh - 12px - env(safe-area-inset-top) - var(--top-notices-h, 0px)); }
+  html .creation-wizard { height: 100%; }
+  /* The notices box sits below the strip too. */
+  html .top-notices { top: calc(12px + env(safe-area-inset-top)); }
+  html :is(.game-help-sheet, .stat-editor-overlay, .char-form-overlay, .recovery-notice, .turnstile-interstitial) { top: calc(12px + env(safe-area-inset-top) + var(--top-notices-h, 0px)); }
+  /* The phone's cards scroll on their own (phone.css): they start below the strip too. The tour keeps the whole screen. */
+  html .ph .term-overlay { top: calc(12px + env(safe-area-inset-top) + var(--top-notices-h, 0px)); }
+}
+
+/* SYS-platform-beta/client-brand-icons: the NodeMMUD wordmark (brand/Wordmark.tsx) in headings and the top bar. */
+.wordmark { display: inline-block; max-width: 100%; height: auto; vertical-align: middle; }
+.topbar .brand .wordmark { display: block; }
+
+/* offline return card (ADR-0027 amended s353): fixed over the picker, the page never scrolls, the body does */
+.offline-overlay { position: fixed; inset: var(--top-notices-h, 0px) 0 0 0; z-index: 30; display: grid; place-items: center; padding: 16px; box-sizing: border-box; background: rgb(0 0 0 / .55); }
+.offline-card { display: flex; flex-direction: column; gap: 10px; width: min(420px, 100%); max-height: 100%; box-sizing: border-box; padding: 16px; border: 1px solid var(--border-strong); border-radius: 8px; background: linear-gradient(180deg, var(--surface-2), var(--surface)); color: var(--text); }
+.offline-card h2 { margin: 0; font: 400 1.29em var(--font-display); color: var(--accent); }
+.offline-card p { margin: 0; overflow-wrap: anywhere; }
+.offline-body { display: grid; gap: 6px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.offline-death { display: grid; gap: 2px; padding: 6px 0 6px 10px; border-left: 2px solid var(--danger); }
+.offline-card .btn { min-height: 44px; }
+.lobby-offline-link { justify-self: start; }
+
+/* SYS-platform-beta/sysop-banner: the sysop's banner in the wordmark's place (brand/SysopBanner.tsx). The box is the
+   owner's pick (SYS-platform-beta/sysop-banner-box-pick); it shrinks to fit and keeps its shape, never scaled up past its own
+   size unless it is pixel art. Skins never recolour it. */
+.sysop-banner { --banner-max-w: 720px; --banner-max-h: 240px; display: flex; flex-direction: column; align-items: stretch; margin: 0 0 4px; }
+.sysop-banner h1 { display: flex; justify-content: center; margin: 0; }
+.sysop-banner img { display: block; width: auto; height: auto; max-width: min(100%, var(--banner-max-w)); max-height: var(--banner-max-h); }
+.sysop-banner img.pixel { width: min(100%, var(--banner-max-w)); height: auto; object-fit: contain; image-rendering: pixelated; }
+/* sysop-banner-ansi-scale (owner s560, C): once measured, SysopBanner sets a snapped width that already respects the box, so the
+   fit limits come off (where no whole step fits, e.g. a 1x screen, the width is a plain fit; owner s560 "Fit on 1x only") */
+.sysop-banner img.pixel.snapped { max-width: none; max-height: none; height: auto; }
+@media (max-width: 600px) { .sysop-banner { --banner-max-h: 30dvh; } }
+.glyph-banner { display: flex; justify-content: center; width: 100%; line-height: 0; }
+/* Owner s630 (sysop-banner-animated-effects): an effect's 2D canvas over the GL canvas, in the same box; the night sky's
+   darkened letters draw normally, every other effect adds light (screen). Colours: the skin's --fx1 / --fx2. */
+.glyph-banner-stack { position: relative; display: block; width: min(100%, var(--banner-max-w), calc(var(--banner-max-h) * 3)); aspect-ratio: 3 / 1; }
+.glyph-banner-stack .glyph-banner-canvas { width: 100%; }
+.glyph-banner-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
+.glyph-banner-stack[data-effect="stars-night"] .glyph-banner-fx { mix-blend-mode: normal; }
+.glyph-banner-canvas { display: block; aspect-ratio: 3 / 1; height: auto; width: min(100%, var(--banner-max-w), calc(var(--banner-max-h) * 3)); }
+/* The default word is one line in the middle of a 3:1 stage. Its box is the middle half (6:1); the stage still draws at full
+   height past it, so the glow and the effects are never cut, and takes no clicks from what it overlaps. */
+.glyph-banner-word { position: relative; width: min(100%, var(--banner-max-w), calc(var(--banner-max-h) * 6)); aspect-ratio: 6 / 1; pointer-events: none; }
+.glyph-banner-word > * { position: absolute; left: 0; top: -50%; width: 100%; }
+/* Owner s861: the still fills the same box as the canvas, past the wordmark's own caps (.lobby-desk-banner .wordmark). */
+.glyph-banner .glyph-banner-word > .wordmark { max-width: none; max-height: none; width: 100%; height: auto; }
+.powered-by { margin: 2px 0 0; font: 0.75em var(--font-ui); color: var(--text-mute); text-align: right; }
+.powered-by a { color: inherit; }
+.settings-powered-by { margin-top: 12px; text-align: center; font-size: 12px; } /* .75em of the Settings foot came out at 8 px (s748 audit) */
+
+/*
+ * SYS-platform-beta/lobby-hub (owner pick s786, "A, revised" with the gold; was B2, s371): the character list on a computer
+ * (pages/useDesktopLobby.ts; narrower screens get .lobby-phone, below). The banner gets its own row at up to 720 x 240, shrinking only
+ * when the window is too short; below it one card: the menu bar, then the characters (left) and the Realm open (right). The
+ * page never scrolls: a long list scrolls inside itself, its last row fading out.
+ */
+/* the banner column and the card share one width, so the Powered by line ends on the card's right edge */
+.auth-page.lobby-desk { --lobby-desk-w: 1120px; flex-direction: column; justify-content: flex-start; gap: 8px; padding: 12px 16px; height: 100dvh; box-sizing: border-box; overflow: hidden; }
+.lobby-desk-banner { flex: none; display: flex; justify-content: center; width: 100%; }
+.lobby-desk-banner .sysop-banner { width: min(100%, var(--lobby-desk-w)); --banner-max-h: clamp(120px, calc(100dvh - 560px), 240px); margin: 0; }
+.lobby-desk-banner h1 { display: flex; justify-content: center; margin: 0; line-height: 0; }
+.lobby-desk-banner .wordmark { max-height: clamp(96px, calc(100dvh - 600px), 144px); width: auto; }
+.auth-card.lobby.lobby-desk-card {
+  flex: 1 1 auto; min-height: 0; width: 100%; max-width: var(--lobby-desk-w); margin: 0 auto; padding: 0; overflow: hidden;
+  display: flex; flex-direction: column; gap: 0;
+}
+.lobby-desk > .auth-footnote { flex: none; margin: 0; }
+.lobby-menu { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--border-strong); background: var(--surface-2); }
+.lobby-menu-who { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; }
+.lobby-menu-who .lobby-who { margin: 0; text-align: left; }
+.lobby-menu-who .server-rates { text-align: left; }
+.lobby-menu-who .server-rates p { margin: 0; }
+.lobby-desk-card.lobby .lobby-menu .btn { width: auto; min-height: 34px; padding: 4px 14px; }
+.lobby-menu .btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.lobby-desk-notices { flex: none; display: grid; gap: 8px; padding: 0 16px; }
+.lobby-desk-notices:not(:empty) { padding: 10px 16px; border-bottom: 1px solid var(--border-strong); }
+.lobby-pane-title { margin: 0; font-size: 1em; color: var(--text-mute); }
+.lobby-main { flex: 1 1 auto; display: grid; align-content: start; gap: 8px; min-width: 0; min-height: 0; overflow-y: auto; padding: 12px 20px; }
+.lobby-main .help-page { padding: 0; max-width: none; }
+.lobby-pane-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.lobby-pane-head h2 { margin: 0; font-size: 1em; color: var(--text-mute); }
+.lobby-desk-card.lobby .btn { min-height: 36px; padding: 6px 16px; }
+.lobby-desk-card.lobby .lobby-pane-head .btn { width: auto; }
+/* The two panes: characters on the left, the Realm on the right. */
+.lobby-hub { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.lobby-hub-chars { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; padding: 12px 16px; border-right: 1px solid var(--border-strong); }
+.lobby-hub-title { display: flex; justify-content: space-between; }
+.lobby-hub-title span { font-weight: 400; }
+.lobby-hub-solo { display: grid; gap: 8px; overflow-y: auto; min-height: 0; }
+/* A list that scrolls says so: the shared fade (page.css, layout/scrollMore.ts) shows the edge with more, and goes at the end. */
+.lobby-hub-rows, .lobby-hub-list { padding-bottom: 28px; }
+.lobby-desk .lobby-hub-rows { gap: 4px; overflow-y: auto; min-height: 0; align-content: start; grid-auto-rows: max-content; }
+/* Line 1 the name and Heroes standing, line 2 race, class, level and place (never cut), Enter, then a quiet Delete… at the end. */
+.lobby-desk .lobby-hub-row { grid-template-columns: minmax(0, 1fr) auto 74px; align-items: center; column-gap: 14px; row-gap: 6px; padding: 6px 12px; min-height: 60px; box-sizing: border-box; }
+.lobby-hub-row.lobby-slot-empty { border-style: dashed; background: none; }
+.lobby-hub-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.lobby-hub-row.lobby-slot-empty .lobby-hub-info { display: block; }
+.lobby-hub-info p { margin: 0; }
+.lobby-hub-l1 { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.lobby-hub-standing { font-size: .85em; color: var(--text-mute); white-space: nowrap; }
+.lobby-hub-l2 { color: var(--text-mute); font-size: .95em; line-height: 1.35; }
+.lobby-hub-in { color: var(--accent); }
+.lobby-hub-info .lobby-slot-note { display: block; margin: 4px 0 0; line-height: 1.35; }
+.lobby-desk-card.lobby .lobby-hub-enter { width: auto; min-width: 150px; }
+.lobby-hub-end { display: flex; justify-content: flex-end; align-self: stretch; align-items: center; border-left: 1px solid color-mix(in srgb, var(--border-strong) 60%, transparent); }
+.lobby-hub-row.lobby-slot-empty .lobby-hub-end { border-left: 0; }
+.lobby-hub-del { color: var(--text-mute); text-decoration: none; font-size: .9em; min-height: 44px; padding: 0 2px; }
+.lobby-hub-del:hover, .lobby-hub-del:focus-visible { color: var(--text); text-decoration: underline; }
+.lobby-desk .lobby-delete, .lobby-desk .lobby-offline-link { grid-column: 1 / -1; }
+/* The Realm: how many are in now, over the tabs; the list scrolls inside. */
+.lobby-hub-realm { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 12px 16px; }
+.lobby-hub-realm-head { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.lobby-hub-count { margin: 0; font-size: 1.05em; }
+.lobby-hub-count b { font-size: 1.5em; color: var(--accent); margin-right: 4px; }
+.lobby-hub-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border-strong); }
+.lobby-hub-tab { flex: 1 1 0; min-height: 40px; padding: 6px 10px; border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; background: none; color: var(--text-mute); font: inherit; cursor: pointer; }
+.lobby-hub-tab[aria-selected="true"] { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); font-weight: 600; margin-bottom: -1px; }
+.lobby-hub-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 16px; }
+/* A touch screen wide enough for the computer layout (an iPad held sideways): fingers get 44 px. */
+@media (pointer: coarse) {
+  .lobby-desk-card.lobby .btn, .lobby-desk-card.lobby .lobby-menu .btn, .lobby-hub-tab { min-height: 44px; }
+}
+
+/*
+ * SYS-platform-beta/lobby-hub-phone (owner pick s801, "B"): the same hub on a phone, tablet or narrow window. One screen at a time
+ * (Characters, The Realm, Menu) chosen from a bar at the bottom, in thumb reach; the page scrolls, not the lists. Keyed on the
+ * class LobbyScreen sets from useDesktopLobby, never on a width, so LOBBY_DESK_MIN_WIDTH alone moves the switch.
+ */
+.auth-page.lobby-desk.lobby-phone { height: auto; min-height: 100dvh; overflow: visible; justify-content: flex-start; gap: 0; padding: 0 0 calc(80px + env(safe-area-inset-bottom)); }
+.lobby-phone .lobby-desk-banner { padding: 10px 12px 6px; box-sizing: border-box; }
+.lobby-phone .lobby-desk-banner .sysop-banner { --banner-max-h: 96px; }
+.lobby-phone .lobby-desk-banner .wordmark { max-height: 72px; }
+.lobby-phone .lobby-desk-banner .powered-by { margin: 2px 0 0; font-size: .8em; }
+.auth-card.lobby.lobby-desk-card:is(.lobby-phone *) { flex: none; max-width: 760px; overflow: visible; }
+.lobby-phone-who { padding: 10px 16px 0; }
+.lobby-phone-who .lobby-who, .lobby-phone-menu .lobby-who { margin: 0; }
+.lobby-phone .lobby-hub-chars { border-right: 0; padding: 10px 12px; }
+.lobby-phone :is(.lobby-hub-rows, .lobby-hub-list) { overflow: visible; padding-bottom: 0; }
+/* A row: name and place, then Enter under them, full width for the thumb, with Delete… beside it. */
+.lobby-phone .lobby-hub-row { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 12px; row-gap: 8px; column-gap: 12px; }
+.lobby-phone .lobby-hub-info { grid-column: 1 / -1; }
+.lobby-desk-card.lobby .lobby-hub-enter:is(.lobby-phone *) { width: 100%; min-width: 0; min-height: 44px; }
+.lobby-phone .lobby-hub-end { border-left: 0; min-width: 64px; }
+.lobby-phone .lobby-hub-row.lobby-slot-empty .lobby-hub-enter { grid-column: 1 / -1; }
+/* A tablet has room to keep Enter on the row's right, as on a computer. */
+@media (min-width: 600px) {
+  .lobby-phone .lobby-hub-row { grid-template-columns: minmax(0, 1fr) auto 74px; }
+  .lobby-phone .lobby-hub-info { grid-column: auto; }
+  .lobby-desk-card.lobby .lobby-hub-enter:is(.lobby-phone *) { width: auto; min-width: 170px; }
+  .lobby-phone .lobby-hub-end { border-left: 1px solid color-mix(in srgb, var(--border-strong) 60%, transparent); }
+  .lobby-phone .lobby-hub-row.lobby-slot-empty .lobby-hub-enter { grid-column: auto; }
+}
+.lobby-phone .lobby-hub-realm { padding: 12px; }
+.lobby-phone .lobby-hub-realm-head { position: sticky; top: 0; z-index: 2; padding-top: 6px; background: var(--surface); }
+.lobby-phone .lobby-hub-tab { min-height: 44px; padding: 6px 4px; font-size: .9em; line-height: 1.2; }
+.lobby-phone .lobby-hub-table { font-size: .9em; }
+.lobby-phone .lobby-hub-table :is(td, th) { padding: 6px 5px; }
+.lobby-phone .lobby-main { padding: 12px 16px; overflow: visible; }
+.lobby-phone-menu { display: grid; gap: 10px; padding: 16px; }
+.lobby-phone-menu .lobby-menu-who { margin-bottom: 6px; justify-content: center; }
+.lobby-phone-menu .btn { min-height: 48px; }
+.lobby-phone > .auth-footnote { margin: 14px 0 0; }
+.lobby-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; gap: 4px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: var(--surface-2); border-top: 1px solid var(--border-strong); }
+.lobby-bar button { position: relative; flex: 1 1 0; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; background: none; border: 0; border-radius: 10px; color: var(--text-mute); font: 600 .85em var(--font-ui); cursor: pointer; }
+.lobby-bar button[aria-pressed="true"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.lobby-bar button:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: -2px; }
+.lobby-bar-count { position: absolute; top: 3px; left: calc(50% + 10px); min-width: 20px; padding: 1px 5px; box-sizing: border-box; border-radius: 10px; background: var(--accent); color: var(--accent-text, var(--bg)); font-size: .8em; line-height: 1.3; text-align: center; }
+/* A phone held sideways: a smaller banner, and the bar's icons beside their words. */
+:where([data-short]) .lobby-phone .lobby-desk-banner .sysop-banner { --banner-max-h: 56px; }
+:where([data-short]) .auth-page.lobby-desk.lobby-phone { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+:where([data-short]) .lobby-bar button { min-height: 44px; flex-direction: row; gap: 8px; }
+:where([data-short]) .lobby-bar-count { position: static; }
+
+/* SYS-platform-beta/email-code-signup: the 6-digit code box. 16 px or more keeps iOS from zooming the page. */
+.code-field .code-input { font-size: 1.5rem; letter-spacing: .4em; text-align: center; padding: 12px; }
+.code-field .code-input::placeholder { letter-spacing: normal; }
+.code-step .lobby-slot-actions { flex-wrap: wrap; }
+.code-step .code-note { margin: 0 0 12px; overflow-wrap: anywhere; }
+.code-field label { margin-bottom: 8px; }
+.code-field .code-input { box-sizing: border-box; width: 100%; max-width: 100%; }
+.code-field .code-expiry { margin: 8px 0 12px; font-size: .9em; color: var(--text-mute); }
+.code-field .code-confirm { display: block; width: 100%; margin-top: 4px; }
+.code-step .lobby-slot-note, .email-change-code .lobby-ok { margin: 12px 0; }
+.email-change-code .lobby-slot-actions { margin-top: 12px; }
+
+/* SYS-platform-beta/about-page: /about reuses the tester page frame (inner scroller below the Home Screen strip). */
+.about-page { max-width: 720px; }
+.about-page h1 { margin: 0 0 8px; font: 400 1.9em/1.15 var(--font-display); color: var(--accent); }
+.about-page h3 { margin: 14px 0 6px; font: 600 1em var(--font-ui); }
+.about-page section { display: grid; gap: 10px; }
+.about-page p { margin: 0; max-width: 65ch; }
+.about-lede { font-size: 1.1em; color: var(--text-mute); }
+.about-vision { display: grid; gap: 12px; font-size: 1.05em; }
+.about-ai-note { font-size: .87em; color: var(--text-mute); border-top: 1px solid var(--border); padding-top: 10px; }
+.about-facts { margin: 0; display: grid; gap: 10px; }
+.about-facts dt { font-size: .8em; text-transform: uppercase; letter-spacing: .05em; color: var(--text-mute); }
+.about-facts dd { margin: 2px 0 0; }
+.about-area { padding: 10px 0; border-top: 1px solid var(--border); }
+.about-area h3 { margin-top: 0; }
+.about-area ul, .about-page section > ul { margin: 0; }
+.about-flow { padding: 10px 12px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); font: .9em var(--font-mono, monospace); overflow-wrap: anywhere; }
+
+/* ux-tap-targets-dense (owner picks s541; candidates https://claude.ai/artifact/As2rWUeFz4eiyP9omi2ZxR): last in the file so
+   it wins over the stat editor's own phone sizes above. App icons are 44 px; the stat steppers keep their buttons with
+   wider gaps and an invisible hit area, and a 44 px number box; a Settings switch sits centred on its two-line row. */
+@media (pointer: coarse), (max-width: 767px), (max-height: 499px) {
+  .sv-row .sv-icons { gap: 4px; }
+  .sv-icon img { width: 38px; height: 38px; }
+  .stat-controls, .char-form-stat-controls { gap: 20px; }
+  .stat-row-editor, .char-form-stat { min-height: 46px; margin-bottom: 2px; }
+  .stat-btn, .char-form-stat-btn { position: relative; }
+  .stat-btn::before, .char-form-stat-btn::before { content: ""; position: absolute; inset: -3px -11px; }
+  .char-form-stat-btn::before { inset: -11px; }
+  .stat-editor .stat-val-input, .stat-val-input, .char-form-stat-input { height: 44px; box-sizing: border-box; }
+  .sv-row:has(> input.sv-end) { padding-right: 14px; }
+  .sv-row:has(> input.sv-end) .hint { grid-column: 1; }
+  .sv-row > input.sv-end { grid-row: 1 / span 2; align-self: center; }
+  /* icon buttons (Help, Menu) on a touch screen, the desktop top bar too: it is 44 px tall (ux-tap-targets-desktop-menu-touch) */
+  .tbtn.tb-icon { min-width: 44px; min-height: 44px; justify-content: center; }
+  /* Automation on a tablet (ux-automation-sidebar): Start From, Copy From… and their menu rows */
+  .settings-menu-btn, .settings-menu-item { min-height: 44px; }
+  /* Style audit s747 item 3. The Help and Manual Close (its 40 px desktop height won over .btn's 44) and the Manual's
+     Contents / next / previous pills; the Lazarus Settings window's head (Settings back, Done) and its Actions place: a
+     switch's hit area grows round its 30x18 track (nothing moves), Move Up / Down keys are 44 px. */
+  .help-back, .help-all, .help-link { min-height: 44px; }
+  .settings-window .automation-head .tbtn { min-width: 44px; min-height: 44px; }
+  .controls .sw input[type="checkbox"] { inset: -13px -7px; width: auto; height: auto; } /* [type] outweighs layout.css, loaded later */
+  .actions-list .row-order .tbtn { min-width: 44px; min-height: 44px; }
+  /* client-style-audit-fixes-s748: phone targets the s748 capture measured under 44 px (Pack Hide Numbers 28-31, the Settings
+     place list 39-43, Settings dropdowns and number boxes 18-39). */
+  .tbtn.lz-pn-toggle { min-height: 44px; }
+  .settings-window .settings-nav-item { min-height: 44px; }
+  .settings-window :is(select, input[type="number"]) { min-height: 44px; box-sizing: border-box; }
+}
+/* Inline SVG arrows in text buttons (style audit s634 item 4). */
+.help-back .icon, .help-link .icon { vertical-align: -3px; }
+/* Pre-game links and ticks take the theme's accent, not the browser's blue (style audit s634 item 10). */
+:is(.form-check, .lobby-slot-note, .lobby-notice) a { color: var(--accent); }
+:is(.auth-card, .lobby-notice, .lobby-delete, .bugreport, .lobby-realm) input[type=checkbox] { accent-color: var(--accent); }
+/* Room between the powered-by line and the rates line under it (style audit s634 item 10); the touch query's 14 px still wins. */
+:where(.sysop-banner) .powered-by { margin-bottom: 8px; }
+/* An intro note right above a form field gets the fields' own 16 px gap (Forgot Password touched its label, style audit s634 item 11). */
+.auth-card > .lobby-slot-note:has(+ .form-field) { margin-bottom: 16px; }
+/* SYS-platform-beta/lobby-hub: the Realm lists as page tables (owner pick s786). */
+.lobby-hub-table { width: 100%; border-collapse: collapse; font-size: .95em; }
+.lobby-hub-table th { text-align: left; font-weight: 600; font-size: .85em; color: var(--text-mute); padding: 4px 8px; border-bottom: 1px solid var(--border-strong); position: sticky; top: 0; background: var(--surface); }
+.lobby-hub-table td { padding: 4px 8px; border-bottom: 1px solid color-mix(in srgb, var(--border-strong) 50%, transparent); vertical-align: baseline; }
+.lobby-hub-table .num { text-align: right; font-variant-numeric: tabular-nums; width: 1%; white-space: nowrap; }
+.lobby-hub-table b { font-weight: 600; }
+.lobby-hub-chip { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid var(--border-strong); border-radius: 9px; font-size: .78em; color: var(--text-mute); vertical-align: 1px; }
+.lobby-hub-word { font-weight: 600; }
+/* The Bot chip takes the in-game Bot tag's colour, text and ring (whoLooks.spec). */
+.lobby-hub-chip.lobby-hub-bot { border-color: var(--text-mute); }
+.lobby-hub-mute { color: var(--text-mute); }
+.lobby-hub-sub { margin: 0 0 4px; font-size: .95em; }
+/* owner s802: an empty list, loading and a failed load read as part of the page (hub type and tokens), never a terminal box. */
+.lobby-hub-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; padding: 24px 16px; text-align: center; color: var(--text-mute); border: 1px dashed var(--border-strong); border-radius: 8px; }
+.lobby-hub-empty p { margin: 0; max-width: 32ch; color: var(--text); }
+.lobby-hub-status { margin: 0; padding: 8px 0; color: var(--text-mute); }
+.lobby-hub-error { color: var(--danger, #e06c6c); }

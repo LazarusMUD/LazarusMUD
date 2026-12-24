@@ -1,0 +1,234 @@
+/*
+ * Travel in the book (SYS-platform-beta/vellum-travel, owner s806 "Lazarus fully in its own look"; style guide §7.1 rules 5-6).
+ * Same window, same controls, same order of things as Original's Travel (TravelOverlay.tsx, PathsPanel.tsx, LoopMaker.tsx,
+ * LoopMap.tsx): only the look and the arrangement change. It is drawn with the book's own pieces (vellum.css): a page with the
+ * book's double rule, the title on a vermilion rule (.vl-placehead), the search in the command line's field (.vl-cmd), the tabs as
+ * the book's top tabs on their vermilion line (.vl-toptabs), every heading a rubric (.vl-rub), every list a ruled ledger
+ * (.vl-irow, .vl-ledger), every figure a stat line (.vl-st), buttons as stamps, the loop map in the Map leaf's inks (.vl-map).
+ * Every colour is a token from surfaces.css, so Slate and Dark need nothing here. Visual properties and arrangement only.
+ * Gate: travelLook.test.ts fails when a Travel class has no rule here (or in surfaces.css).
+ */
+
+/* ---- the window: one page of the book */
+[data-skin="vellum"] .term-overlay .card.travel { padding: 22px 26px 18px; gap: 12px; background: var(--surface); }
+[data-skin="vellum"] .travel-overlay { font-family: var(--vl-text); }
+[data-skin="vellum"] .travel-head { position: relative; gap: 10px; min-height: 44px; padding-bottom: 6px; border-bottom: 1.5px solid var(--verm); }
+/* the title outranks surfaces.css's shared window-title rule (its :is() list carries a 0,6,1 selector): :not(#_) lifts it to an id's weight */
+[data-skin="vellum"] .travel .travel-head > p:not(#_) { font: 700 30px/1.15 var(--vl-text); letter-spacing: 0; color: var(--ink); }
+[data-skin="vellum"] .travel .travel-head > p::first-letter { color: var(--lapis); font-size: 1.25em; }
+[data-skin="vellum"] .travel-head .tbtn { display: inline-flex; align-items: center; gap: 6px; }
+[data-skin="vellum"] .travel-close { padding: 6px 8px; }
+[data-skin="vellum"] .travel-back { padding: 5px 12px 5px 8px; }
+
+/* the search: the command line's field */
+[data-skin="vellum"] .term-overlay .travel .travel-search {
+  padding: 9px 12px; font: 500 16px/1.3 var(--vl-text); color: var(--vl-field-ink); background: var(--vl-field);
+  border: 2px solid var(--ink); border-radius: 3px; box-shadow: inset 0 0 0 2px var(--vl-field), inset 0 0 0 3px color-mix(in srgb, var(--verm) 50%, transparent); }
+[data-skin="vellum"] .travel-search::placeholder { font-style: italic; color: var(--ink3); }
+
+/* the tabs: the book's top tabs, standing on a vermilion line; Automation… and Make a Loop… are stamps at its right */
+[data-skin="vellum"] .travel-bar { align-items: flex-end; gap: 6px 8px; border-bottom: 2px solid var(--vl-fill); }
+[data-skin="vellum"] .travel-bar > .travel-tabs { gap: 3px; align-self: flex-end; flex-wrap: nowrap; }
+[data-skin="vellum"] .travel-tabs .tbtn { min-width: 104px; padding: 8px 14px 7px; margin-bottom: -1px; font: 600 15px/1.1 var(--vl-lab); letter-spacing: .3px;
+  color: var(--ink); background: var(--vl-tab); border: 1px solid var(--rule); border-bottom: 0; border-radius: 6px 6px 0 0; }
+[data-skin="vellum"] .travel-tabs .tbtn:hover { background: var(--vl-hover); }
+[data-skin="vellum"] .travel-tabs .tbtn[aria-selected="true"] { color: var(--vl-fill-ink); background: var(--vl-fill); border-color: var(--vl-fill); }
+[data-skin="vellum"] .travel-bar-btn { margin-bottom: 6px; padding: 5px 10px; font-size: 13.5px; }
+
+/* the body: rubrics and ruled lists */
+[data-skin="vellum"] .travel-body { gap: 4px; padding: 4px 4px 8px 0; }
+[data-skin="vellum"] .travel-body section + section { margin-top: 6px; }
+[data-skin="vellum"] .travel-body h4 { margin: 12px 0 2px; padding: 0 0 3px; background: none; border-bottom: 1px solid var(--rule);
+  font: 700 17px/1.3 var(--vl-text); letter-spacing: 0; text-transform: none; color: var(--vl-head); }
+[data-skin="vellum"] .travel-group { gap: 8px; font: inherit; letter-spacing: 0; text-transform: none; color: inherit; }
+[data-skin="vellum"] .travel-group:hover:not(:disabled) .label { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+[data-skin="vellum"] .travel-group .caret { color: var(--vl-head); }
+[data-skin="vellum"] .travel-group .count { padding: 0; border: 0; border-radius: 0; font: italic 500 14px var(--vl-text); color: var(--ink2); opacity: 1; }
+[data-skin="vellum"] .travel-group .count::before { content: "("; } [data-skin="vellum"] .travel-group .count::after { content: ")"; }
+[data-skin="vellum"] .travel-group .sub { font: italic 500 14px var(--vl-text); color: var(--ink2); opacity: 1; }
+[data-skin="vellum"] .travel-body > .hint, [data-skin="vellum"] .travel-body section > .hint { font-style: italic; color: var(--ink2); }
+
+/* rows: a ledger, one dotted rule under each line */
+[data-skin="vellum"] .travel-list { gap: 0; }
+[data-skin="vellum"] .travel-list > li { border-bottom: 1px dotted var(--rule); }
+[data-skin="vellum"] .travel-row { padding: 7px 6px 7px 2px; border: 0; border-radius: 0; color: var(--ink); }
+[data-skin="vellum"] .travel-row:hover, [data-skin="vellum"] .travel-row:focus-visible { background: var(--vl-hover); border: 0; }
+[data-skin="vellum"] .travel-row .ico { width: 26px; color: var(--ink3); }
+[data-skin="vellum"] .travel-row .name { font: 600 16px/1.3 var(--vl-text); color: var(--ink); }
+[data-skin="vellum"] .travel-row .lvl { width: 6em; font: 600 13.5px var(--vl-mono); color: var(--verm); }
+[data-skin="vellum"] .travel-row :is(.area, .mons) { font: italic 500 13.5px var(--vl-text); color: var(--ink2); opacity: 1; }
+[data-skin="vellum"] .travel-row .mons { color: var(--npc); }
+[data-skin="vellum"] .travel-row :is(.steps, .no-route) { font: italic 500 13.5px var(--vl-text); color: var(--ink2); opacity: 1; }
+[data-skin="vellum"] .travel-row .steps small { font-size: 12px; color: var(--ink3); opacity: 1; }
+[data-skin="vellum"] .travel-row .yield { padding-left: calc(26px + 6em + 16px); font: 500 13px var(--vl-text); color: var(--ink2); opacity: 1; }
+[data-skin="vellum"] .travel-row .yield :is(.yield-line, .yield-drops, .yield-looted) { color: inherit; }
+[data-skin="vellum"] .travel-row.off { opacity: .72; }
+[data-skin="vellum"] .travel-row.marked { background: color-mix(in srgb, var(--verm) 7%, transparent); border: 0; box-shadow: inset 3px 0 0 var(--verm); }
+[data-skin="vellum"] .travel-row.marked.last { background: none; box-shadow: inset 3px 0 0 var(--rule); }
+[data-skin="vellum"] .travel-row.marked:is(:hover, :focus-visible) { background: var(--vl-hover); }
+[data-skin="vellum"] .travel-row .loop-badge { padding: 1px 7px; font: 600 11.5px/1.3 var(--vl-lab); letter-spacing: .3px; color: var(--vl-stamp-ink);
+  background: var(--vl-stamp); border: 1.5px solid var(--vl-stamp-ink); border-radius: 3px; }
+[data-skin="vellum"] .travel-row.marked.looping .loop-badge { color: var(--vl-fill-ink); background: var(--vl-fill); border-color: var(--vl-fill); }
+[data-skin="vellum"] .travel-pin { width: 40px; color: var(--ink3); border: 0; opacity: 1; }
+[data-skin="vellum"] .travel-pin:is(:hover, :focus-visible) { background: var(--vl-hover); color: var(--ink); }
+[data-skin="vellum"] .travel-pin.on { color: var(--verm); }
+[data-skin="vellum"] .pinnable { min-width: 0; }
+
+/* the quick picks (Your Body, Nearby and For You): door stamps, ink on paper, the kind's mark in vermilion */
+[data-skin="vellum"] .travel-quick { gap: 8px; padding-top: 6px; }
+[data-skin="vellum"] .travel-quick .tbtn { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; font: 600 14.5px/1.2 var(--vl-lab);
+  color: var(--ink); background: var(--vl-stamp); border: 1px solid var(--rule); text-align: left; }
+[data-skin="vellum"] .travel-quick .tbtn:hover { background: var(--vl-hover); border-color: var(--ink2); }
+[data-skin="vellum"] .travel-quick .tbtn .icon { align-self: center; color: var(--verm); }
+[data-skin="vellum"] .travel-quick .tbtn small { font: italic 500 12.5px var(--vl-text); color: var(--ink2); }
+
+/* checks and notes */
+[data-skin="vellum"] .travel-check { font: 500 14.5px/1.3 var(--vl-text); color: var(--ink); }
+[data-skin="vellum"] .travel-check .hint { font-style: italic; color: var(--ink2); }
+[data-skin="vellum"] .loops-note { margin: 4px 0 2px; font: italic 500 14px/1.35 var(--vl-text); color: var(--ink2); }
+[data-skin="vellum"] .danger-pips .danger-word { font: italic 500 12.5px var(--vl-text); color: var(--ink2); opacity: 1; }
+[data-skin="vellum"] .danger-pips.easy svg { color: var(--verd); }
+[data-skin="vellum"] .danger-pips.steady svg { color: var(--ochre); }
+[data-skin="vellum"] .danger-pips.tough svg { color: color-mix(in srgb, var(--ochre) 50%, var(--verm)); }
+[data-skin="vellum"] .danger-pips.risky svg { color: var(--verm); }
+[data-skin="vellum"] .few-monsters { font: italic 600 12px/15px var(--vl-text); color: var(--ochre); border-color: var(--ochre); border-radius: 3px; }
+
+/* ---- each tab's two parts: My Places or My Loops, then the built-in ones under a double rule */
+[data-skin="vellum"] .travel-part h3 { font: 700 21px/1.25 var(--vl-text); color: var(--ink); }
+[data-skin="vellum"] .travel-part .tbtn { padding: 5px 10px; font-size: 13.5px; }
+[data-skin="vellum"] :is(.paths-panel, .built-in-loops) { font-family: var(--vl-text); }
+[data-skin="vellum"] .built-in-loops { border-top: 3px double var(--vl-fill); }
+[data-skin="vellum"] .paths-hint { font: italic 500 14px/1.4 var(--vl-text); color: var(--ink2); }
+[data-skin="vellum"] .paths-hint b { color: var(--ink); }
+[data-skin="vellum"] .paths-hint .manual-link { color: var(--vl-head); }
+[data-skin="vellum"] .own-row { padding-bottom: 7px; }
+/* the player's own loop: every wrapped line starts under the row's text, not under the icon */
+[data-skin="vellum"] .own-main > .travel-row { position: relative; padding-left: 36px; }
+[data-skin="vellum"] .own-main > .travel-row .ico { position: absolute; left: 2px; top: 9px; }
+[data-skin="vellum"] .own-main > .travel-row .yield { padding-left: calc(6em + 8px); }
+/* its mark runs the whole width, under the pin too */
+[data-skin="vellum"] .own-main:has(> .travel-row.marked:not(.last)) { background: color-mix(in srgb, var(--verm) 7%, transparent); box-shadow: inset 3px 0 0 var(--verm); }
+[data-skin="vellum"] .own-main:has(> .travel-row.marked:not(.last):is(:hover, :focus-visible)) { background: var(--vl-hover); }
+[data-skin="vellum"] .own-main > .travel-row.marked:not(.last), [data-skin="vellum"] .own-main > .travel-row.marked:not(.last):is(:hover, :focus-visible) { background: none; box-shadow: none; }
+[data-skin="vellum"] .own-row .own-main { min-width: 0; }
+[data-skin="vellum"] .travel-row.own-path:hover:not(.marked) { background: none; }
+[data-skin="vellum"] .own-row .own-broken { font: italic 500 14px/1.35 var(--vl-text); color: var(--verm); }
+[data-skin="vellum"] .own-btns { padding-left: 34px; }
+[data-skin="vellum"] .own-btns .tbtn { padding: 4px 10px; }
+[data-skin="vellum"] .own-btns .own-run { min-width: 56px; }
+[data-skin="vellum"] .delete-list { font: 500 15px/1.45 var(--vl-text); color: var(--ink); }
+[data-skin="vellum"] .travel .card-btns { gap: 8px; }
+
+/* ---- the run confirmation: a page about one place */
+[data-skin="vellum"] .term-overlay .travel.confirming { padding: 20px 26px 16px; }
+[data-skin="vellum"] .travel.confirming .travel-head { border-bottom: 0; min-height: 0; padding-bottom: 0; }
+[data-skin="vellum"] .travel-confirm { gap: 10px; font-family: var(--vl-text); }
+[data-skin="vellum"] .confirm-body { gap: 26px; }
+[data-skin="vellum"] .confirm-main { gap: 16px; }
+[data-skin="vellum"] .confirm-title { gap: 2px; padding-bottom: 4px; border-bottom: 1.5px solid var(--verm); }
+[data-skin="vellum"] .travel-confirm h3 { padding: 0; background: none; border: 0; font: 700 30px/1.2 var(--vl-text); letter-spacing: 0; color: var(--ink); outline: none; }
+[data-skin="vellum"] .travel-confirm h3::first-letter { color: var(--lapis); font-size: 1.25em; }
+[data-skin="vellum"] .travel-confirm .confirm-title .meta { font: italic 500 15px var(--vl-text); color: var(--ink2); }
+[data-skin="vellum"] .travel-confirm .meta .few-monsters { font-family: var(--vl-text); }
+[data-skin="vellum"] .loop-rename { gap: 8px; }
+[data-skin="vellum"] .loop-rename input { font: 600 18px var(--vl-text); }
+
+/* the figures: stat lines, a big figure over its italic caption, ruled apart */
+[data-skin="vellum"] .travel-confirm .confirm-tiles { gap: 0; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+[data-skin="vellum"] .confirm-tiles li { padding: 8px 14px; background: none; border: 0; border-radius: 0; box-shadow: none; }
+[data-skin="vellum"] .confirm-tiles li + li { border-left: 1px dotted var(--rule); }
+[data-skin="vellum"] .confirm-tiles b { font: 600 24px/1.15 var(--vl-lab); letter-spacing: .3px; color: var(--ink); }
+[data-skin="vellum"] .confirm-tiles span { font: italic 500 13.5px var(--vl-text); color: var(--ink2); }
+[data-skin="vellum"] .confirm-tiles .laps b { color: var(--verm); }
+
+/* sections: rubric heads */
+[data-skin="vellum"] .travel-confirm section h4 { margin: 0 0 6px; padding-bottom: 3px; border-bottom: 1px solid var(--rule);
+  font: 700 17px/1.3 var(--vl-text); letter-spacing: 0; text-transform: none; color: var(--vl-head); }
+[data-skin="vellum"] .confirm-pair { gap: 22px; }
+[data-skin="vellum"] .travel-confirm .confirm-chips { gap: 0; }
+[data-skin="vellum"] .confirm-chips li { min-height: 0; padding: 0; border: 0; background: none; border-radius: 0; font: italic 600 15px/1.6 var(--vl-text); color: var(--npc); }
+[data-skin="vellum"] .confirm-chips li + li::before { content: "·"; margin: 0 8px; font-style: normal; color: var(--ink3); }
+[data-skin="vellum"] .confirm-otw { font: 500 15px/1.45 var(--vl-text); color: var(--ink); }
+[data-skin="vellum"] .confirm-otw li::before { width: 5px; height: 5px; transform: rotate(45deg); background: var(--verm); }
+[data-skin="vellum"] .travel-confirm section .hint { font-style: italic; color: var(--ink2); }
+[data-skin="vellum"] .confirm-plays-head { margin-bottom: 0; border-bottom: 1px solid var(--rule); padding-bottom: 4px; }
+[data-skin="vellum"] .travel-confirm .confirm-plays-head h4 { border-bottom: 0; padding-bottom: 0; }
+[data-skin="vellum"] .confirm-plays-head .tbtn { padding: 4px 10px; font-size: 13.5px; }
+[data-skin="vellum"] .confirm-plays .settings-list { gap: 0; padding: 0; background: none; border: 0; border-radius: 0; font: 500 14.5px var(--vl-text); }
+[data-skin="vellum"] .confirm-plays .settings-list > div { grid-template-columns: 9.5em 1fr; padding: 4px 0; border-bottom: 1px dotted var(--rule); }
+[data-skin="vellum"] .confirm-plays .settings-list dt { font: 500 14.5px var(--vl-text); color: var(--ink2); opacity: 1; }
+[data-skin="vellum"] .confirm-plays .settings-list dd { color: var(--ink); }
+[data-skin="vellum"] .travel-settings-edit { padding-top: 10px; border-top: 1px solid var(--rule); }
+
+/* warnings: a note pinned to the page, a coloured rule down its left edge */
+[data-skin="vellum"] .confirm-oneway { gap: 12px; padding: 10px 14px 10px 12px; font: 500 15px/1.4 var(--vl-text); color: var(--ink);
+  background: var(--vl-field); border: 1px solid var(--rule); border-left: 4px solid var(--ochre); border-radius: 2px; }
+[data-skin="vellum"] .confirm-oneway .oneway-ico { color: var(--ochre); }
+[data-skin="vellum"] .confirm-oneway h4 { font: 700 16px/1.3 var(--vl-text); letter-spacing: 0; text-transform: none; color: var(--ochre); }
+[data-skin="vellum"] .confirm-oneway[data-tone="danger"] { background: var(--vl-field); border-color: var(--rule); border-left-color: var(--verm); }
+[data-skin="vellum"] .confirm-oneway[data-tone="danger"] :is(.oneway-ico, h4) { color: var(--verm); }
+[data-skin="vellum"] .travel-check.way-round, [data-skin="vellum"] .travel-check.skip-boss { padding: 6px 0; flex-wrap: wrap; row-gap: 2px; min-width: 0; }
+[data-skin="vellum"] .travel-check:is(.way-round, .skip-boss) > .hint { flex: 1 1 14em; }
+/* Choose Bosses (loop-choose-bosses): the button beside the box, and its list in the book's rule and ink. */
+[data-skin="vellum"] .skip-boss-row { gap: 4px 10px; }
+[data-skin="vellum"] .skip-boss-row > .choose-bosses { align-self: center; }
+[data-skin="vellum"] .boss-choices { border: 1px solid var(--rule); border-radius: 8px; padding: 4px 12px 6px; }
+[data-skin="vellum"] .boss-choices > legend { font: 600 13px/1.3 var(--vl-text); color: var(--ink2); }
+
+/* the foot: a rule, the note, the stamps */
+[data-skin="vellum"] .confirm-foot { gap: 10px; padding-top: 12px; border-top: 1.5px solid var(--verm); }
+[data-skin="vellum"] .travel-confirm .confirm-note { font: italic 500 14px var(--vl-text); color: var(--ink2); }
+[data-skin="vellum"] .confirm-foot .tbtn { padding: 8px 16px; font-size: 15px; }
+[data-skin="vellum"] .confirm-foot .oneway-buy small { font: italic 500 12.5px/1.2 var(--vl-text); }
+[data-skin="vellum"] .confirm-foot .oneway-risk { box-shadow: none; outline: 2px solid var(--verm); outline-offset: 2px; }
+
+/* ---- the loop map: the Map leaf's inks (vellum.css .vl-map; row vellum-travel-loop-map) */
+[data-skin="vellum"] .loop-map { --loop-map-bg: color-mix(in srgb, var(--bg) 70%, var(--surface)); --loop-map-edge: var(--rule); --loop-map-lap: var(--lapis);
+  --loop-map-walk: var(--ink2); --loop-map-room: var(--vl-accent); --loop-map-room-edge: var(--ink); --loop-map-start: var(--ink); --loop-map-me: var(--verm);
+  --loop-map-tag-bg: var(--surface); --loop-map-tag: var(--ink); --loop-map-shadow: transparent; }
+[data-skin="vellum"] .confirm-map .loop-map-box { border-radius: 2px; }
+[data-skin="vellum"] .loop-map-lap { stroke-width: 3; }
+[data-skin="vellum"] .loop-map-walk { stroke-width: 2; stroke-dasharray: 2 2.5; }
+[data-skin="vellum"] .loop-map-room { stroke-width: 1.4; }
+[data-skin="vellum"] .loop-map-me { stroke: var(--ink); stroke-width: .6; }
+[data-skin="vellum"] .loop-map-area { font: 600 13px var(--vl-lab); letter-spacing: .3px; border: 1px solid var(--rule); border-radius: 2px; }
+[data-skin="vellum"] .loop-map-legend { font: 500 13.5px var(--vl-text); color: var(--ink2); }
+[data-skin="vellum"] .loop-map-legend .key-lap { border-top-width: 3px; }
+[data-skin="vellum"] .loop-map-legend .key-walk { border-top: 2px dotted var(--ink2); }
+[data-skin="vellum"] .loop-map-legend .key-me { box-shadow: 0 0 0 .6px var(--ink); }
+
+/* ---- Make a Loop and the loop's reasons */
+[data-skin="vellum"] .loop-maker-form label, [data-skin="vellum"] .loop-maker-name { font: 500 14.5px var(--vl-text); color: var(--ink2); }
+[data-skin="vellum"] .loop-maker-form .pair { gap: 6px; }
+[data-skin="vellum"] .loop-maker-form label:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: 6px; align-self: center; color: var(--ink); }
+[data-skin="vellum"] .loop-maker-result { gap: 8px; padding-top: 8px; border-top: 1px solid var(--rule); }
+[data-skin="vellum"] .travel-confirm .loop-why { padding-top: 8px; border-top: 1px solid var(--rule); font: 500 14.5px/1.4 var(--vl-text); }
+[data-skin="vellum"] .loop-why > p:first-child { font-style: italic; color: var(--ink2); opacity: 1; }
+[data-skin="vellum"] .loop-why details > summary { font: 700 16px/1.3 var(--vl-text); color: var(--vl-head); }
+[data-skin="vellum"] .loop-why li.dim { color: var(--ink2); opacity: 1; }
+[data-skin="vellum"] .loop-dark { font-style: italic; color: var(--ink2); }
+
+/* ---- the phone: the page is the whole screen; tabs share the width under the stamps */
+@media (max-width: 640px) {
+  [data-skin="vellum"] .term-overlay .card.travel, [data-skin="vellum"] .term-overlay .travel.confirming { padding: 14px 14px 12px; }
+  [data-skin="vellum"] .travel .travel-head > p:not(#_), [data-skin="vellum"] .travel-confirm h3 { font-size: 26px; }
+  [data-skin="vellum"] .travel-bar { justify-content: flex-end; }
+  [data-skin="vellum"] .travel-bar > .travel-tabs { order: 2; flex: 1 1 100%; margin-right: 0; }
+  [data-skin="vellum"] .travel-tabs .tbtn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 8px 6px 7px; }
+  [data-skin="vellum"] .travel-bar-btn { min-height: 44px; margin-bottom: 0; }
+  [data-skin="vellum"] .travel-row { min-height: 44px; align-items: center; }
+  [data-skin="vellum"] .travel-row .yield { padding-left: 26px; }
+  [data-skin="vellum"] .own-main > .travel-row .yield { padding-left: 0; }
+  [data-skin="vellum"] .own-main > .travel-row .ico { top: 14px; }
+  [data-skin="vellum"] .travel-pin { width: 44px; }
+  [data-skin="vellum"] .travel-quick .tbtn { min-height: 44px; align-items: center; }
+  [data-skin="vellum"] .confirm-tiles li { padding: 8px 10px; }
+  [data-skin="vellum"] .confirm-foot .tbtn { min-height: 44px; }
+  [data-skin="vellum"] .confirm-plays .settings-list > div { grid-template-columns: 7.5em 1fr; }
+}
+
+/* the remaining pieces, each in the book's terms */
+[data-skin="vellum"] .confirm-monsters { min-width: 0; }
+[data-skin="vellum"] .travel-settings { font-family: var(--vl-text); }
+[data-skin="vellum"] .travel-confirm.loop-maker { gap: 12px; }
+[data-skin="vellum"] .loop-map-start { stroke-width: 2.2; }

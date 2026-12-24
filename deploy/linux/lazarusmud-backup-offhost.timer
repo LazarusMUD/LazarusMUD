@@ -1,0 +1,11 @@
+# SYS-platform-beta/watchdog-backup-cross-platform: the off-host copy every day at 05:00, or at the next start if the
+# computer was off then (Persistent). Installed by deploy/backup-offhost.sh --install.
+[Unit]
+Description=LazarusMUD off-host backup copy, daily at 05:00
+
+[Timer]
+OnCalendar=*-*-* 05:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

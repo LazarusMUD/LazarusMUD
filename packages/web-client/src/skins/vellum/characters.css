@@ -1,0 +1,34 @@
+/* SYS-platform-beta/vellum-characters-panel (U s809): the Characters panel and the leave dialogs opened from the book, written on
+   the book's slip (VellumDialogs.tsx; CharactersPanel.tsx and LeaveDialog.tsx draw through it while the book is open). Same list,
+   words and buttons as Original; only the look moves. Each character is a ruled ledger row: the character's colour stays as the
+   row's edge mark, the name in the label face and ink. charactersLook.test.ts fails when one of these dialogs gains a class with
+   no book rule here. Colours are the root tokens of surfaces.css (each has a Dark value). */
+
+[data-skin="vellum"] .vls-chars { width: min(580px, 94%); }
+[data-skin="vellum"] .vls-leave { width: min(500px, 94%); }
+
+/* the list: ledger rows, a rule under each; the who colour only as the edge mark (its inline border-color) */
+[data-skin="vellum"] .vls .characters-list { gap: 0; border-top: 1px solid var(--rule); }
+[data-skin="vellum"] .vls .characters-row { align-items: flex-start; gap: 6px 12px; padding: 10px 4px 10px 12px; background: none;
+  border: 0 solid; border-left-width: 3px; border-radius: 0; box-shadow: inset 0 -1px 0 var(--rule); }
+[data-skin="vellum"] .vls .characters-row[data-active] { background: var(--vl-hover); }
+[data-skin="vellum"] .vls :is(.characters-info strong, .characters-name) { font: 600 18px/1.2 var(--vl-lab); letter-spacing: .02em; color: var(--ink); }
+[data-skin="vellum"] .vls .characters-info { gap: 1px; }
+[data-skin="vellum"] .vls :is(.characters-detail, .characters-cap) { font: italic 400 15px/1.35 var(--vl-text); color: var(--ink2); }
+[data-skin="vellum"] .vls .characters-cap { margin: 0 0 2px; }
+[data-skin="vellum"] .vls .characters-tag { font: 600 13px/1.3 var(--vl-lab); letter-spacing: .3px; text-transform: none; opacity: 1; color: var(--vl-head); }
+[data-skin="vellum"] .vls .characters-status { font: 400 15px/1.35 var(--vl-text); color: var(--ink); }
+[data-skin="vellum"] .vls .characters-order { font: italic 400 15px/1.35 var(--vl-text); color: var(--verd); }
+[data-skin="vellum"] .vls .characters-note { font: italic 400 15px/1.35 var(--vl-text); color: var(--ink2); }
+/* a leave stopped by an attack or a mortal wound: the book's warning ink, upright */
+[data-skin="vellum"] .vls .characters-row:is([data-leave="interrupted"], [data-leave="refused"]) .characters-note { font-style: normal; color: var(--verm); }
+[data-skin="vellum"] .vls :is(.characters-actions, .characters-orders) { gap: 6px; }
+[data-skin="vellum"] .vls .characters-orders label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font: italic 600 14px/1.2 var(--vl-text); color: var(--ink2); }
+[data-skin="vellum"] .vls .characters-orders select { width: auto; padding: 4px 6px; }
+[data-skin="vellum"] .vls .characters-deaths { margin-top: 6px; }
+[data-skin="vellum"] .vls .error { margin: 0; font: 400 15px/1.35 var(--vl-text); color: var(--danger); }
+[data-skin="vellum"] .vls .spinner { border-color: var(--rule); border-top-color: var(--verm); }
+/* phone and narrow windows: 44 px touch targets (the dialogs sit outside the phone book's `.ph`, so a width query) */
+@media (max-width: 767px) {
+  [data-skin="vellum"] :is(.vls-chars, .vls-leave) :is(.vls-stamp, .tbtn, select) { min-height: 44px; }
+}

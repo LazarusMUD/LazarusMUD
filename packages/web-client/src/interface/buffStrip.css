@@ -1,0 +1,19 @@
+/* SYS-platform-beta/v15-buff-strip (owner s758): "Spells on you" under HP and mana; one row, sideways scroll on a phone. Steady. */
+.lz-buffs { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0 0; padding: 0; list-style: none; min-width: 0; }
+.lz-buff { display: inline-flex; align-items: center; gap: 4px; min-height: 22px; padding: 1px 6px 1px 2px; border: 1px solid var(--border);
+  border-radius: 4px; background: var(--surface-2); color: var(--text); font-size: 12px; line-height: 1.1; white-space: nowrap; }
+/* A named chip is a button (its card: the full name and the game's line) that reads as a plain chip. */
+.lz-buffs > li { min-width: 0; max-width: 100%; }
+button.lz-buff { margin: 0; font-family: inherit; text-align: inherit; cursor: default; max-width: 100%; }
+/* A finger gets the gaps around a chip too: the row keeps its height, so the game text keeps its lines. */
+@media (pointer: coarse) { button.lz-buff { position: relative; } button.lz-buff::after { content: ""; position: absolute; inset: -5px -3px; } }
+button.lz-buff:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lz-buff .lz-tile { width: 18px; height: 18px; border-radius: 4px; }
+.lz-buff .lz-glyph { width: 13px; height: 13px; }
+.lz-buff.words { padding-left: 6px; color: var(--text-mute); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* The phone strip: one row under the vitals that scrolls sideways. */
+.lz-buffs.phone { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 2px 0; }
+/* The phone strip's body is a row (avatar + vitals): the chips wrap to a full-width row of their own under it. */
+.ph .ph-strip .mod-b:has(> .lz-buffs) { flex-wrap: wrap; }
+.ph .ph-strip .mod-b > .lz-buffs.phone { flex: 1 0 100%; }
+.ph .ph-strip .mod-b:has(> .lz-buffs) > .ph-strip-b { flex-basis: 60%; }

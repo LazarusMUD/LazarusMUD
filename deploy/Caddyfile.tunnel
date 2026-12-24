@@ -1,0 +1,87 @@
+# =====================================================================================================================
+# Caddy settings for the standard setup (behind Cloudflare Tunnel)
+# =====================================================================================================================
+# What Caddy is: a free "web server" program. In this setup it runs in its own container beside the game (compose.yaml
+# starts it). It hands players the game's web page and passes the live game connection (the "websocket") through to the
+# game server. Cloudflare Tunnel brings visitors in from the internet and handles the padlock (HTTPS) and the login gate,
+# so Caddy itself only speaks plain web on the private network between the containers. Nothing here is exposed to the
+# internet directly.
+#
+# What you must change: nothing in the normal setup. compose.yaml already connects this file, and puts the built web
+# page in /srv/client (inside Caddy's container) from $LAZARUSMUD_DATA/client on your computer. If you run the tunnel
+# somewhere else, only the folder named after "root" would ever need to change. Do not change the other lines.
+
+# ":80" means "answer on the private network, plain web, for any address".
+:80 {
+	# Squeezes pages before sending them so they load faster.
+	encode zstd gzip
+
+	# The live game connection: anything sent to /ws goes to the game's edge (named "edge" on the private network, port
+	# 3400), which holds each player's connection and passes it to the game server. The game needs to know each player's real address to limit abuse per person. Behind the tunnel the address
+	# Caddy sees belongs to the tunnel, so the line "header_up" copies the visitor's real address, which Cloudflare puts in
+	# CF-Connecting-IP, into the place the game looks (X-Forwarded-For).
+	handle /ws {
+		reverse_proxy edge:3400 {
+			header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+		}
+	}
+
+	# The health page: the game's yes/no "I am running" answer, with no player count, names or game state. Cloudflare Access
+	# (the login gate) is set to let this one address through, so your watchdog can check the whole route (see deploy/guide/index.html#watchdog).
+	handle /healthz {
+		reverse_proxy edge:3400
+	}
+	# The one-click Unsubscribe button mail programs show on a server notice (POST); a GET only opens the game's page.
+	handle /unsubscribe {
+		reverse_proxy edge:3400
+	}
+	# "Keep me signed in on this device" (SYS-platform-beta/account-stay-signed-in): the page trades this device's sign-in
+	# cookie for a new sign-in here. The game server sets that cookie itself; nothing here reads it.
+	handle /auth/device {
+		reverse_proxy edge:3400 {
+			header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+		}
+	}
+	# The web page's map and travel lists (SYS-platform-beta/client-runtime-data): the game server builds them from your game
+	# data folder and hands them out, so the web page itself holds no game content.
+	handle /data/* {
+		reverse_proxy edge:3400
+	}
+	# The sysop's banner image (SYS-platform-beta/sysop-banner): the engine serves it from the player file.
+	handle /banner/* {
+		reverse_proxy edge:3400
+	}
+
+	# The avatar pictures (SYS-platform-beta/avatars-folder): files from $LAZARUSMUD_DATA/avatars on your computer, which the
+	# game server fills when you turn Avatars on. Caddy only reads them. A missing file is "not found", never the web page.
+	handle /avatars/* {
+		root * /srv
+		file_server
+	}
+
+	# The world editor is not available on the game's address. If you let builders in from outside, they use their own
+	# address, set up as a second route in your tunnel. On the game's address, /editor shows "not found".
+	@editor path /editor /editor/*
+	handle @editor {
+		respond 404
+	}
+
+	# Everything else is the game's web page, served from /srv/client. If a file is not found it serves index.html, so the
+	# page's own links keep working when someone reloads.
+	handle {
+		root * /srv/client
+		try_files {path} /index.html
+		file_server
+	}
+
+	# Safety headers that tell browsers to be careful: do not guess file types, do not let other sites put the game inside
+	# their pages, do not leak the address you came from, and only load scripts and pictures from the game's own address.
+	# The last three rules also stop a page from changing its base address, sending forms elsewhere or running plug-ins.
+	# "Always use HTTPS" (HSTS) is set at Cloudflare instead, as an optional step in the setup guide, because it is hard to undo.
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://challenges.cloudflare.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+	}
+}

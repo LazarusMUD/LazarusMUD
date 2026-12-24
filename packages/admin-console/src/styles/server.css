@@ -1,0 +1,57 @@
+/* Server pages (SYS-platform-beta/console-react-port): what the shared console.css does not cover. */
+.bn-preview { margin-bottom: 10px; }
+.bn-an-stage canvas { display: block; }
+.srv-log { max-height: 420px; overflow: auto; }
+.srv-out { margin: 6px 0 0; }
+/* "Check Logs." anywhere in the console is a link to Server > Activity & logs (lib/server-logs.ts). */
+
+/* Activity & logs: day groups with one grid row per line (time, level or kind, text, detail). */
+.lg { border: 1px solid var(--line); border-radius: 8px; padding: 2px 10px; margin-bottom: 8px; }
+.lg-row { display: grid; grid-template-columns: 7em 4.5em 1fr auto; gap: 10px; align-items: baseline; padding: 4px 0; font-size: 13px; }
+.lg-row.actions { grid-template-columns: 4em 5em 7em 1fr auto; }
+.lg-row.sub { padding-left: 14px; color: var(--muted); }
+.lg-group { border-bottom: 1px solid var(--line); }
+.lg-group:last-child { border-bottom: 0; }
+.lg-time { font: 12px var(--mono); color: var(--muted); white-space: nowrap; }
+.lg-kind { color: var(--muted); }
+.lg-text { overflow-wrap: anywhere; }
+.lg-detail { text-align: right; color: var(--muted); font: 12px var(--mono); overflow-wrap: anywhere; max-width: 40ch; }
+.lg-badge { font-size: 11px; border-radius: 10px; padding: 1px 8px; text-align: center; border: 1px solid var(--line); color: var(--muted); }
+.lg-badge.warn { color: var(--warn); border-color: var(--warn); }
+.lg-badge.error { color: var(--danger); border-color: var(--danger); }
+.lg-raw { margin: 2px 0 6px; font: 12px var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.linkish { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; text-decoration: underline; }
+.lg-bar { align-items: center; gap: var(--s2); }
+.lg-bar .seg button { padding: 6px 10px; }
+.lg-bar > label { display: inline-flex; align-items: center; gap: var(--s2); }
+.lg-bar .lg-find { flex: 1 1 11em; min-width: 8em; }
+.lg-bar .lg-find .in { flex: 1 1 auto; min-width: 0; }
+.lg-foot { justify-content: space-between; align-items: center; margin-top: 8px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { background: none; border: 0; border-radius: 0; padding: 6px 12px; color: var(--muted); }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--accent); color: var(--bg, #fff); }
+/* A phone: time and level on one line, then the words and the detail full width under them (s428 sweep). */
+@media (max-width: 640px) { .lg-row, .lg-row.actions { grid-template-columns: auto auto 1fr; gap: 4px 10px; } .lg-text, .lg-detail { grid-column: 1 / -1; } .lg-badge { justify-self: start; } .lg-detail { text-align: left; max-width: none; } }
+/* Server › Performance (SYS-platform-beta/metrics-console): a chart per card, two across on a wide screen, one on a phone. */
+.perf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: var(--s4); }
+.perf-grid > .card { margin-bottom: 0; min-width: 0; }
+.perf-plot { width: 100%; min-height: 160px; }
+.perf-now { color: var(--muted); font-size: var(--fs-hint); font-variant-numeric: tabular-nums; margin-left: auto; }
+.perf-gaps { background: var(--panel2); border-left: 3px solid var(--warn); border-radius: var(--radius-ctl); padding: var(--s2) var(--s3); margin: 0 0 var(--s4); }
+.perf-at { margin: 0; min-height: 1.4em; font-variant-numeric: tabular-nums; }
+/* The Overview Connection lag tile's 24-hour line (SYS-platform-beta/lag-meter). */
+.tile .spark { display: block; width: 100%; height: 24px; margin-top: var(--s1); }
+.tile .spark path { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.card ol.steps { margin: 0; padding-left: 1.4em; display: grid; gap: var(--s1); }
+/* A run's steps (kit/StepList): the state in a column of its own (icon, colour, word), then the step's name and detail. */
+.step-list { list-style: none; margin: var(--s3) 0; padding: 0; display: grid; gap: var(--s2); }
+.step-list li { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: var(--s3); align-items: baseline; }
+.step-state { color: var(--muted); font-weight: 600; white-space: nowrap; }
+.step-list .running .step-state { color: var(--accent); }
+.step-list .running .step-name { font-weight: 600; }
+.step-list .done .step-state { color: var(--ok); }
+.step-list .failed .step-state { color: var(--danger); }
+.step-list .waiting .step-state, .step-list .waiting .step-name, .step-list .skipped .step-name { color: var(--muted); font-weight: 400; }
+.step-text { overflow-wrap: anywhere; }
+.step-detail { display: block; color: var(--muted); }

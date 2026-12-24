@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>LazarusMUD</title>
+    <!-- Home-screen install (SYS-platform-beta/client-mobile): standalone, an opaque status bar above the page. No black-translucent:
+         iOS 26.1+ draws a dark scrim over a translucent bar (WebKit 317153). Changing it takes effect on a fresh install. -->
+    <link rel="manifest" href="/manifests/arcane.json" crossorigin="use-credentials" />
+    <link rel="icon" href="/icons/arcane-favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/icons/arcane-apple-touch-icon.png" />
+    <meta name="theme-color" content="#120f0c" />
+    <meta name="apple-mobile-web-app-title" content="LazarusMUD" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

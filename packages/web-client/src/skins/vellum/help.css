@@ -1,0 +1,76 @@
+/* SYS-platform-beta/vellum-help-sheet (U s809): Help and the Manual opened from the book wear the book's look. Same words, topics,
+   search and buttons as Original (pages/HelpPage.tsx, pages/ManualPage.tsx); only the look moves. On a computer the sheet is a
+   leaf laid over the game (a page on the book's scrim, as the dialogs' slip); a phone keeps the whole-screen sheet, on paper.
+   Every rule hangs off `.game-help-sheet`, so the picker's own Help page (lobby.css) is untouched. helpLook.test.ts fails when
+   one of these pages gains a class with no book rule here. Colours are the root tokens of surfaces.css (each has a Dark value). */
+
+/* ---- the sheet and its leaf ---- */
+[data-skin="vellum"] .game-help-sheet { background: var(--vl-card); color: var(--ink); font: 400 16px/1.5 var(--vl-text); }
+[data-skin="vellum"] .game-help-leaf { box-sizing: border-box; min-height: 100%; background: var(--vl-card); }
+@media (min-width: 768px) {
+  [data-skin="vellum"] .game-help-sheet { display: flex; justify-content: center; align-items: flex-start; padding: 24px; overflow: hidden; background: var(--vl-scrim); }
+  /* The page inside scrolls, not the leaf: the scroll fade (page.css) masks the scroller, and on the leaf it let the game show
+     through the leaf's bottom 28 px (help-sideways-header-height, s873). On the page it fades the words into the card. */
+  [data-skin="vellum"] .game-help-leaf { width: min(860px, 100%); min-height: 0; max-height: 100%; display: flex; flex-direction: column; overflow: hidden; padding: 0 28px 12px;
+    border: 1px solid var(--rule); border-radius: 2px; box-shadow: 0 0 0 3px var(--vl-card), 0 0 0 4px var(--border-strong), var(--vl-shadow); }
+  [data-skin="vellum"] .game-help-leaf .help-page { padding: 0 0 12px; max-width: none; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  [data-skin="vellum"] .game-help-leaf .help-header { top: 0; }
+  [data-skin="vellum"] .game-help-leaf .game-help-tour { max-width: none; padding: 14px 0 0; }
+}
+[data-skin="vellum"] .game-help-leaf .game-help-tour .tbtn { min-height: 36px; }
+
+/* ---- the head: the page's title in the label face, on a vermilion rule (as the book's place head) ---- */
+[data-skin="vellum"] .game-help-sheet .help-header { background: var(--vl-card); border-bottom: 1.5px solid var(--verm); }
+[data-skin="vellum"] .game-help-sheet .help-header h1 { font: 600 30px/1.1 var(--vl-lab); letter-spacing: .02em; color: var(--vl-head); }
+[data-skin="vellum"] .game-help-sheet :is(.help-back, .help-all) { font: 600 15px/1 var(--vl-lab); letter-spacing: .3px; border-radius: 3px; }
+[data-skin="vellum"] .game-help-sheet .help-search label { font: italic 600 14px/1.2 var(--vl-text); color: var(--ink2); }
+[data-skin="vellum"] .game-help-sheet .help-search-row input { font: 400 16px/1.4 var(--vl-text); color: var(--vl-field-ink); background: var(--vl-field);
+  border: 1px solid var(--rule); border-radius: 2px; }
+[data-skin="vellum"] .game-help-sheet .help-search-row .btn { font: 600 15px/1 var(--vl-lab); }
+/* help-sideways-header-height: the short-screen head (screens.css) keeps the title to one line */
+@media (min-width: 560px) {
+  :where([data-short]) [data-skin="vellum"] .game-help-sheet .help-header h1 { font-size: 22px; }
+}
+
+/* ---- the text: the book's text face; heads in the label face and head ink ---- */
+[data-skin="vellum"] .game-help-sheet :is(.help-body, .help-para, .help-list, .manual-list) { font-family: var(--vl-text); color: var(--ink); }
+[data-skin="vellum"] .game-help-sheet :is(.help-heading, .manual-sub) { font: 600 22px/1.2 var(--vl-lab); letter-spacing: .02em; color: var(--vl-head); }
+[data-skin="vellum"] .game-help-sheet .help-subheading { font: italic 600 15px/1.3 var(--vl-text); color: var(--ink2); }
+[data-skin="vellum"] .game-help-sheet :is(.help-loading, .help-results-none, .manual-whose, .help-faq-sources, .help-advice-note, .help-manual p) { color: var(--ink2); }
+[data-skin="vellum"] .game-help-sheet .help-advice-note { font-style: italic; }
+[data-skin="vellum"] .game-help-sheet :is(.help-advice, .help-manual, .help-footer) { border-top: 1px solid var(--rule); }
+[data-skin="vellum"] .game-help-sheet .help-defs dt { font: 600 16px/1.4 var(--vl-lab); color: var(--vl-head); }
+[data-skin="vellum"] .game-help-sheet .help-fields dt { color: var(--ink2); }
+[data-skin="vellum"] .game-help-sheet .help-field-bare dt { color: var(--ink); }
+[data-skin="vellum"] .game-help-sheet :is(.help-fields-group, .help-fields, .help-field, .help-def, .help-dash, .help-faq-answer) { color: var(--ink); }
+[data-skin="vellum"] .game-help-sheet .help-table-wrap { border-top: 1px solid var(--rule); }
+[data-skin="vellum"] .game-help-sheet .help-table th { font: 600 15px/1.3 var(--vl-lab); color: var(--ink2); border-bottom: 1px solid var(--rule); }
+[data-skin="vellum"] .game-help-sheet .help-table td { border-bottom: 1px solid var(--vl-tab); }
+[data-skin="vellum"] .game-help-sheet .help-chips li { color: var(--ink); background: var(--vl-well); border: 1px solid var(--rule); border-radius: 2px; }
+[data-skin="vellum"] .game-help-sheet .manual-devices { background: var(--vl-well); border: 1px solid var(--rule); border-radius: 2px; }
+[data-skin="vellum"] .game-help-sheet .manual-tag { color: var(--ink2); border-color: var(--rule); border-radius: 2px; font-family: var(--vl-lab); }
+
+/* ---- the contents: ruled entries of a book's table of contents, not tiles ---- */
+[data-skin="vellum"] .game-help-sheet .help-topics { gap: 0 24px; }
+[data-skin="vellum"] .game-help-sheet .help-topic { padding: 8px 6px; background: none; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; }
+[data-skin="vellum"] .game-help-sheet :is(.help-topic:hover, .help-topic:focus-visible) { background: var(--vl-hover); }
+[data-skin="vellum"] .game-help-sheet .help-topic-name { font: 600 17px/1.25 var(--vl-lab); letter-spacing: .02em; color: var(--vl-head); }
+[data-skin="vellum"] .game-help-sheet .help-topic-desc { font-style: italic; color: var(--ink2); }
+/* links between topics and the manual's page row: the book's stamps */
+[data-skin="vellum"] .game-help-sheet :is(.help-links, .manual-nav) { gap: 8px; }
+[data-skin="vellum"] .game-help-sheet .help-link { font: 600 14px/1 var(--vl-lab); letter-spacing: .3px; color: var(--vl-stamp-ink); background: var(--vl-stamp);
+  border: 1.5px solid var(--vl-stamp-ink); border-radius: 3px; }
+[data-skin="vellum"] .game-help-sheet :is(.help-link:hover, .help-link:focus-visible) { background: var(--vl-hover); border-color: var(--vl-stamp-ink); }
+[data-skin="vellum"] .game-help-sheet .manual-link { color: var(--vl-head); }
+
+/* ---- search results: ruled rows, each tagged in the book's inks ---- */
+[data-skin="vellum"] .game-help-sheet .help-results li { border-bottom: 1px solid var(--rule); }
+[data-skin="vellum"] .game-help-sheet :is(.help-result:hover, .help-result:focus-visible) { background: var(--vl-hover); }
+[data-skin="vellum"] .game-help-sheet .help-result-title { font: 600 16px/1.3 var(--vl-lab); color: var(--ink); }
+[data-skin="vellum"] .game-help-sheet .help-result-snippet { color: var(--ink2); }
+[data-skin="vellum"] .game-help-sheet .help-tag { font: 600 11px/1.4 var(--vl-lab); border-radius: 2px; }
+[data-skin="vellum"] .game-help-sheet .help-tag-game { color: var(--vl-head); }
+[data-skin="vellum"] .game-help-sheet .help-tag-app { color: var(--verd); }
+[data-skin="vellum"] .game-help-sheet .help-tag-faq { color: var(--ink2); }
+/* a failed fetch: the lobby's error line, in the book's danger ink */
+[data-skin="vellum"] .game-help-sheet .lobby-delete-error { font-family: var(--vl-text); color: var(--danger); }

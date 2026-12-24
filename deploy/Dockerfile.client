@@ -1,0 +1,41 @@
+# LazarusMUD web page, built once per release (SYS-platform-beta/release-prebuilt-client; scripts/release-image.sh).
+# The result is not an image to run: the last stage holds only the built page, and the release script writes it out as one
+# file (lazarusmud-client-<tag>.tar.gz) that the installer unpacks into the data folder's client/ for the proxy to serve.
+# It holds no game data: the game server serves the map and Travel files (SYS-platform-beta/client-runtime-data).
+FROM node:26.13.1-bookworm@sha256:893ea48106e988a5f91e69629d6472600daa9d0494adf7db87eb0b886ce82255 AS build
+RUN npm install -g pnpm@12.6.0
+WORKDIR /src
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json tsconfig.base.json ./
+COPY packages/engine/package.json packages/engine/tsconfig.json packages/engine/
+COPY packages/web-client/package.json packages/web-client/
+# The engine files the page imports load @lazarus/game-model by name (SYS-platform-beta/pkg-game-model); vite bundles its src.
+COPY packages/game-model/package.json packages/game-model/tsconfig.json packages/game-model/
+COPY packages/addon-api/package.json packages/addon-api/tsconfig.json packages/addon-api/
+# ...and the wire contract (@lazarus/protocol/<module>, SYS-platform-beta/pkg-protocol) the same way.
+COPY packages/protocol/package.json packages/protocol/tsconfig.json packages/protocol/
+# The page's automation layer (nav, model, headless): vite bundles its src (SYS-platform-beta/pkg-automation).
+COPY packages/automation/package.json packages/automation/tsconfig.json packages/automation/
+COPY packages/themes/package.json packages/themes/tsconfig.json packages/themes/
+RUN pnpm install --frozen-lockfile --filter "@lazarus/web-client..."
+# The page imports a few engine modules (the command table, templates, the banner); tsc -b checks them with the engine's deps.
+COPY packages/engine/src packages/engine/src
+COPY packages/game-model/src packages/game-model/src
+COPY packages/addon-api/src packages/addon-api/src
+COPY packages/protocol/src packages/protocol/src
+COPY packages/automation/src packages/automation/src
+COPY packages/themes/src packages/themes/src
+COPY packages/web-client/tsconfig.json packages/web-client/tsconfig.build.json packages/web-client/vite.config.ts packages/web-client/index.html packages/web-client/
+COPY packages/web-client/public packages/web-client/public
+COPY packages/web-client/src packages/web-client/src
+# vite.config.ts imports dev/devWorldSet.ts (the dev server's text set; a build never calls it) at load (s859e).
+COPY packages/web-client/dev packages/web-client/dev
+ARG VITE_BUILD_ID
+RUN test -n "$VITE_BUILD_ID" && pnpm --filter @lazarus/web-client build
+# The editor's sandbox play client (SYS-platform-beta/dist-play-build-and-ignore): the same page with a relative base, so its
+# files load under the editor's <mount>/play/. It rides in client-play/; the installer moves it to the data folder's
+# client-play/ (the console reads it there), so the proxy never serves it.
+RUN pnpm --filter @lazarus/web-client build:play
+
+FROM scratch
+COPY --from=build /src/packages/web-client/dist/ /
+COPY --from=build /src/packages/web-client/dist-play/ /client-play/

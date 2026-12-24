@@ -1,0 +1,295 @@
+/*
+ * SYS-platform-beta/v15-bars-core (AB1): the Action Bars (ActionBars.tsx): the book's bar, Settings' Action Bars place, the phone's thumb bar.
+ * Theme tokens only (style guide §7), so every theme draws it. Steady: a pressed slot holds a gold ring, no animation or
+ * transition (owner s698; noFlashing.test.ts). An empty slot is a dashed outline, like the Pack's empty worn slots.
+ */
+.lz-bars { display: flex; flex-direction: column; gap: 4px; height: 100%; min-height: 0; overflow: auto; padding: 2px 0; }
+.lz-bars-head { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+.lz-bars-head > .lz-bars-pick, .lz-bars-head > .lz-bars-add, .lz-bars-head > .lz-bar-tools { margin-right: auto; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; }
+.lz-bars-lock, .lz-bar-tool {
+  padding: 2px 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--text-mute);
+  font: inherit; font-size: 12px; cursor: pointer;
+}
+.lz-bars-lock[aria-pressed="true"] { color: var(--text); border-color: var(--accent); }
+.lz-bar-tool:disabled { opacity: .45; cursor: default; }
+/* In the panel head beside the lock: the body's type, not the head title's (every skin). */
+.lz-bars-empty { margin-right: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+  font: 400 12px/1.3 var(--font-ui, inherit); letter-spacing: normal; text-transform: none; font-variant: normal; color: var(--text-mute); }
+.lz-bars-body { display: flex; align-items: flex-start; gap: 10px; min-height: 0; }
+.lz-bars-across { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 auto; }
+.lz-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lz-bar.vertical { flex-direction: column; align-items: stretch; flex: none; }
+.lz-bars-what { color: var(--text-mute); }
+button.lz-bar-name { padding: 2px 0; border: 1px solid transparent; border-radius: 4px; background: transparent; font-family: inherit; cursor: pointer; text-align: left; }
+button.lz-bar-name[aria-pressed="true"] { color: var(--text); border-color: var(--accent); text-align: center; }
+.lz-bar-name { flex: none; width: 4.2em; font-size: 12px; color: var(--text-mute); font-variant: small-caps; letter-spacing: .04em; }
+.lz-bar.vertical .lz-bar-name { width: auto; text-align: center; }
+.lz-bar-slots { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 64px); gap: 5px; min-width: 0; }
+.lz-bar.vertical .lz-bar-slots { grid-auto-flow: row; grid-auto-columns: 64px; }
+.lz-bar-tools { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.lz-bar-count { min-width: 1.6em; text-align: center; font-size: 12px; color: var(--text-mute); }
+.lz-slot {
+  min-width: 0; height: 44px; padding: 2px 4px; border: 1px solid var(--border); border-radius: 4px;
+  background: var(--surface); color: var(--text); font: inherit; font-size: 13px; cursor: pointer;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; position: relative;
+}
+/* K1 (v15-bar-keys-k1): the digit a Bar 1 slot answers to, small in the top-left corner; steady, never animated. */
+.lz-slot-key {
+  position: absolute; top: 1px; left: 3px; font: inherit; font-size: 10px; line-height: 1; color: var(--text-mute);
+  pointer-events: none;
+}
+.lz-slot.empty { border-style: dashed; background: transparent; color: var(--text-mute); }
+.lz-slot.empty:disabled { cursor: default; }
+/* AB3 rule 2: a slot that can't act now dims in place (the Actions panel's greyed opacity); the reason is its title. */
+.lz-slot.dim { opacity: .45; cursor: default; }
+/* v15-bar-live-states (style 1): a Spell key that can't be used says why under it; the words stay readable on the greyed key. */
+.lz-slot.dim.lz-why { opacity: 1; }
+.lz-slot.dim.lz-why > :not(.lz-help-who) { opacity: .45; }
+.lz-slot.lz-why .lz-help-who { color: var(--warn); opacity: 1; }
+.lz-slot.pressed { box-shadow: 0 0 0 2px var(--accent); }
+.lz-slot.picked { box-shadow: inset 0 0 0 2px var(--accent); }
+.lz-bars.unlocked .lz-slot:not(.empty) { cursor: grab; }
+/* Unlocked, the head row holds the tools: slots run a little shorter so both bars still fit the panel. */
+.lz-bars.unlocked .lz-slot { height: 36px; }
+.lz-bars.unlocked .lz-bars-across { gap: 4px; }
+/* In Settings nothing limits the height: a slot grows to its icon, name, and target line, and its row stays even. */
+.lz-bars.editor.unlocked .lz-slot { height: auto; min-height: 48px; }
+.lz-bars.editor.unlocked .lz-slot.lz-iconed { gap: 4px; padding-top: 5px; } /* room for the ring round a spell that is on */
+.lz-bars-editor { display: grid; gap: 20px; min-width: 0; }
+/* v15-phone-thumb-bar (AB5 A, owner pick B s722): the phone's action row under Lazarus, two rows: the exits and the Bar key
+   (right, thumb side) above, one bar's keys large below. */
+.lz-thumb { display: flex; width: 100%; min-width: 0; gap: 6px; }
+.lz-thumb.two { flex-direction: column; align-self: stretch; }
+.lz-thumb-top { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.lz-thumb-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.lz-thumb-slots { display: flex; gap: 6px; flex: none; }
+.lz-thumb .lz-thumb-slot { flex: none; min-width: 64px; max-width: 112px; padding: 2px 10px; }
+.lz-thumb.two .lz-thumb-slots { flex: 1 1 auto; overflow-x: auto; scrollbar-width: none; }
+.lz-thumb.two .lz-thumb-slot { flex: 1 0 64px; height: 48px; }
+/* v15-phone-bars-empty-state: the empty bars' line takes the keys' row (wraps; the row keeps its height). */
+.lz-thumb .lz-thumb-empty { margin: 0; min-height: 48px; display: flex; align-items: center; white-space: normal; overflow: visible; }
+.lz-thumb-switch { flex: none; height: 44px; min-width: 64px; display: inline-flex; align-items: center; justify-content: center; gap: 2px; padding: 0 8px;
+  border: 1px solid var(--border-strong); border-radius: 4px; background: var(--surface-2); color: var(--accent); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.lz-thumb-switch svg { width: 14px; height: 14px; }
+.lz-thumb-switch:focus-visible, .lz-thumb-slot:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+/* v15-phone-bars-empty-state: the phone's Settings Action Bars place. Each bar's name above its slots, four slots a row at
+   thumb size (44 px tall), no key digits (a phone has no keys). */
+.sw-phone .lz-bars.editor .lz-bar { flex-direction: column; align-items: stretch; gap: 4px; }
+.sw-phone .lz-bars.editor .lz-bar-name { width: auto; }
+.sw-phone .lz-bars.editor .lz-bar-slots { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-columns: auto; }
+.sw-phone .lz-bars.editor .lz-slot { min-height: 44px; }
+.sw-phone .lz-bars.editor .lz-slot-key { display: none; }
+.sw-phone .lz-bars.editor .lz-bars-across { gap: 12px; }
+.sw-phone .lz-bars.editor :is(.lz-bar-tool, button.lz-bar-name) { min-height: 44px; }
+.sw-phone .lz-bars.editor 
+.lz-thumb-keys { display: flex; gap: 6px; min-width: 0; flex: 1 1 auto; }
+
+/* v15-bar-sets-pages: Paste Share Code. Only reads: every key with its full lines, added on Add Keys. */
+.lz-code { display: flex; flex-direction: column; gap: 8px; font-size: 13px; padding: 4px 0; }
+.lz-code-box { display: flex; flex-direction: column; gap: 4px; }
+.lz-code textarea, .lz-code select, .lz-code-out { padding: 4px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--text); font: inherit; }
+.lz-code textarea { width: 100%; max-width: 40em; resize: vertical; font-family: var(--font-mono, monospace); word-break: break-all; }
+.lz-code-why { color: var(--danger, var(--text)); margin: 0; }
+.lz-code-note { margin: 0; }
+.lz-code-keys { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-width: 48em; }
+.lz-code-keys li { display: grid; grid-template-columns: 9em 8em 7em minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 4px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); }
+.lz-code-where, .lz-code-kind { color: var(--text-mute); }
+.lz-code-label { font-weight: 600; overflow-wrap: anywhere; }
+.lz-code-lines { display: flex; flex-direction: column; gap: 2px; }
+.lz-code-lines code { font-family: var(--font-mono, monospace); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); }
+.lz-code-go { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lz-code-go label { display: inline-flex; align-items: center; gap: 6px; }
+.lz-code-out { width: 16em; }
+.sw-phone .lz-code-keys li { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label kind" "where where" "lines lines"; row-gap: 2px; }
+.sw-phone .lz-code-label { grid-area: label; }
+.sw-phone .lz-code-kind { grid-area: kind; }
+.sw-phone .lz-code-where { grid-area: where; font-size: 12px; }
+.sw-phone :is(.lz-code-lines, .lz-code-does) { grid-area: lines; }
+.sw-phone .lz-code :is(textarea, select, button) { min-height: 44px; font-size: 16px; }
+
+/* v15-bar-sets-pages (owner pick (d), tightened, s730): a paged bar's label is its page number between two small chevrons, in
+   the name's own room (4.2em), so slots line up with the other bars. Each chevron's target is the row's full height (44 px)
+   and reaches over half the number (::after), so the targets don't add width. */
+.lz-page-chev { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: space-between; width: 4.2em; height: 44px; font-size: 12px; }
+.lz-chev { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 12px; height: 100%; padding: 0;
+  border: 0; background: transparent; color: var(--accent); cursor: pointer; }
+.lz-chev::after { content: ""; position: absolute; top: 0; bottom: 0; width: 50%; }
+.lz-chev.prev::after { left: 0; }
+.lz-chev.next::after { right: 0; }
+.lz-chev:hover { color: var(--text); }
+.lz-chev:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+.lz-chev svg { width: 12px; height: 12px; }
+.lz-chev-at { flex: 1 1 auto; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text); white-space: nowrap; }
+/* Unlocked, the number is the bar's name button: it keeps its own target; the chevrons keep just their own width. */
+.lz-page-chev button.lz-bar-name.lz-chev-at { width: auto; padding: 2px 0; position: relative; z-index: 1; text-align: center; }
+.lz-bars.unlocked .lz-page-chev { height: 36px; }
+.lz-thumb .lz-page-chev { width: 48px; height: 48px; font-size: 13px; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--surface-2); padding: 0 2px; }
+
+/* v15-help-target: a Spell key aimed at the Help Target (draft look, owner s732): green edge, their name, a one-person badge. */
+.lz-slot.lz-help, .lz-slot.lz-who { display: grid; place-content: center; line-height: 1.1; }
+.lz-slot.lz-help:not(.dim) { border-color: var(--help, #46c46e); }
+.lz-help-who { display: block; font-size: 10px; line-height: 1.05; opacity: .85; white-space: normal; max-width: 100%; }
+.lz-reach { position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--bg, #0b0f14); border: 1px solid var(--help, #46c46e); color: var(--text, #e9ebef); }
+.lz-reach svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.lz-thumb-slot.lz-help, .lz-thumb-slot.lz-who { min-width: 76px; }
+/*
+ * SYS-platform-beta/v15-spell-icons (owner s753, picks M P S V X): a slot's tile. Tinted by its effect's theme token
+ * (--fx-*, every theme sets them; ANSI Revival from its 16 colours, flat), the short name under it, the reach badge in the
+ * bottom-right, tiers as a halo, rays, then a gold frame; a steady ring while the game says a buff is on. No animation.
+ */
+.lz-slot.lz-iconed { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 2px 3px; }
+.lz-tile {
+  --c: var(--fx-act); position: relative; flex: none; width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--c) 28%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 75%, var(--surface));
+  color: color-mix(in srgb, var(--c) 60%, var(--text));
+}
+.lz-tile.fx-heal { --c: var(--fx-heal); } .lz-tile.fx-guard { --c: var(--fx-guard); } .lz-tile.fx-harm { --c: var(--fx-harm); }
+.lz-tile.fx-cold { --c: var(--fx-cold); } .lz-tile.fx-cure { --c: var(--fx-cure); } .lz-tile.fx-bind { --c: var(--fx-bind); }
+.lz-tile.fx-song { --c: var(--fx-song); } .lz-tile.fx-kai { --c: var(--fx-kai); } .lz-tile.fx-sight { --c: var(--fx-sight); }
+.lz-glyph { width: 18px; height: 18px; stroke-width: 1.8; }
+.lz-tier { position: absolute; inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); stroke-width: 1.2; opacity: .75; }
+.lz-tile.t4 { border: 2px solid var(--fx-guard); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fx-guard) 45%, var(--surface)); }
+/*
+ * v15-bar-live-states (owner pick s756, style 1): "on" is a thick steady ring plus a corner tag saying who: You, the person's
+ * initial, or one dot per party member who is known (filled = on), at the tile's top-right (the short name sits under it). Shape and
+ * letters carry it, not colour alone. No animation.
+ */
+.lz-tile.on { outline: 3px solid var(--c); outline-offset: 1px; }
+.lz-ctag {
+  position: absolute; right: -7px; top: -5px; min-width: 14px; height: 12px; padding: 0 2px; border-radius: 7px; display: flex;
+  align-items: center; justify-content: center; gap: 1px; background: var(--bg); border: 1.5px solid var(--c);
+  font: 700 8px/1 var(--font-ui, system-ui, sans-serif); color: var(--text); white-space: nowrap;
+}
+.lz-ctag.dots i { width: 3px; height: 3px; border-radius: 50%; background: var(--c); }
+.lz-ctag.dots i.off { background: none; box-shadow: inset 0 0 0 1px var(--text-mute); }
+.lz-thumb.two .lz-ctag { height: 15px; min-width: 16px; font-size: 9px; }
+.lz-reach {
+  position: absolute; right: -5px; bottom: -5px; width: 13px; height: 13px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--bg); border: 1px solid color-mix(in srgb, var(--c) 70%, var(--bg)); color: var(--text);
+}
+.lz-reach svg { width: 9px; height: 9px; stroke-width: 1.7; }
+.lz-slot-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 11px/1.15 var(--font-mono, monospace); color: var(--text-mute); }
+.lz-slot.dim .lz-tile { filter: saturate(.2); }
+.lz-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Short slots (unlocked): the name beside the tile. */
+/* The phone's thumb keys are taller: a larger tile. */
+.lz-thumb.two .lz-tile { width: 28px; height: 28px; }
+.lz-thumb.two .lz-slot.lz-iconed { gap: 0; padding-top: 1px; padding-bottom: 1px; }
+.lz-thumb.two .lz-glyph { width: 20px; height: 20px; }
+/* ANSI Revival: flat 16-colour tiles, square corners. */
+[data-skin="ansi"] .lz-tile { border-radius: 0; background: #000000; border-color: var(--c); color: var(--c); }
+[data-skin="ansi"] .lz-tile.t4 { border-color: var(--fx-guard); box-shadow: inset 0 0 0 2px #000000, inset 0 0 0 3px var(--fx-guard); }
+[data-skin="ansi"] .lz-reach { border-radius: 0; border-color: var(--c); }
+[data-skin="ansi"] .lz-ctag { border-radius: 0; background: #000000; }
+[data-skin="ansi"] .lz-ctag.dots i { border-radius: 0; }
+@media (forced-colors: active) { .lz-tile, .lz-reach, .lz-ctag { forced-color-adjust: auto; border-color: CanvasText; } .lz-ctag.dots i { background: CanvasText; } }
+/* v15-spell-icons: the Fill form's icon picker (a radio group of tiles; the picked one holds the accent ring). */
+.lz-icon-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; padding: 4px 6px; border: 1px solid var(--border); border-radius: 4px; max-width: 100%; }
+.lz-icon-pick legend { padding: 0 4px; font-size: 12px; color: var(--text-mute); }
+.lz-icon-own { display: inline-flex; align-items: center; gap: 4px; margin-right: 4px; }
+.lz-icon-choice { position: relative; display: inline-grid; cursor: pointer; }
+.lz-icon-choice input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.lz-icon-choice .lz-tile { width: 28px; height: 28px; }
+.lz-icon-choice input:checked + .lz-tile { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lz-icon-choice input:focus-visible + .lz-tile { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (pointer: coarse) { .lz-icon-choice .lz-tile { width: 40px; height: 40px; } }
+/* v15-bar-hover-card (owner pick A, s758): the key's card, above the key on hover / keyboard focus, above the thumb bar on a
+   phone's hold. Steady (no fade); the skin's title font and accent for the name, the warning colour for a refusal or reason. */
+.lz-card-above { position: fixed; z-index: 45; pointer-events: none; }
+.lz-card { min-width: 180px; max-width: 300px; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 6px;
+  background: var(--surface); color: var(--text); font-family: var(--font-ui); font-size: 13px; line-height: 1.3;
+  box-shadow: 0 -4px 14px rgb(0 0 0 / .35); }
+.lz-card-title { font-family: var(--font-display); color: var(--accent); font-size: 15px; margin-bottom: 4px; }
+.lz-card-rows { display: grid; gap: 2px; margin: 0; }
+.lz-card-row { display: grid; grid-template-columns: 4.5em 1fr; gap: 6px; }
+.lz-card-row.whole { grid-template-columns: 1fr; }
+.lz-card-row dt { color: var(--text-mute); }
+.lz-card-row dd { margin: 0; overflow-wrap: anywhere; }
+.lz-card-row code { font-family: var(--font-mono, monospace); font-size: 12px; }
+.lz-card-row.warn dd { color: var(--warn); }
+.lz-thumb.two { position: relative; }
+.lz-thumb .lz-peek { position: absolute; left: 0; right: 0; bottom: 100%; margin-bottom: 6px; z-index: 45; display: flex; justify-content: center; pointer-events: none; }
+.lz-thumb .lz-peek .lz-card { max-width: min(340px, 100%); }
+/* The form's text-field width must not reach the picker's radios (each would cover its neighbours). */
+.lz-key-edit .lz-icon-pick input[type="radio"] { width: auto; min-height: 0; padding: 0; border: 0; }
+.lz-key-edit .lz-icon-choice input[type="radio"] { width: 100%; height: 100%; z-index: 1; }
+/* v15-slot-editor-redesign (Action Bar v2 P1, owner s756 pick A): the key editor, a list to pick from, then the key's card.
+   Theme tokens only; buttons full size (one primary on screen: the window's Done), 44 px on touch. */
+.lz-key-edit { display: grid; gap: 8px; padding: 10px; margin: 6px 0; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); font-size: 14px; }
+.lz-key-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.lz-key-title { font-family: var(--font-display); color: var(--accent); }
+.lz-key-head .lz-key-x { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; }
+@media (pointer: coarse) { .lz-key-head .lz-key-x { min-width: 44px; min-height: 44px; } }
+.lz-key-pick, .lz-key-card { display: grid; gap: 8px; }
+.lz-key-search, .lz-key-field input, .lz-key-field select, .lz-key-field textarea {
+  min-height: 36px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg, var(--surface)); color: var(--text); font: inherit;
+}
+.lz-key-field textarea { min-width: 16em; resize: vertical; }
+.lz-key-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.lz-key-tab { min-height: 32px; padding: 4px 10px; border-radius: 16px; border: 1px solid var(--border); background: none; color: var(--text-mute); font: inherit; font-size: 13px; cursor: pointer; }
+.lz-key-tab[aria-selected="true"] { border-color: var(--accent); color: var(--text); background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+.lz-key-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; max-height: 14em; overflow-y: auto; }
+.lz-key-choice { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 8px; text-align: left; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.lz-key-choice:hover, .lz-key-choice:focus-visible { border-color: var(--accent); }
+.lz-key-choice-words { display: grid; min-width: 0; }
+.lz-key-choice-words > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lz-key-choice small { color: var(--text-mute); font-size: 12px; }
+.lz-key-row { display: flex; align-items: center; gap: 10px; }
+.lz-key-row .hint { margin: 0; }
+.lz-tile.big { width: 40px; height: 40px; }
+.lz-tile.big .lz-glyph { width: 26px; height: 26px; }
+.lz-key-field { display: grid; gap: 4px; color: var(--text-mute); font-size: 13px; }
+.lz-key-field > .hint { margin: 0; }
+.lz-key-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text); font-size: 14px; }
+.lz-key-auto { font-size: 12px; color: var(--text-mute); border: 1px solid var(--border); border-radius: 10px; padding: 0 8px; }
+.lz-key-fixed { color: var(--text); font-size: 14px; }
+.lz-key-verbs { display: flex; gap: 4px 12px; flex-wrap: wrap; border: 0; padding: 0; margin: 0; color: var(--text); }
+.lz-key-verbs legend { color: var(--text-mute); font-size: 13px; padding: 0; margin-bottom: 4px; }
+.lz-key-verb { display: flex; align-items: center; gap: 4px; min-height: 32px; }
+.lz-key-btn { min-height: 36px; padding: 6px 14px; border-radius: 4px; border: 1px solid var(--border); background: none; color: var(--text); font: inherit; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.lz-key-btn[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+.lz-key-foot { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; border-top: 1px solid var(--border); padding-top: 8px; }
+.sw-phone .lz-key-edit :is(.lz-key-btn, .lz-key-tab, .lz-key-choice, input, select) { min-height: 44px; }
+/* "Ask each time": the short list above its key. */
+.lz-bar { position: relative; }
+.lz-ask-float { position: fixed; z-index: 45; }
+.lz-ask { position: relative; display: grid; gap: 2px; min-width: 9em; padding: 4px; border: 1px solid var(--accent); border-radius: 6px; background: var(--surface); box-shadow: 0 4px 12px rgb(0 0 0 / .35); }
+.lz-ask-choice { min-height: 36px; padding: 4px 10px; text-align: left; border: 0; border-radius: 4px; background: none; color: var(--text); font: inherit; white-space: nowrap; cursor: pointer; }
+.lz-ask-choice:hover, .lz-ask-choice:focus-visible { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+.sw-phone .lz-ask-choice, .lz-ask.touch .lz-ask-choice { min-height: 44px; }
+.lz-ask-num { display: inline-block; min-width: 1.4em; margin-right: 6px; padding: 0 4px; border: 1px solid var(--border); border-radius: 3px; color: var(--text-mute); font: inherit; font-size: .85em; text-align: center; }
+.lz-ask.inline { position: static; display: flex; flex-wrap: nowrap; overflow-x: auto; flex: 1 1 auto; min-width: 0; box-shadow: none; }
+/* In the Action Bars panel (not Settings) the editor rises above the panel (KeyEditorAbove), so the bars stay in sight. */
+.lz-key-above { position: fixed; z-index: 40; font-family: var(--font-ui); color: var(--text); max-height: 60vh; overflow-y: auto; }
+.lz-key-above > .lz-key-edit { margin: 0; box-shadow: 0 -6px 18px rgb(0 0 0 / .35); }
+/* A key that says who it hits holds three lines (icon, short name, "on Brannoc"): a smaller tile so all three fit. */
+.lz-slot.lz-iconed:is(.lz-who, .lz-help) { gap: 0; padding-top: 1px; padding-bottom: 1px; justify-items: center; }
+.lz-slot.lz-iconed:is(.lz-who, .lz-help) .lz-tile { width: 20px; height: 20px; }
+.lz-slot.lz-iconed:is(.lz-who, .lz-help) .lz-glyph { width: 14px; height: 14px; }
+.lz-slot.lz-iconed:is(.lz-who, .lz-help) .lz-slot-name { font-size: 10px; line-height: 1.05; }
+.lz-slot.lz-iconed:is(.lz-who, .lz-help) .lz-help-who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* v15-bar-drag-to-fill (owner picks 3a B, 3b a, s758): the key under a drag gets a thin outline and a faded copy of what would
+   land; a replace leaves an Undo line under the bars. Steady (no animation). */
+.lz-slot { position: relative; }
+.lz-slot.tgt { outline: 2px solid var(--accent); outline-offset: -2px; }
+.lz-fill-ghost { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 1px; opacity: .55;
+  background: var(--surface); border-radius: inherit; pointer-events: none; }
+.lz-fill-undo { margin: 0; font-size: 13px; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.lz-fill-src[draggable="true"] { cursor: grab; }
+.lz-sb-list .lz-fill-src, .lz-pk-item.lz-fill-src { -webkit-touch-callout: none; user-select: none; }
+/* vellum-parity-leaves pick 3 A (owner s781): keys from a retired short bar, while the bars are open for editing. */
+.lz-unplaced { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; padding-top: 4px; border-top: 1px dashed var(--border); }
+.lz-unplaced-head { font-size: 12px; color: var(--text); font-variant: small-caps; letter-spacing: .04em; }
+.lz-unplaced-key { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--text); font-size: 12px; cursor: grab; }
+
+/*
+ * SYS-platform-beta/vellum-painted-keys (owner s791): inside the book every key is its painting (KeyFace). The painting carries
+ * its own ground and rim, so the tile drops its tint and border. Lit = the same thick steady ring and who-tag as the tinted tile,
+ * in `--ring` (the book's skin darkens it on the light page; elsewhere the effect colour).
+ */
+.lz-tile.painted { background: none; border: 0; border-radius: 4px; }
+.lz-tile.painted .vl-keyicon { --vl-keyicon: 100%; border-radius: inherit; }
+.lz-tile.painted.on { outline: 3px solid var(--ring, var(--c)); outline-offset: 1px; }
+.lz-tile.painted .lz-ctag { border-color: var(--ring, var(--c)); }

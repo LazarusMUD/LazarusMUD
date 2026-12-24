@@ -1,0 +1,59 @@
+# Docker Desktop (macOS, Windows): the installer adds this file (COMPOSE_FILE in deploy/.env). Docker runs in a VM there,
+# where a Unix socket in a bind mount does not connect, so what is a socket on Linux goes over this computer's 127.0.0.1:
+# - 3410, the admin console's channel to the engine (SYS-platform-beta/console-instant-reads): the engine listens on it inside
+#   its container, published on 127.0.0.1 only. Other containers on the compose network can reach the port. The
+#   channel is TLS keyed by LAZARUSMUD_CONSOLE_SECRET: without it a program can neither join nor read it, even one that holds 3410.
+# - 3411, the `doors` container (SYS-platform-beta/console-tunnel-socket-docker-desktop): Remote access and Remote builders.
+#   It holds the two sockets the tunnel's routes open (Service URLs as on Linux: unix:/run/lazarusmud-console/console.sock and
+#   builders.sock); the console dials in to it on 3411 and takes each visitor. That link is TLS
+#   keyed by LAZARUSMUD_DOORS_SECRET: without it a program can neither join nor read it, even one that holds port 3411.
+# Linux never uses this file: both stay Unix sockets there.
+volumes:
+  # In memory. Only `doors` (writes) and the tunnel (reads) mount it, so only the tunnel can be a visitor. 0755: the tunnel
+  # runs as another user and connects to the sockets in it.
+  doors:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: "uid=${LAZARUSMUD_UID:-10001},gid=${LAZARUSMUD_GID:-10001},mode=0755,size=1m"
+services:
+  engine:
+    environment:
+      CONSOLE_CHANNEL_PATH: ""
+      CONSOLE_CHANNEL_PORT: "3410"
+      CONSOLE_CHANNEL_HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:3410:3410"
+  # Apart from the engine, so the console opens from a phone while the game is stopped. The engine's image, started with the
+  # tunnel. It gets its one secret and nothing else: no data folder, no game data, no settings file.
+  doors:
+    profiles: [tunnel]
+    image: ${ENGINE_IMAGE:-lazarusmud-engine:${BUILD_ID:-local}}
+    pull_policy: never
+    command: ["node", "dist/admin/doorsRelay.js"]
+    user: "${LAZARUSMUD_UID:-10001}:${LAZARUSMUD_GID:-10001}"
+    # compose.yaml's x-hardened, written out: an anchor does not cross files
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+    mem_limit: 256m
+    environment:
+      NODE_ENV: production
+      # Unset: it says so in its log and waits, with no door open (`:-`, so a missing secret never stops the engine)
+      LAZARUSMUD_DOORS_SECRET: ${LAZARUSMUD_DOORS_SECRET:-}
+    ports:
+      - "127.0.0.1:3411:3411"
+    volumes:
+      - doors:/run/lazarusmud-console
+    stop_signal: SIGTERM
+    stop_grace_period: 10s
+    restart: unless-stopped
+  tunnel:
+    volumes:
+      # in place of compose.yaml's console-socket folder (the same path inside)
+      - doors:/run/lazarusmud-console:ro
+    # no depends_on: a doors container that cannot start must not keep the tunnel, and so the game, offline

@@ -1,0 +1,26 @@
+{
+  "name": "@lazarus/automation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./model/*": "./src/model/*.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run",
+    "mutation": "stryker run"
+  },
+  "dependencies": {
+    "@lazarus/engine": "workspace:*",
+    "@lazarus/protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
+    "@types/node": "^26.6.0",
+    "typescript": "^5.7.0",
+    "vitest": "^5.1.0"
+  }
+}

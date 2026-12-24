@@ -1,0 +1,45 @@
+/* SYS-platform-beta/vellum-art-plates: the Place leaf's picture and the tab tiles. Sizes only; the frame, the mat and the tab
+   around them are the book's (skins/vellum/vellum.css). Area pictures are not dimmed on Slate and Dark (owner s767). */
+.vl-plate {
+  display: block;
+  width: 100%;
+}
+.vl-plate img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1440 / 520;
+  object-fit: cover;
+  user-select: none;
+}
+.vl-tabicon {
+  display: block;
+  inline-size: var(--vl-tabicon, 28px);
+  block-size: var(--vl-tabicon, 28px);
+  flex: none;
+  user-select: none;
+  pointer-events: none;
+}
+/* The drawn trim: frame (nine-slice; the image and slice are set by PictureFrame), key paintings, name tokens. */
+.vl-frame {
+  border: var(--vl-frame, 12px) solid transparent;
+  border-image-repeat: stretch;
+  line-height: 0;
+}
+.vl-keyicon {
+  display: block;
+  inline-size: var(--vl-keyicon, 36px);
+  block-size: var(--vl-keyicon, 36px);
+  flex: none;
+  user-select: none;
+  pointer-events: none;
+}
+.vl-token {
+  display: block;
+  inline-size: var(--vl-token, 30px);
+  block-size: auto;
+  aspect-ratio: 152 / 170;
+  flex: none;
+  user-select: none;
+  pointer-events: none;
+}

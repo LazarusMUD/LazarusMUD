@@ -1,0 +1,1126 @@
+/*
+ * SYS-platform-beta/vellum-shell: the open book (mockup: ui-study v2/vellum, greenlit s761). Paper, leather and the accent are CSS
+ * here; the painted plates and tab tiles come with vellum-art-plates. Sizes: 1920, 1440 and 1280 wide (the stage scales its
+ * type with the viewport; text never goes under 12 px).
+ */
+@font-face { font-family: "Vellum Grenze"; src: url("./fonts/Grenze-600.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Vellum Vollkorn"; src: url("./fonts/Vollkorn-500.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Vellum Vollkorn"; src: url("./fonts/Vollkorn-500i.woff2") format("woff2"); font-style: italic; font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Vellum Plex Mono"; src: url("./fonts/IBMPlexMono-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Vellum Plex Mono"; src: url("./fonts/IBMPlexMono-600.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
+
+.vl-stage {
+  --ink: #231407; --ink2: #4a3219; --ink3: #6b5130;
+  --verm: #861808; --lapis: #1b3780; --verd: #0f4a34; --ochre: #643800;
+  --vellum: #e9dcbc; --slip: #f1e6ca; --rule: #b89a66;
+  /* the accent, Pewter (owner s768 "for now, we'll tweak if needed"; stream V's table): hi + base are decoration only
+     (1.2 / 1.6:1 on the page, always beside a dark edge); anything read as text or a lone thin line takes --vl-accent-ink (5.1:1).
+     Named --vl-accent* because --accent is the shared fill token (vermilion here). Headings, the caret, stamps stay vermilion. */
+  --vl-accent-hi: #eef1f4; --vl-accent: #aab2bb; --vl-map-mark: var(--ink); --vl-map-way-edge: var(--ink); --vl-accent-ink: #525b65;
+  --vl-mono: "Vellum Plex Mono", "IBM Plex Mono", ui-monospace, monospace;
+  --vl-text: "Vellum Vollkorn", Georgia, serif;
+  --vl-lab: "Vellum Grenze", Georgia, serif;
+  /* the shared tokens, so today's panels and screens on the leaves take the paper's inks */
+  --bg: var(--slip); --surface: #f6eedb; --surface-2: #efe3c4; --text: var(--ink); --text-mute: var(--ink2);
+  --border: var(--rule); --border-strong: var(--ink2); --accent: var(--verm); --accent-text: #fff6dc; --focus: var(--lapis);
+  --font-ui: var(--vl-text); --font-display: var(--vl-lab); --font-mono: var(--vl-mono);
+  --npc: #5e1a45;
+  --hp: #9a1e0d; --pool: #2f3f7c; --xp: var(--vl-accent-ink); --ok: var(--verd); --warn: var(--ochre); --danger: var(--verm);
+  --vl-fs: clamp(13px, 0.9vw + 2px, 18px);
+  /* SYS-platform-beta/lazarus-notice-bar-covers-head: the notices across the top (TopNotices.tsx) start under the safe-area margin.
+     --vl-bar is where their bottom edge is, 0px with none showing (the min() is then 0), so the book sits where it always did. */
+  --vl-bar-top: env(safe-area-inset-top, 0px);
+  --vl-bar: calc(var(--top-notices-h, 0px) + min(var(--vl-bar-top), 100 * var(--top-notices-h, 0px)));
+  position: fixed; inset: var(--vl-bar) 0 0 0; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, #2a1d13 0%, #0b0907 75%);
+  font: 500 var(--vl-fs)/1.35 var(--vl-text); color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.vl-book {
+  position: absolute; inset: 12px; border-radius: 9px; padding: 8px 10px;
+  display: grid; grid-template-columns: minmax(0, clamp(720px, 55%, 1046px)) minmax(0, 1fr); gap: 0;
+  /* lazarus-tab-order-head-after-chat: the left page's foot follows the right page in the markup (Tab order) and sits here
+     under the game text; the left page's paper is one box behind both. */
+  grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "verso recto" "foot recto";
+  background: linear-gradient(135deg, #4a1a12, #2c0e09 55%, #3d1510);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, .72), 0 2px 0 #5a2a20 inset, 0 0 0 2px #140605 inset, 0 0 0 3px rgba(214, 170, 84, .35) inset;
+}
+
+.vl-page { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.vl-verso { grid-area: verso; padding: 6px 12px 0 22px; }
+.vl-versofoot { grid-area: foot; padding: 0 12px 8px 22px; }
+.vl-recto { grid-area: recto; }
+.vl-versopaper {
+  grid-column: 1; grid-row: 1 / 3; border-radius: 3px 0 0 3px;
+  background: radial-gradient(ellipse 95% 75% at 30% 92%, #fbf5e4 0%, #f1e6ca 55%, #e2d3ad 100%);
+  box-shadow: inset -46px 0 46px -34px rgba(58, 34, 10, .62), 0 0 0 1px #2a1408;
+}
+.vl-recto {
+  padding: 10px 26px 12px 28px; border-radius: 0 3px 3px 0;
+  background: radial-gradient(ellipse 95% 75% at -40% 92%, #fbf5e4 0%, #efe3c4 55%, #e0cfa6 100%);
+  box-shadow: inset 46px 0 46px -34px rgba(58, 34, 10, .62), 0 0 0 1px #2a1408;
+}
+
+/* running head */
+.vl-runhead { flex: none; display: flex; align-items: center; gap: 12px; min-height: 34px; }
+.vl-brand { font: 600 1.35em/1 var(--vl-lab); color: var(--verm); letter-spacing: .5px; }
+.vl-who { font: 500 1em/1.2 var(--vl-lab); color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.vl-who b { color: var(--ink); font-weight: 600; }
+.vl-sp { flex: 1; min-width: 0; }
+.vl-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+.vl-actions .tbtn { color: var(--ink); background: transparent; border-color: transparent; font-family: var(--vl-lab); }
+.vl-actions .tbtn:hover { background: rgba(134, 24, 8, .08); }
+
+/* the terminal page: fixed size whatever leaf is open */
+.vl-term {
+  position: relative; flex: 1; min-height: 0; margin-top: 4px; padding: 6px 8px; display: flex; overflow: hidden; background: #f1e6ca;
+  border-top: 1.5px solid var(--verm); border-bottom: 1.5px solid var(--verm);
+}
+.vl-term::after { /* paper grain over the solid xterm ground (renderer note: not allowTransparency) */
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .35;
+  background-image: radial-gradient(rgba(120, 90, 40, .18) 1px, transparent 1.2px), radial-gradient(rgba(120, 90, 40, .12) 1px, transparent 1.2px);
+  background-size: 7px 7px, 11px 11px; background-position: 0 0, 3px 5px;
+}
+.vl-term > .terminal-host { flex: 1; min-width: 0; min-height: 0; }
+/* Companions (layout.css `.term` rule; parity s803): with more than one character on, the character's colour frames the game text
+   in the book and the phone book too. A drawn edge over the text's margin (the terminal's own ground would hide an inset shadow);
+   the book's top and bottom rules take the colour, so the frame reads as the page's own rule, in Light, Slate and Dark alike. */
+.character-view[data-several] .vl-stage .vl-term { border-top-color: var(--who-color); border-bottom-color: var(--who-color); }
+.character-view[data-several] .vl-term::before {
+  content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; border: 2px solid var(--who-color); border-radius: 2px;
+}
+/* SYS-platform-beta/vellum-alert-over-tabs: the page's alert strip (reconnect notice, companion alerts) sits on the game text
+   page under the running head, as the 1.5 screen put it under the Character head; fixed at the window's right edge it covered the
+   right page's tabs. The phone book keeps the fixed strip under its tabs (useTopBarBottom in VellumPhone). */
+/* The phone book sideways too: its tabs are a rail down the whole left side, so under them the strip was below the window.
+   Its height is the game text's own, not the Original sideways cap (phone.css), whose window-sized sum left it no height at all.
+   cap: screen  16px = the 8px top inset and the same gap below. */
+.vl-verso > .vl-term > .companion-alerts, .vlp[data-phone="landscape"] .vlp-term > .companion-alerts { position: absolute; top: 8px; right: 10px; left: auto; max-width: min(420px, calc(100% - 20px)); max-height: calc(100% - 16px); overflow-y: auto; }
+
+/* the margin column (VellumMargin.tsx): a mark at a room title, a voice, combat on/off; a figure with the Margin on Marks and Damage; Off draws no column */
+.vl-margin {
+  position: relative; flex: none; width: 3.1em; margin-left: 4px; border-left: 1px solid rgba(143, 28, 10, .55); pointer-events: none;
+}
+.vl-margin:not([data-figures]) { width: 1.8em; }
+.vl-mg { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 2px; padding: 0 2px 0 4px; }
+.vl-mark { display: flex; flex: none; }
+.vl-mark.place { color: var(--lapis); } .vl-mark.voice { color: var(--npc); } .vl-mark.combat { color: var(--verm); }
+.vl-fig { margin-left: auto; font: 600 .95em/1 var(--vl-mono); color: var(--ink2); }
+.vl-mg.neg .vl-fig { color: var(--verm); } .vl-mg.pos .vl-fig { color: var(--verd); }
+
+/* ribbon: Hits and Mana */
+.vl-ribbon {
+  flex: none; display: grid; grid-template-columns: 1fr 1fr; margin-top: 6px; min-height: 36px;
+  background: linear-gradient(#7a1c10, #4f0c07); border-radius: 3px; box-shadow: 0 2px 5px rgba(40, 22, 4, .45), inset 0 0 0 1px color-mix(in srgb, var(--vl-accent) 55%, transparent);
+}
+.vl-verso > .lz-buffs { flex: none; margin: 6px 0 0; }
+.vl-vital { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 0 18px; min-width: 0; }
+.vl-vital + .vl-vital { border-left: 1px solid color-mix(in srgb, var(--vl-accent) 45%, transparent); }
+.vl-lab { font: 700 1.05em/1 var(--vl-lab); letter-spacing: 1px; color: #f6e3b4; }
+.vl-vital b { font: 700 1.05em/1 var(--vl-mono); color: #fff6dc; }
+.vl-vbar { height: 14px; border: 1px solid #0a0502; background: #0f0804; border-radius: 2px; overflow: hidden; box-shadow: 0 0 0 1px color-mix(in srgb, var(--vl-accent) 55%, transparent); }
+.vl-vbar i { display: block; height: 100%; }
+.vl-vital.hits .vl-vbar i { background: linear-gradient(#d2452b, #9a1e0d); }
+.vl-vital.mana .vl-vbar i { background: linear-gradient(#5b6fb0, #2f3f7c); }
+
+/* the Exp line */
+.vl-exp {
+  flex: none; display: flex; align-items: center; gap: 12px; margin: 0 12px; padding: 2px 14px; min-height: 22px;
+  background: linear-gradient(#2c190c, #1a0d06); border-radius: 0 0 3px 3px; color: #f1dfb2; font: 500 .85em/1.2 var(--vl-mono);
+}
+.vl-rule { flex: 1; min-width: 40px; height: 6px; border: 1px solid #0a0502; background: #0f0804; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px color-mix(in srgb, var(--vl-accent) 60%, transparent); }
+.vl-rule i { display: block; height: 100%; background: linear-gradient(var(--vl-accent-hi), var(--vl-accent) 55%, var(--vl-accent-ink)); }
+
+/* the command line */
+.vl-cmd { flex: none; margin-top: 8px; display: flex; gap: 8px; }
+.vl-cmd input, .vl-cmd .cmd-input, .vl-cmd textarea {
+  font: 600 1.05em/1.3 var(--vl-mono); color: var(--vl-field-ink, #120a03); background: var(--vl-field, #f8f0db); border: 2px solid var(--ink); border-radius: 3px;
+  padding: 0 10px; /* owner s863: the text and hint start inside the inner red rule, not on it */
+  box-shadow: inset 0 0 0 2px var(--vl-field, #f8f0db), inset 0 0 0 3px rgba(143, 28, 10, .5), 0 2px 5px rgba(50, 30, 8, .35);
+}
+.vl-cmd > * { flex: 1; min-width: 0; }
+.vl-cmd > .p { flex: none; align-self: center; } /* the prompt mark (or the character it types as) before the field */
+
+/* the action bar */
+.vl-bar { flex: none; margin-top: 8px; }
+
+/* right page */
+.vl-placehead { flex: none; display: flex; align-items: baseline; gap: 12px; border-bottom: 1.5px solid var(--verm); margin-bottom: 8px; min-height: 48px; }
+/* The place's name is the page's most important fact: a long one wraps onto a second line, never cut with an ellipsis
+   (owner s858, SYS-platform-beta/lazarus-first-minute-fixes a). Balanced, so two lines read as one name, not a name and a stray word. */
+.vl-roomname { font: 700 1.9em/1.2 var(--vl-text); color: var(--ink); margin: 0; padding-block: 4px; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
+.vl-roomname::first-letter { color: var(--lapis); font-size: 1.3em; }
+/* The keeper mark (place.ts keeperMark): once, beside the place name; sized to the name's cap height. */
+.vl-keeper { flex: none; align-self: center; display: inline-flex; position: relative; padding: 0; border: 0; background: none; color: inherit; cursor: help; }
+/* owner s863: the mark's meaning, on a tap or click (hover has the title); paper at full alpha, under the mark, above the page */
+.vl-keeper-tip { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(calc(-50% + var(--tip-dx, 0px))); z-index: 40; width: max-content; max-width: min(240px, 70vw);
+  padding: 6px 10px; font: italic 500 14px/1.3 var(--vl-text); color: var(--ink); background: var(--vl-field, #f8f0db); border: 1px solid var(--ink3); border-radius: 3px;
+  box-shadow: 0 2px 6px rgba(50, 30, 8, .35); white-space: normal; text-align: left; pointer-events: none; }
+.vl-keeper-tip[data-up] { top: auto; bottom: calc(100% + 6px); } /* KeeperMark measures: no room below (the sideways command line) */
+.vl-stage[data-dark] .vl-keeper-tip { color: var(--vl-field-ink, var(--ink)); }
+.vl-keeper > .vl-token { --vl-token: 28px; }
+.vlp-head .vl-keeper > .vl-token { --vl-token: 22px; }
+.vl-leaf { flex: 1; min-height: 0; overflow: auto; }
+.vl-stack { display: flex; flex-direction: column; gap: 12px; }
+.vl-screen { min-width: 0; }
+.vl-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.vl-stamp {
+  font: 600 1em/1 var(--vl-lab); color: var(--verm); background: var(--vl-stamp, #f6edd6); border: 1.5px solid var(--verm); border-radius: 3px;
+  padding: 6px 12px; cursor: pointer; letter-spacing: .3px;
+}
+.vl-stamp:disabled { opacity: .5; cursor: default; }
+
+/* Character and Shop leaves (vellum-character-wares-leaves; mockup leaf2/leaf3): columns of rubric-headed lists */
+.vl-rub { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; padding-bottom: 3px; border-bottom: 1px solid var(--rule);
+  font: 700 1.15em/1.3 var(--vl-text); color: var(--verm); }
+.vl-col > .vl-rub ~ .vl-rub { margin-top: 12px; }
+.vl-rub small { font: italic 500 max(12px, .72em)/1 var(--vl-text); color: var(--ink2); }
+.vl-rub code { font: 1em var(--vl-mono); color: var(--ink); }
+.vl-rub-end { margin-left: auto; display: flex; gap: 6px; font-size: .75rem; }
+.vl-rub-end .vl-stamp { padding: 4px 9px; }
+.vl-stamp.on { color: var(--accent-text); background: var(--verm); }
+/* lazarus-chat-quick-hide: the Chat stamp in the page head while Chat is put away, with its new lines as a seal-red count. */
+.vl-chatchip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; }
+.vl-chatchip .n { font: 700 .8em/1 var(--vl-text); min-width: 1.6em; padding: 3px 5px; border-radius: 999px; text-align: center; background: var(--verm); color: var(--accent-text); }
+.vl-wares { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(150px, 1fr); gap: 18px; align-items: start; }
+.vl-col { min-width: 0; }
+.vl-rows, .vl-purse, .vl-lines { list-style: none; margin: 0; padding: 0; }
+.vl-irow { border-bottom: 1px dotted var(--rule); }
+.vl-item { display: flex; width: 100%; align-items: baseline; gap: 8px; padding: 4px 2px; background: none; border: 0; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.vl-item[aria-pressed="true"] { background: color-mix(in srgb, var(--vl-accent) 30%, transparent); }
+.vl-irow .nm { flex: 1; min-width: 0; }
+.vl-irow small { display: block; font: italic max(12px, .85em)/1.2 var(--vl-text); color: var(--ink2); }
+.vl-irow .q, .vl-irow .num { color: var(--ink2); font-variant-numeric: tabular-nums; }
+.vl-irow .lz-pk-verbs { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 2px 8px; }
+.vl-sellrow { display: flex; align-items: center; gap: 10px; padding: 4px 2px; }
+.vl-purse li { padding: 2px 0; } .vl-purse b { font-variant-numeric: tabular-nums; }
+.vl-gline { margin: 6px 0 0; color: var(--ink2); }
+.vl-gline b { color: var(--ink); }
+/* lazarus-buy-sell-parity: the shop's last answer under Coins (desk), after the list (phone), on Buy and Sell. */
+.vl-said { margin-top: 14px; }
+/* lazarus-training-panel: the Shop tab's Training page. Computer: the figures on the left, the buttons and Trainer Said on the
+   right. Phone and a narrow book: one column, the two buttons full width at the foot. */
+.vl-training { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.vl-wares.vl-tr { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.vl-tr-kv { font-size: 1em; gap: 5px 14px; }
+.vl-tr-kv dt { color: var(--ink2); }
+.vl-tr-kv dd { color: var(--ink); }
+.vl-tr-refusal { color: var(--ink); }
+.vl-tr-side { display: flex; flex-direction: column; }
+.vl-tr-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.vl-tr-acts .vl-stamp { min-height: 44px; padding: 0 14px; }
+.vl-tr-confirm { align-items: stretch; width: 100%; }
+.vl-tr-confirm .vl-confirm-q { text-align: left; }
+.vl-training[data-phone] .vl-wares.vl-tr { display: flex; flex-direction: column; gap: 14px; }
+.vl-training[data-phone] .vl-tr-acts .vl-stamp { flex: 1 1 100%; }
+.vl-training[data-phone] .vl-said { margin-top: 0; }
+/* The phone's two buttons (or the Train question) stay at the foot of the leaf while the page scrolls under them, as the head
+   row stays at the top (`.vl-phead`). */
+.vl-tr-foot { position: sticky; bottom: 0; z-index: 2; background: var(--slip); padding: 8px 0 6px; }
+.vlp[data-dark] .vl-tr-foot { background: var(--dk-page); }
+.vl-meter { margin-top: 8px; }
+.vl-meter-rule { height: 6px; margin-top: 4px; border: 1px solid var(--ink3); border-radius: 2px; background: var(--vl-field, #f8f0db); overflow: hidden; }
+.vl-meter-rule i { display: block; height: 100%; background: var(--ink2); }
+.vl-meter-rule.exp i { background: linear-gradient(var(--vl-accent-hi), var(--vl-accent) 55%, var(--vl-accent-ink)); }
+.vl-st { display: flex; justify-content: space-between; gap: 6px; border-bottom: 1px dotted var(--rule); padding: 2px 0; min-width: 0; }
+.vl-st dt { color: var(--ink2); white-space: nowrap; } .vl-st dd { margin: 0; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.vl-mark-star { color: var(--verm); font-weight: 700; margin-left: 2px; }
+.vl-lines { margin-top: 8px; color: var(--ink2); font-style: italic; }
+.vl-ledger { width: 100%; border-collapse: collapse; }
+.vl-ledger th { font: 600 max(12px, .85em)/1.2 var(--vl-lab); color: var(--ink2); text-align: left; border-bottom: 1px solid var(--rule); padding: 2px 6px 4px 0; }
+.vl-ledger td { padding: 4px 6px 4px 0; border-bottom: 1px dotted var(--rule); color: var(--ink); vertical-align: baseline; }
+.vl-ledger .num, .vl-ledger th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vl-ledger td:last-child { text-align: right; width: 1%; }
+.vl-ledger .vl-stamp { padding: 3px 9px; }
+.vl-shmark { color: var(--ink2); font-style: italic; }
+
+/* index tabs, on the book's right edge */
+.vl-tabs { position: absolute; right: -88px; top: 48px; display: flex; flex-direction: column; gap: 6px; }
+.vl-tab {
+  position: relative; width: 86px; min-height: 52px; padding: 4px 8px 4px 6px; border: 0; border-radius: 0 6px 6px 0; cursor: pointer;
+  background: linear-gradient(90deg, #2c0e09, #4a1a12 30%, #3d1510); box-shadow: 0 3px 6px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(214, 170, 84, .35);
+  font: 600 .95em/1.1 var(--vl-lab); color: #f3dfae; text-align: left;
+}
+.vl-tab.on { width: 94px; margin-left: -8px; background: linear-gradient(90deg, #4f0c07, #a42a17 22%, #8c2013); color: #fff3cf; }
+.vl-tab:focus-visible { outline: 2px solid var(--vl-accent-ink); outline-offset: 2px; }
+/* a spell learned since the Spell Book was last opened (owner s765): an accent edge, no motion */
+.vl-tab.new { box-shadow: 0 3px 6px rgba(0, 0, 0, .5), inset 0 0 0 2px var(--vl-accent), 0 0 0 2px var(--vl-accent-hi); }
+.vl-tab.new::after { content: ""; position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--vl-accent-hi); box-shadow: 0 0 0 1.5px #4f0c07; }
+
+/* The darkened pages, Slate and Dark (Settings "Pages"; lazarus-dark-looks, owner 2026-12-20). One rule set, `[data-dark]`, and two
+   token sets: Slate's first (`data-dark="slate"`), then what Dark changes (`data-dark="dark"`, the block after it).
+   Slate: both pages (owner s767 pick B), palette "Slate and chalk" (owner s767 pick A, stream V's
+   docs/streams/archive/V-final-s825.md; area pictures stay undimmed). Every colour is a --dk-* token; retune here only. The accent is one token and
+   its deep partner (--dk-accent, --dk-accent-deep): headings, Exp fill, tab marks; deep = fills under white text. Art is chalk
+   (owner s768, V's table): --dk-art-hi / --dk-art for drawn lines and dots, --dk-art-lo for a shaded side (lines only, never text);
+   chalk is never a heading (1.09:1 against the body ink). The terminal's inks are vellumSkin.ts NIGHT. */
+.vl-stage[data-dark] {
+  --dk-page: #252d37; --dk-slip: #303a46; --dk-well: #171c23; --dk-line: #6a798b; --dk-edge: #93a1b1; --dk-cover: #3a4a5c;
+  --dk-stage-in: #1d2228; --dk-stage-out: #070809; --dk-ground2: #1d242d; --dk-line-soft: #46525f; --dk-black: #000;
+  --dk-accent: #a9d0f2; --dk-accent-deep: #2a5b88; --dk-art-hi: #ffffff; --dk-art: #e6e6e0; --dk-art-lo: #9a9a94;
+  --dk-ink: #eceff2; --dk-ink2: #c6ced7; --dk-ink3: #aab4bf; --dk-hi: #ffffff;
+  --dk-accent-lit: #d3e7f9; --dk-blue-lit: #d6e0ff; --dk-magenta-lit: #f6cdee; /* Slate's 7:1 raises (s866): the lit partners, for words on its lighter grounds */
+  --dk-red: #ffa198; --dk-blue: #b3c8ff; --dk-green: #95e0b0; --dk-magenta: #f0b4e4; --dk-yellow: #ece08e; --dk-cyan: #8fdcea;
+  --vl-accent-hi: var(--dk-accent); --vl-accent: var(--dk-accent); --vl-map-mark: var(--dk-well); --vl-map-way-edge: var(--dk-well); --vl-accent-ink: var(--dk-accent-deep);
+  background: radial-gradient(ellipse at 50% 40%, var(--dk-stage-in) 0%, var(--dk-stage-out) 75%);
+}
+/* Dark: near-black pages, grey accent (owner 2026-12-20, "Near black grey is fine"). Only the grounds, lines and the accent
+   change; the inks, the chalk art and the game text's six colours are Slate's. The terminal's ground is vellumSkin.ts DARK_GROUND. */
+.vl-stage[data-dark="dark"] {
+  --dk-page: #111317; --dk-slip: #1a1d22; --dk-well: #0a0b0d; --dk-line: #3a3f47; --dk-edge: #5a616b; --dk-cover: #1c1f24;
+  --dk-stage-in: #0a0b0d; --dk-stage-out: #000000; --dk-ground2: #0e1013; --dk-line-soft: #2a2e35;
+  --dk-accent: #d0d4da; --dk-accent-deep: #3a3f47;
+}
+.vl-stage[data-dark] .vl-page {
+  --ink: var(--dk-ink); --ink2: var(--dk-ink2); --ink3: var(--dk-ink3); --verm: var(--dk-red); --lapis: var(--dk-blue);
+  --npc: var(--dk-magenta); --verd: var(--dk-green); --ochre: var(--dk-yellow);
+  --vellum: var(--dk-page); --slip: var(--dk-slip); --rule: var(--dk-line);
+  --text: var(--ink); --text-mute: var(--ink2); --border: var(--dk-line); --border-strong: var(--dk-edge);
+  --accent: var(--dk-accent-deep); --accent-text: var(--dk-hi); --focus: var(--dk-accent);
+  --bg: var(--dk-page); --surface: var(--dk-slip); --surface-2: var(--dk-well);
+  --vl-field: var(--dk-well); --vl-field-ink: var(--dk-hi); --vl-stamp: transparent;
+  --ok: var(--verd); --warn: var(--ochre); --danger: var(--verm);
+  color: var(--ink); /* the stage's colour is computed with the paper's ink */
+}
+.vl-stage[data-dark] .vl-book { background: var(--dk-cover); box-shadow: 0 26px 60px rgba(0, 0, 0, .72), 0 0 0 1px var(--dk-line) inset; }
+.vl-stage[data-dark] .vl-versopaper { background: var(--dk-page); box-shadow: inset -40px 0 40px -30px rgba(0, 0, 0, .55), 0 0 0 1px #000, 0 0 0 2px var(--dk-edge); }
+.vl-stage[data-dark] .vl-recto { background: var(--dk-page); box-shadow: inset 40px 0 40px -30px rgba(0, 0, 0, .55), 0 0 0 1px #000, 0 0 0 2px var(--dk-edge); }
+.vl-stage[data-dark] .vl-brand { color: var(--dk-accent); }
+/* the run line's danger warning: --hp stays the bars' deep red here, too dark for text */
+.vl-stage[data-dark] .sl-item[data-alert] { color: var(--danger); }
+/* the resting dot: the pool blue is navy, near-invisible on the dark page (Sonnet look, s866) */
+.vl-stage[data-dark] .sl-dot[data-dot="rest"] { background: var(--dk-blue); }
+/* Chat (a floating window on the page): its title, prefix and sysop line read --accent as text, which is the deep fill here
+   (1.5:1 on the slip); the text uses take the heading accent. Fills (counts, the sysop chip) keep the deep accent. */
+.vl-stage[data-dark] :is(.chat-title, .chat-dhead) .t, .vl-stage[data-dark] .chat-send .pre, .vl-stage[data-dark] .chat-line[data-ch="sysop"],
+.vl-stage[data-dark] :is(.chat-tabmore, .chat-tabadd):is(:hover, :focus-visible, [aria-expanded="true"]) { color: var(--dk-accent); }
+/* vellum-party-buffs-list-dark-contrast: a party member's buff tags and their open list are words in --accent (layout.css), the
+   deep fill here (1.95:1 on the page, 2.40:1 on the list); they take the heading accent too. Gate: partyBuffsListContrast.spec.ts. */
+.vl-stage[data-dark] :is(.party-buffs-row, .party-buffs-list) { color: var(--dk-accent); }
+.vl-stage[data-dark] .vl-actions .tbtn:hover { background: rgba(255, 255, 255, .08); }
+/* Dark only (7:1 on near-black pages, s865): a private message's line mixes the navy pool blue into the ink (4.2:1 on the slip)
+   and takes the game text's blue; a party member's rank word is dimmed to 4.9:1 and is dimmed less. */
+.vl-stage[data-dark="dark"] .chat-line[data-ch="telepath"] { color: var(--dk-blue); }
+.vl-stage[data-dark="dark"] .party-rank { opacity: .85; }
+/* Slate only (7:1 on slate pages, owner s866 "you can tweak Slate's spots"; gate darkPagesContrast.spec.ts). Slate's slip, cover and
+   fight row are lighter than Dark's, so the same words need more: a private message takes the lit blue (2.8:1 before), a
+   monster's name and gossip the lit magenta (6.2 and 6.8), your own chat lines are not dimmed (2.3 on a private message), the
+   rank word and a buff tag's "+1" are dimmed less (4.2, 5.6), the target's health words take the body ink (5.0), and on the
+   cover the product name takes the lit accent (5.6) and the character line the body ink (5.7). */
+.vl-stage[data-dark="slate"], .vl-stage[data-dark="slate"] .vl-page { --npc: var(--dk-magenta-lit); }
+.vl-stage[data-dark="slate"] .chat-line[data-ch="telepath"] { color: var(--dk-blue-lit); }
+.vl-stage[data-dark="slate"] .chat-line[data-mine] .tx { opacity: 1; }
+.vl-stage[data-dark="slate"] :is(.party-rank, .party-buffs-more) { opacity: .9; }
+.vl-stage[data-dark="slate"] .vl-fight-nm em { color: var(--dk-ink); }
+.vl-stage[data-dark="slate"] .vl-brand { color: var(--dk-accent-lit); }
+.vl-stage[data-dark="slate"] .vl-who { color: var(--dk-ink); }
+.vl-stage[data-dark] .vl-term { background: var(--dk-page); border-top-color: var(--dk-accent); border-bottom-color: var(--dk-accent); }
+.vl-stage[data-dark] .vl-term::after { opacity: .12; mix-blend-mode: screen; }
+.vl-stage[data-dark] .vl-margin { border-left-color: var(--dk-line); }
+.vl-stage[data-dark] .vl-cmd input, .vl-stage[data-dark] .vl-cmd .cmd-input, .vl-stage[data-dark] .vl-cmd textarea {
+  border-color: var(--dk-edge); box-shadow: inset 0 0 0 2px var(--dk-well), inset 0 0 0 3px var(--dk-accent-deep);
+}
+/* the Hits/Mana band and the Exp line */
+.vl-stage[data-dark] .vl-ribbon { background: var(--dk-well); box-shadow: 0 0 0 1px var(--dk-line); }
+.vl-stage[data-dark] .vl-vital + .vl-vital { border-left-color: var(--dk-line); }
+.vl-stage[data-dark] .vl-lab { color: var(--dk-ink); } .vl-stage[data-dark] .vl-vital b { color: var(--dk-hi); }
+.vl-stage[data-dark] .vl-vbar, .vl-stage[data-dark] .vl-rule { background: #000; border-color: #000; box-shadow: 0 0 0 1px var(--dk-line); }
+.vl-stage[data-dark] .vl-exp { background: var(--dk-well); color: var(--dk-ink); }
+.vl-stage[data-dark] .vl-rule i, .vl-stage[data-dark] .vl-meter-rule.exp i { background: var(--dk-accent); }
+/* right page */
+.vl-stage[data-dark] .vl-placehead { border-bottom-color: var(--dk-accent); }
+.vl-stage[data-dark] .vl-roomname::first-letter { color: var(--dk-accent); }
+.vl-stage[data-dark] .vl-stamp { color: var(--dk-accent); border-color: var(--dk-accent); }
+.vl-stage[data-dark] .vl-rub { color: var(--dk-accent); }
+.vl-stage[data-dark] .vl-stamp.on { color: var(--dk-hi); background: var(--dk-accent-deep); }
+.vl-stage[data-dark] .vl-chatchip .n { color: var(--dk-hi); background: var(--dk-accent-deep); }
+/* index tabs */
+.vl-stage[data-dark] .vl-tab { background: var(--dk-well); color: var(--dk-ink); box-shadow: 0 3px 6px rgba(0, 0, 0, .5), 0 0 0 1px var(--dk-line); }
+.vl-stage[data-dark] .vl-tab.on { background: var(--dk-accent-deep); color: var(--dk-hi); }
+.vl-stage[data-dark] .vl-tab.new { box-shadow: 0 3px 6px rgba(0, 0, 0, .5), inset 0 0 0 2px var(--dk-accent), 0 0 0 2px var(--dk-accent); }
+.vl-stage[data-dark] .vl-tab.new::after { box-shadow: 0 0 0 1.5px var(--dk-accent-deep); }
+
+@media (max-width: 1440px) { .vl-book { inset: 8px; } .vl-recto { padding: 8px 18px 10px 20px; } }
+@media (max-width: 1300px) { .vl-book { grid-template-columns: minmax(0, 60%) minmax(0, 1fr); } }
+.vl-status { flex: 1; min-width: 0; min-height: 0; }
+.vl-status:empty { display: none; }
+/* the 12 px floor (greenlight concern 8) at every size: the bar's own key and name type is smaller than that in Lazarus */
+.vl-stage .lz-slot-key, .vl-stage .lz-slot-name { font-size: max(12px, .75em); }
+.vl-exp { font-size: max(12px, .85em); }
+/* the book's one bar: its 12 slots share the page's width (none past the edge), no "Bar 1" label while it is the only bar,
+   and the names in the narrow label face so a word like Attack or Search fits whole at 1280-1440 */
+.vl-bar .lz-bar-slots { flex: 1; grid-auto-columns: minmax(0, 1fr); }
+.vl-bar .lz-bars.locked .lz-bars-across > .lz-bar:only-child > .lz-bar-name { display: none; }
+.vl-stage .vl-bar .lz-slot-name { font-family: var(--vl-lab); letter-spacing: 0; }
+/* the Map leaf (vellum-map-leaf): the client's map in the book's inks; `.vl-stage .vl-map` outranks a skin's [data-skin] map rules */
+.vl-map { display: flex; flex-direction: column; gap: 6px; }
+.vl-stage .vl-map .vl-mapbox { height: clamp(260px, 44vh, 560px); background: color-mix(in srgb, var(--vellum) 70%, var(--slip)); border: 1px solid var(--rule); border-radius: 2px; box-shadow: none; }
+.vl-stage .vl-map .panel-placeholder { color: var(--ink2); font-style: italic; }
+.vl-stage .vl-map .minimap-edge { stroke: var(--ink); stroke-width: 2.4; opacity: 1; }
+.vl-stage .vl-map .minimap-edge.minimap-edge-connector { stroke-width: 1.6; opacity: .7; }
+.vl-stage .vl-map .minimap-edge-stub { stroke: var(--ink2); stroke-width: 2; stroke-dasharray: 2 2.5; opacity: 1; }
+.vl-stage .vl-map .minimap-edge-door { stroke: var(--ochre); stroke-dasharray: none; }
+.vl-stage .vl-map .minimap-edge-locked { stroke: var(--verm); }
+.vl-stage .vl-map .minimap-edge-hidden { stroke-dasharray: 1 3; }
+.vl-stage .vl-map .minimap-edge-route { stroke: var(--lapis); stroke-width: 3; }
+.vl-stage .vl-map .minimap-room { fill: var(--vl-accent); stroke: var(--ink); stroke-width: 1.4; }
+.vl-stage .vl-map .minimap-room-current { fill: var(--verm); stroke: var(--ink); }
+.vl-stage .vl-map .minimap-trail { stroke: var(--verm); }
+.vl-stage .vl-map .minimap-way { fill: var(--verm); stroke: var(--vl-map-way-edge); stroke-width: 1; }
+.vl-stage .vl-map .minimap-mark { fill: var(--vl-map-mark); font: bold 8px var(--vl-mono); pointer-events: none; }
+.vl-stage .vl-map .minimap-room-current + .minimap-mark { fill: var(--slip); }
+.vl-stage .vl-map .minimap-north { color: var(--ink); background: color-mix(in srgb, var(--slip) 85%, transparent); }
+.vl-stage .vl-map .minimap-area { color: var(--ink); background: color-mix(in srgb, var(--slip) 90%, transparent); border-color: var(--rule); font-family: var(--vl-lab); }
+.vl-stage .vl-map .minimap-zoom .tbtn { color: var(--ink); background: var(--slip); border-color: var(--ink2); font-weight: 700; }
+.vl-mapkey { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: max(12px, .85em); color: var(--ink2); }
+.vl-mapkey li { display: flex; align-items: center; gap: 6px; }
+.vl-mapkey svg { width: 30px; height: 22px; flex: none; overflow: visible; }
+.vl-trail { margin: 0; line-height: 1.6; color: var(--ink); }
+.vl-trail i { color: var(--ink2); margin: 0 5px; font-size: .9em; }
+.vl-trail > span + span::before { content: ""; }
+.vl-trail .here { font-weight: 700; }
+
+/* vellum-place-leaf: the Exits wind rose (mockup rose()). Lit arm = vermilion pair; dim arm = paper pair. Each point is a button
+   over its label; a dim point is a dashed ring and still sends (the game refuses). Slate and Dark takes the page's own --verm/--rule. */
+.vl-rosebox { display: flex; align-items: center; gap: 14px; }
+.vl-rose { position: relative; width: min(220px, 60%); aspect-ratio: 1; flex: none; }
+.vl-rose svg { display: block; width: 100%; height: 100%; }
+.vl-rose .ring { fill: none; stroke: var(--ink2); stroke-width: 1.3; }
+.vl-rose .ring.thin { stroke: var(--ink3); stroke-width: .7; }
+.vl-rose .tk { stroke: var(--ink2); stroke-width: .7; }
+.vl-rose .tk.big { stroke-width: 1.2; }
+.vl-rose .arm path { stroke: var(--ink); stroke-width: .8; stroke-linejoin: round; opacity: .7; }
+.vl-rose .arm .lt { fill: var(--slip); }
+.vl-rose .arm .dk { fill: var(--rule); }
+.vl-rose .arm.on path { stroke-width: 1.3; opacity: 1; }
+.vl-rose .arm.on .lt { fill: var(--verm); }
+.vl-rose .arm.on .dk { fill: color-mix(in srgb, var(--verm) 55%, #000); }
+.vl-rose .hub { fill: #d9a93c; stroke: var(--ink); stroke-width: 1.3; }
+.vl-rose .pin { fill: var(--ink); }
+.vl-pt {
+  position: absolute; transform: translate(-50%, -50%); width: max(44px, 17%); aspect-ratio: 1; border-radius: 50%; padding: 0;
+  font: 600 max(12px, .8em)/1 var(--vl-lab); color: var(--ink3); background: transparent; border: 1px dashed var(--ink3); cursor: pointer;
+}
+.vl-pt.on { color: var(--accent-text); background: var(--verm); border: 1.5px solid var(--ink); font-weight: 700; }
+.vl-pt:focus-visible, .vl-ud:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.vl-updown { display: flex; flex-direction: column; gap: 8px; }
+.vl-ud {
+  font: 600 1em/1 var(--vl-lab); min-height: 44px; min-width: 64px; padding: 8px 12px; border-radius: 3px; cursor: pointer;
+  color: var(--ink3); background: transparent; border: 1px dashed var(--ink3);
+}
+.vl-ud.on { color: var(--accent-text); background: var(--verm); border: 1.5px solid var(--ink); }
+.vl-exitwords { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.vl-exitwords .vl-stamp { padding: 4px 9px; }
+.vl-none { margin: 0; color: var(--ink2); font-style: italic; }
+/* Slate and Dark: the page's red is pale, so a lit point's label is the well's dark ink (not white). */
+.vl-stage[data-dark] .vl-pt.on, .vl-stage[data-dark] .vl-ud.on { color: var(--dk-well); border-color: var(--dk-hi); }
+.vl-stage[data-dark] .vl-rose .hub { fill: var(--dk-yellow); }
+
+/* vellum-place-leaf: the page's foot (mockup #foot), under every leaf: the Exits rose beside Chat. Enlarge Chat puts Chat in the
+   leaf and Also here / On the ground here in its place. */
+.vl-foot { flex: none; height: clamp(200px, 27vh, 252px); margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--rule);
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; }
+.vl-foot > * { min-width: 0; min-height: 0; }
+.vl-foot .vl-exits { display: flex; flex-direction: column; }
+.vl-foot .vl-exits .vl-rosebox { flex: 1; min-height: 0; gap: 8px; }
+.vl-foot .vl-rose { width: clamp(150px, calc(27vh - 44px), 206px); }
+.vl-foot-here { overflow: auto; }
+.vl-leaf > .chat-dock { height: 100%; }
+.chat-dock { background: transparent; font: inherit; }
+.vl-stage .chat-dock .chat-dhead { flex-wrap: wrap; row-gap: 0; min-height: 0; padding: 0 0 3px; border-bottom: 1px solid var(--rule); margin-bottom: 4px; }
+.vl-stage .chat-dock .chat-dhead .t { font: 600 1.15em/1.2 var(--vl-lab); color: var(--verm); letter-spacing: .3px; }
+.vl-stage[data-dark] .chat-dock .chat-dhead .t { color: var(--dk-accent); }
+
+/* Last Rooms (mockup #way): a road through the last rooms, the way taken above it, the room you stand in last and sealed */
+.vl-way { flex: none; }
+.vl-road { list-style: none; margin: 0; padding: 0; display: grid; position: relative; }
+.vl-road::before { content: ""; position: absolute; left: 12%; right: 12%; top: 31px; height: 5px; border-radius: 3px; background: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink); }
+.vl-road li { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding-top: 22px; }
+.vl-road .vl-stop { width: 16px; height: 16px; border-radius: 50%; background: #e9c768; border: 1.6px solid var(--ink); z-index: 1; }
+.vl-road li.here .vl-stop { width: 22px; height: 22px; margin-top: -3px; background: var(--verm); box-shadow: inset 0 0 0 3px var(--verm), inset 0 0 0 4.5px #fbe9a6; }
+.vl-road .vl-nm { margin-top: 6px; text-align: center; line-height: 1.2; color: var(--ink); overflow-wrap: anywhere; padding: 0 4px; }
+.vl-road li.here .vl-nm { font-weight: 700; }
+.vl-road .vl-via { position: absolute; top: 0; left: 0; transform: translateX(-50%); font: italic 600 max(12px, .9em)/1.2 var(--vl-lab); color: var(--verd); white-space: nowrap; }
+
+/* Party cards (mockup partyCards): two or fewer in full, three to six in two lines each */
+.vl-prow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+.vl-prow.many { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px 10px; }
+.vl-pcard { border: 1px solid var(--rule); border-radius: 3px; background: color-mix(in srgb, var(--slip) 70%, transparent); padding: 6px 9px; min-width: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; row-gap: 4px; }
+.vl-pcard .n { font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vl-pcard .n small { font-weight: 500; color: var(--ink2); font-size: max(12px, .85em); }
+/* vellum-art-plates: V's name tokens (s780) beside a name in Also here and on a party card; decoration, the name is beside it. */
+/* vellum-place-leaf (greenlit mockup #tokens, main s791): markers over the picture; people left, creatures right, clash between. */
+.vl-stage .vl-plate-box { position: relative; }
+.vl-stage .vl-markers { position: absolute; inset: auto 0 8px 0; display: flex; align-items: flex-end; justify-content: center; gap: 12px; padding: 0 10px; line-height: normal; pointer-events: none; }
+.vl-stage .vl-markers .side { display: flex; align-items: flex-end; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.vl-stage .vl-markers .gap { flex: none; width: 24px; }
+.vl-stage .vl-pin { display: flex; flex-direction: column; align-items: center; flex: none; pointer-events: auto; }
+.vl-stage .vl-pin > .vl-token { --vl-token: 40px; position: relative; z-index: 1; margin-bottom: -10px; }
+.vl-stage .vl-pin .rib { min-width: 84px; max-width: 150px; padding: 11px 8px 3px; text-align: center; background: var(--slip); border: 1.5px solid var(--ink); border-radius: 2px; box-shadow: 0 2px 5px rgba(0,0,0,.45); }
+.vl-stage .vl-pin .rib .tgt { font: inherit; font-weight: 600; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; overflow-wrap: anywhere; }
+.vl-stage .vl-pin .rib small { display: block; color: var(--ink2); font-style: italic; }
+.vl-stage .vl-pin .rib em { margin-left: 6px; padding: 0 5px; border: 1px solid var(--ink2); border-radius: 8px; font-style: normal; color: var(--ink2); }
+.vl-stage .vl-clash { flex: none; position: relative; width: 40px; height: 40px; align-self: center; color: var(--accent); }
+.vl-stage .vl-clash svg { position: absolute; inset: 7px; }
+.vl-stage .vl-clash svg.r { transform: scaleX(-1); }
+.vl-stage .vl-markers.crowd { inset: 8px 0 8px 0; justify-content: space-between; align-items: stretch; }
+.vl-stage .vl-markers.crowd .side { flex-direction: column; flex-wrap: wrap; justify-content: flex-end; align-items: flex-start; gap: 4px 6px; }
+.vl-stage .vl-markers.crowd .side.r { align-items: flex-end; flex-wrap: wrap-reverse; }
+.vl-stage .vl-markers.crowd .vl-pin { flex-direction: row; }
+.vl-stage .vl-markers.crowd .vl-pin > .vl-token { --vl-token: 24px; margin: 0 -6px 0 0; }
+.vl-stage .vl-markers.crowd .vl-pin .rib { min-width: 0; padding: 2px 8px 2px 10px; }
+.vl-stage .vl-markers.crowd .vl-clash { align-self: center; }
+.vl-pcard .n .vl-token { --vl-token: 18px; display: inline-block; vertical-align: -4px; margin-right: 4px; }
+.vl-stage .vl-plate-frame { --vl-frame: 10px; }
+/* vellum-picture-map-switch (mockup 6b): the Picture | Map pair on the frame's top corner; alone at the right when the room has no picture */
+.vl-stage .vl-placeview { position: relative; display: flex; flex-direction: column; }
+.vl-stage .vl-pmswitch { align-self: flex-end; display: flex; line-height: normal; font-size: .8rem; z-index: 2; box-shadow: 0 2px 5px rgba(0,0,0,.35); }
+.vl-stage .vl-placeview:has(.vl-frame) .vl-pmswitch { position: absolute; top: 18px; right: 18px; }
+.vl-stage .vl-pmswitch .vl-stamp { padding: 4px 10px; border-radius: 0; }
+.vl-stage .vl-pmswitch .vl-stamp + .vl-stamp { border-left: 0; }
+.vl-stage .vl-pmswitch .vl-stamp:first-child { border-radius: 3px 0 0 3px; }
+.vl-stage .vl-pmswitch .vl-stamp:last-child { border-radius: 0 3px 3px 0; }
+/* Slate and Dark stamps are see-through (they sit on the dark page); this pair sits on the picture, so the one not chosen gets the
+   dark page's fill or its light ink is lost on the drawing (P s814 release sweep) */
+.vl-stage[data-dark] .vl-pmswitch .vl-stamp:not(.on) { background: var(--dk-page); }
+/* Map in the frame: the walked map, then whoever is here on a slip at its foot (never on map ground) */
+.vl-stage .vl-placemap { gap: 0; line-height: normal; }
+.vl-stage .vl-map.vl-placemap .vl-mapbox { height: clamp(240px, 34vh, 440px); border: 0; }
+.vl-stage .vl-markers.slip { position: static; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 6px 10px; padding: 6px 10px;
+  background: var(--slip); border-top: 1px solid var(--rule); }
+.vl-stage .vl-markers.slip .vl-sliphead { font: italic 600 max(12px, .85em)/1.2 var(--vl-lab); color: var(--ink2); }
+.vl-stage .vl-markers.slip .side, .vl-stage .vl-markers.slip.crowd .side { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.vl-stage .vl-markers.slip .gap { display: none; }
+.vl-stage .vl-markers.slip .vl-clash { width: 28px; height: 28px; }
+.vl-stage .vl-markers.slip .vl-clash svg { inset: 2px; }
+.vl-stage .vl-markers.slip .vl-pin { flex-direction: row; }
+.vl-stage .vl-markers.slip .vl-pin > .vl-token { --vl-token: 24px; margin: 0 -6px 0 0; }
+.vl-stage .vl-markers.slip .vl-pin .rib { min-width: 0; max-width: none; padding: 2px 8px 2px 10px; box-shadow: none; white-space: nowrap; }
+.vl-stage .vl-markers.slip .vl-pin .rib small { display: inline; margin-left: 4px; }
+.vl-pcard .r { display: flex; gap: 6px; font: 600 max(12px, .85em)/1.4 var(--vl-lab); color: var(--ink2); }
+.vl-pcard .r .p { color: var(--verd); }
+.vl-pbars { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 3px; }
+.vl-prow.many .vl-pcard { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+.vl-pbar { font: 600 max(12px, .8em)/1.2 var(--vl-mono); display: grid; grid-template-columns: 9.5ch minmax(0, 1fr); align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.vl-pbar b { color: var(--ink); white-space: nowrap; }
+.vl-pbar span { height: 7px; border: 1px solid var(--ink2); border-radius: 2px; background: var(--slip); overflow: hidden; }
+.vl-pbar i { display: block; height: 100%; }
+.vl-pbar.hits i { background: var(--hp); }
+.vl-pbar.mana i { background: var(--pool); }
+/* 1280-class screens: a smaller rose and narrower Up/Down so Chat keeps a usable width beside them */
+@media (max-width: 1400px) {
+  .vl-foot { gap: 10px; }
+  .vl-foot .vl-rose { width: clamp(140px, calc(27vh - 60px), 206px); }
+  .vl-foot .vl-ud { min-width: 48px; padding: 8px 6px; }
+}
+
+/* vellum-parity-leaves pick 1A (s779): Target and Help Target, one line under Hits and Mana.
+   vellum-target-row-steady (owner 2026-12-15): always there, one height in every state (a name line and the rule under it), so the
+   game text never resizes. Anything new in it must fit --fight-h. */
+.vl-fight { --fight-nm: max(1.3em, 18px); --fight-h: calc(var(--fight-nm) + 9px);
+  flex: none; box-sizing: content-box; height: var(--fight-h); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 4px; padding: 4px 18px;
+  border: 1px solid var(--rule); background: color-mix(in srgb, var(--slip) 60%, transparent); border-radius: 2px; }
+.vl-fight-side { min-width: 0; height: var(--fight-h); display: flex; flex-direction: column; justify-content: center; }
+.vl-fight-nm { flex: none; height: var(--fight-nm); line-height: var(--fight-nm); display: flex; align-items: baseline; gap: 6px; min-width: 0; font-weight: 700; }
+.vl-fight-none { color: var(--ink3); }
+/* The name takes priority (owner s858, lazarus-first-minute-fixes b): the condition gives way first (shrinks 1000 times faster,
+   whole on hover and to a reader by its title), the name is cut only when it alone is wider than the row. */
+.vl-fight-nm .nm { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.vl-fight-nm .npc { color: var(--npc); }
+.vl-fight-nm em { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; color: var(--ink3); white-space: nowrap; }
+.vl-hunt { height: var(--fight-h); align-items: center; }
+.vl-hunt .vl-stamp { flex: none; padding: 2px 10px; }
+/* the phone's 44 px touch target reaches past the key, over the row's edges, without growing the row (as .vl-cue) */
+.vlp .vl-hunt .vl-stamp { position: relative; z-index: 1; height: 100%; min-width: 44px; padding: 0 14px; }
+.vlp .vl-hunt .vl-stamp::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 44px; transform: translateY(-50%); }
+.vl-fight-rule { flex: none; box-sizing: border-box; height: 6px; margin-top: 3px; border: 1px solid var(--rule); background: #d8c79f; }
+.vl-fight-rule.unknown { visibility: hidden; }
+.vl-fight-rule i { display: block; height: 100%; }
+.vl-fight-rule i.foe { background: var(--hp); }
+.vl-fight-rule i.help { background: var(--verd); }
+.vl-stage .help-tag { margin-left: 0; flex: none; border-radius: 2px; font: 600 12px/16px var(--vl-lab); background: var(--verd); color: #fff6dc; }
+.vl-stage .help-tag.foe { background: var(--verm); color: #fff6dc; }
+.vl-stage .help-tag.away { background: transparent; color: var(--verd); border: 1px solid var(--verd); }
+/* Slate and Dark (vellum-dark-help-tags): the fills turn light there, so the tag's words take the dark well ink (>= 9:1 on both) */
+.vl-stage[data-dark] .help-tag:not(.away) { color: var(--dk-well); }
+.vl-stage[data-dark] .vl-fight-rule { background: var(--dk-well); border-color: var(--dk-line, var(--rule)); }
+
+/* pick 4A (s779): the running head's buttons as icons (each keeps its name for hover and screen readers); Travel, Auto-Combat
+   and Buffs beside the run status line they report on; the event badge after the name */
+.vl-actions .tb-word { display: none; }
+/* vellum-gap-characters-button-word (P s806): Characters keeps its word, as Original's top bar: the one visible way into several characters */
+.vl-actions .tb-chars .tb-word { display: inline; margin-left: 4px; }
+/* The word is hidden, so the icon must draw: layout.css shows `.tb-ico` only inside Original's `.topbar`, which left the Notices
+   bell (its count alone, then nothing once read) and Leave the Realm blank in the book's head (vellum-notices-popover-clip). */
+.vl-actions .notices-bell > .tb-ico, .vl-actions .tbtn:has(> .tb-word) > .tb-ico { display: inline-block; flex: none; margin-right: 0; }
+.vl-statusrow { flex: none; display: flex; align-items: center; gap: 10px; margin-top: 4px; min-width: 0; }
+.vl-play { margin-left: auto; display: flex; align-items: center; gap: 4px; flex: none; }
+.vl-play .tbtn { color: var(--ink); background: var(--vl-stamp, #f6edd6); border: 1px solid var(--rule); font-family: var(--vl-lab); }
+.vl-play .tbtn:hover { background: rgba(134, 24, 8, .08); }
+/* event-shown-once (owner s821): the event chip gives way to the head's buttons (its tap shows it whole); since
+   lazarus-desktop-head-cut (s860) the head makes room by wrapping (HeadName.tsx headMode), never by cutting it short. e2e/eventHeadReach.spec.ts holds every head button on screen with a long event. */
+.vl-runhead .server-badge { flex: 0 1000 auto; max-width: none; } /* vellum-head-narrow-names: the name wins */
+.vl-runhead .vl-brand, .vl-runhead [class*="badge"]:not(.server-badge) { flex: none; }
+/* vellum-head-narrow-names (main s823): on a narrow book the brand goes before the name's first word (HeadName.tsx) */
+.vl-runhead[data-tight] .vl-brand { display: none; }
+
+/* vellum-parity-leaves, owner picks round 2 (s781): short bar A (the one-time note), Session A (the cue at the Exp line's end and
+   its card), Online B (the count in the running head and its list). Cards take the command field's paper, so Slate and Dark darkens them. */
+.vl-notice, .vl-card, .vl-onlpop { background: var(--vl-field, #fbf4e2); color: var(--vl-field-ink, var(--ink)); border: 1px solid var(--rule); border-radius: 4px; box-shadow: 0 6px 18px rgba(40, 20, 5, .25); font-family: var(--vl-lab); font-size: 14px; padding: 12px 14px; }
+.vl-notice { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(520px, 90%); display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; z-index: 5; }
+.vl-notice > span { grid-column: 1; }
+.vl-notice > button { grid-row: 1 / span 2; grid-column: 2; }
+.vl-head { font-family: var(--vl-lab); font-weight: 700; }
+.vl-exp { position: relative; }
+.vl-cuewrap, .vl-onlwrap { position: relative; }
+/* vellum-gap-exp-time-to-level (owner s807): the Exp figure opens the time-to-level card, left-anchored under the figure's end of the line */
+.vl-xpwrap { flex: none; min-width: 0; }
+.vl-card.vl-xpcard { left: 0; right: auto; }
+.vl-xpcard .kv dd { white-space: nowrap; }
+.vl-xpcard .xpc-togo { opacity: .8; }
+.vl-xpcard .xpc-bank { margin: 6px 0 2px; font-weight: 700; }
+.vl-xpcard .xpc-note { margin: 8px 0 0; font-size: 13px; opacity: .8; }
+.vl-cue { font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px dotted currentColor; padding: 0; cursor: pointer; white-space: nowrap; }
+.vl-card { position: absolute; right: 0; bottom: calc(100% + 10px); width: 280px; z-index: 5; }
+.vl-onl { display: inline-flex; align-items: center; gap: 5px; }
+.vl-actions .vl-onl[aria-expanded="true"] { border-color: transparent; background: rgba(134, 24, 8, .08); }
+.vl-onlpop { position: absolute; right: 0; top: calc(100% + 6px); width: 300px; max-height: 420px; overflow: auto; z-index: 6; }
+
+/* SYS-platform-beta/vellum-phone-layout (owner picks 1 "Text first", 3, 4; VellumPhone.tsx): the book on a phone held upright.
+   One page: head, index tabs, the game text, a leaf slid up over the text, and a fixed foot. 13 px text (45 columns at 390 px,
+   43 at 375); nothing under 12 px. Slate and Dark darkens the whole screen. */
+.vl-stage.vlp {
+  --vl-fs: 13px; inset: 0 0 auto 0; will-change: transform; background: #120b07;
+  /* The stage is as tall as the visible area and follows it (VellumPhone's inline height and transform), so the notices take
+     padding, not a top offset: the foot stays on the screen. --vlp-top is how far the visible area has scrolled past the bar. */
+  --vlp-pad-top: max(env(safe-area-inset-top, 0px), var(--vl-bar) - var(--vlp-top, 0px));
+  padding: var(--vlp-pad-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+/* An installed app has its own strip across the top (screens.css, client-ios-edge-blur): the book moves down by it whether or not
+   a notice shows, as Original's game screen does, and the notices start under it (SYS-platform-beta/lazarus-installed-app-strip-covers-head). */
+@media (display-mode: standalone) { .vl-stage { --vl-bar: calc(12px + env(safe-area-inset-top, 0px) + var(--top-notices-h, 0px)); } }
+.vlp[data-keyboard="1"] { padding-bottom: 0; }
+.vlp-page {
+  height: 100%; padding: 0; overflow: hidden;
+  background: radial-gradient(ellipse 120% 80% at 40% 90%, #fbf5e4 0%, #f1e6ca 55%, #e2d3ad 100%); box-shadow: 0 0 0 1px #2a1408;
+}
+.vlp-head { flex: none; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 2px 0 10px; border-bottom: 1px solid var(--rule); }
+/* sized from its whole name, so a long one takes the row from the event chip (which shrinks 1000 times faster) before wrapping;
+   past two lines at its own size it is set smaller (useFirstWordFloor data-long), still whole.
+   cap: screen  15px = the size of the sideways command row's place name, still read at arm's length */
+.vlp-room { --name-size: 19px; flex: 1 1 auto; min-width: 0; font-size: var(--name-size); line-height: 1.2; }
+.vlp-room[data-long] { font-size: 15px; }
+/* The event badge after the room name (pick 4A): cut short so the room name and the menu keep their room; a tap opens it whole. */
+.vlp-head .server-badge { flex: 0 1000 auto; max-width: 34vw; }
+.vlp-room::first-letter { font-size: 1.3em; }
+.vlp-actions { gap: 0; }
+.vlp-actions .tbtn { min-width: 44px; min-height: 44px; justify-content: center; }
+/* the "…" menu: a slip of the page, in the page's inks (Slate and Dark too) */
+.vlp .ph-menu-panel.settings { background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 3px; box-shadow: 0 12px 30px rgba(20, 10, 2, .45); font-family: var(--vl-text); }
+.vlp .ph-menu-panel :is(.sv-row, .sv-label, .hint, small) { color: var(--ink); }
+.vlp .ph-menu-panel .hint, .vlp .ph-menu-panel small { color: var(--ink2); }
+.vlp .ph-menu-panel .tb-word { display: inline; } /* the running head hides button words; the menu names them */
+.vlp .ph-menu-panel .tbtn { color: var(--ink); background: var(--slip); border: 1px solid var(--rule); font-family: var(--vl-lab); }
+
+.vlp-tabs { flex: none; display: flex; gap: 1px; padding: 4px 2px 0; border-bottom: 2px solid var(--verm); background: rgba(60, 30, 10, .06); }
+.vlp-tab {
+  position: relative; flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 2px; border: 1px solid var(--rule); border-bottom: 0;
+  border-radius: 5px 5px 0 0; background: var(--slip); cursor: pointer; font: 600 12px/1.05 var(--vl-lab); letter-spacing: -.1px; color: var(--ink2);
+}
+/* a name too long for its tab ("Spell Book" with seven tabs) takes two lines, never an ellipsis */
+.vlp-tab span { display: block; overflow: hidden; overflow-wrap: normal; text-wrap: balance; }
+.vlp-tab.on { background: linear-gradient(#a02a14, #7c1a10); border-color: #2c0704; color: #fdebc8; }
+.vlp-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.vlp-dot { position: absolute; right: 4px; top: 4px; width: 9px; height: 9px; border-radius: 50%; background: #a2230f; box-shadow: 0 0 0 1.5px var(--slip); }
+
+/* the game text: no rule lines of the desktop page, a hair of padding so 45 columns fit at 390 px */
+.vlp-term { margin: 0; padding: 4px 0 4px 4px; border: 0; }
+/* main s812: xterm's top decoration layer (the exits' dotted underlines, stream/tapExits.ts) keeps its z-index inside the text, so it never
+   draws over an open leaf; only the xterm is isolated, as the overlays drawn in the text box (the tour) must still stand over the foot */
+.vlp-term .xterm { isolation: isolate; }
+.vlp-term .vl-margin { margin-left: 0; }
+.vlp-term .vl-margin:not([data-figures]) { width: 16px; }
+.vlp-term .vl-mg { padding: 0; justify-content: center; }
+.vlp-term .vl-mark svg { width: 13px; height: 13px; }
+.vlp[data-sheet] .vlp-term { border-bottom: 1px solid var(--rule); background: color-mix(in srgb, #f1e6ca 90%, #5a3c14); }
+
+/* a leaf slid up over the text */
+.vlp-leaf { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 6px 10px 4px; animation: vlp-up .18s ease-out; }
+@keyframes vlp-up { from { transform: translateY(24px); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .vlp-leaf { animation: none; } }
+.vlp-leafhead { flex: none; display: flex; align-items: center; gap: 8px; min-height: 36px; }
+.vlp-leaftitle { flex: 1; min-width: 0; margin: 0; font: 700 19px/1.2 var(--vl-lab); color: var(--verm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vlp-close { min-height: 36px; }
+/* vellum-phone-attack-cue: the 1.5 screen's cue on an open leaf (screen.css draws the badge and the line): a steady red edge, no
+   flash (noFlashing.test.ts); the pinned line keeps the leaf's width and the game text's face. */
+.vlp-leaf.vlp-leaf-attacked { box-shadow: inset 0 0 0 2px var(--danger); }
+.vlp-leaf-attacked .lz-attack-badge { margin-left: 0; margin-right: 0; }
+.vlp-leaf-attacked .lz-attack-line { margin: 0 -10px 4px; padding: 4px 10px; font-size: 13px; }
+.vlp-leafbody { overflow-x: hidden; }
+.vlp .vl-wares { grid-template-columns: minmax(0, 1fr); }
+.vlp .vl-stage .vl-map .vl-mapbox, .vlp .vl-map .vl-mapbox { height: clamp(200px, 36vh, 360px); }
+.vlp .vl-rosebox { flex-wrap: wrap; }
+.vlp .chat-dock { height: 100%; }
+/* the leaf's head already says Chat: the chat's own head keeps only its buttons */
+.vl-stage.vlp .chat-dock .chat-dhead { justify-content: flex-end; }
+.vl-stage.vlp .chat-dock .chat-dhead .t { display: none; }
+.vlp .vlp-leaf small { font-size: max(12px, .85em); }
+.vlp-leaf :is(.chat-line .chip, .chat-send .go, .chat-report, .minimap-area, .vl-trail i), .vlp .ph-menu-panel .hint { font-size: 12px; } /* the book's 12 px floor */
+
+/* the fixed foot */
+.vlp-foot { flex: none; display: flex; flex-direction: column; padding: 4px 5px 4px; }
+.vlp .vl-ribbon { margin-top: 0; min-height: 28px; }
+.vlp .vl-vital { gap: 6px; padding: 0 8px; }
+.vlp .vl-lab, .vlp .vl-vital b { font-size: 14px; }
+.vlp .vl-vbar { height: 9px; }
+.vlp .vl-fight { padding: 2px 6px; gap: 8px; }
+/* On the phone the helper's side takes what its name needs (half the row at most) and the target has the rest, the whole row
+   when there is no helper, so the monster's name comes whole before its condition (lazarus-first-minute-fixes b). */
+.vlp .vl-fight { display: flex; }
+.vlp .vl-fight > .vl-fight-side:first-child { flex: 1 1 0; }
+.vlp .vl-fight > .vl-fight-side:last-child { flex: 0 1 auto; max-width: 50%; }
+.vlp .vl-fight > .vl-fight-side:last-child:empty { display: none; }
+.vlp-exp { margin: 0 6px; padding: 1px 8px; gap: 6px; min-height: 20px; font-size: 12px; white-space: nowrap; }
+.vlp-exp > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.vlp-exp .vl-rule { min-width: 24px; }
+/* This Session and Online on the phone (s803 parity): the cue's card must not be clipped by the line's ellipsis rule, its tap
+   area reaches 44 px without growing the line, and both cards fit a narrow screen. */
+.vlp-exp > .vl-cuewrap { flex: none; overflow: visible; }
+.vlp-exp > .vl-xpwrap { flex: 0 1 auto; }
+.vlp-exp .vl-xpcue { display: flex; max-width: 100%; }
+.vlp-exp .vl-xptext { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.vlp-exp .vl-cue { position: relative; }
+.vlp-exp .vl-cue::after { content: ""; position: absolute; inset: -12px -6px; }
+.vlp .vl-card, .vlp .vl-onlpop { width: min(300px, calc(100vw - 16px)); }
+.vlp .vl-onlpop { max-height: min(420px, 60vh); }
+.vlp-cmd { position: relative; margin-top: 4px; min-height: 44px; }
+.vlp-cmd input, .vlp-cmd .cmd-input, .vlp-cmd textarea { font-size: 16px; min-height: 44px; } /* 16 px: iOS zooms a smaller field */
+/* main s812: the hint fits beside the character's name and Send on every phone, either way held: the book's 12 px floor, for the hint
+   only (the field stays 16 px, so iOS does not zoom) */
+.vlp-cmd input::placeholder { font-size: 12px; }
+.vlp-status { margin-top: 4px; }
+.vlp-keys { margin-top: 4px; min-width: 0; }
+.vlp .lz-thumb-top.acts { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.vlp .act.exit {
+  flex: none; white-space: nowrap; min-width: 44px; min-height: 44px; padding: 0 10px; border-radius: 22px; justify-content: center; font: 700 16px/1 var(--vl-lab); color: #fdebc8;
+  background: radial-gradient(circle at 40% 35%, #c0391f, #861808 60%, #5a0f05); border: 1px solid #2c0704; box-shadow: 0 2px 4px rgba(40, 22, 4, .45);
+}
+.vlp .lz-thumb-switch { font: 700 14px/1 var(--vl-lab); letter-spacing: 1px; text-transform: uppercase; color: var(--verm); background: transparent; border: 2px solid var(--verm); border-radius: 3px; }
+.vlp .lz-thumb .lz-thumb-slot { font-family: var(--vl-lab); }
+.vlp .lz-thumb.two .lz-thumb-slot { flex: 1 0 54px; min-width: 54px; padding: 2px 4px; } /* six keys fit at 375 px; more scroll */
+/* main s812: whole keys upright too: VellumPhone useWholeKeys widens the keys so a whole number fill the row, which scrolls a key
+   at a time; a key with a picture shows only the picture (its name stays the button's name, its title and the held card) */
+.vlp[data-phone="portrait"] .lz-thumb.two .lz-thumb-slots { scroll-snap-type: x mandatory; }
+.vlp[data-phone="portrait"] .lz-thumb.two .lz-thumb-slot { flex: 0 0 var(--vlp-key-w, 54px); scroll-snap-align: start; }
+/* ...except a key drawn with the generic quill (a typed command, a line list): a row of identical quills told nothing apart
+   (owner s858, lazarus-first-minute-fixes c; ActionBars lz-generic), so such a key is its word, on two lines when it needs them,
+   as a key without a picture is. cap: screen  two lines of 13 px fill the 44 px key */
+.vlp .lz-thumb-slot.lz-iconed:not(.lz-generic) .lz-slot-name { display: none; }
+.vlp .lz-thumb-slot.lz-generic > .lz-tile { display: none; }
+.vlp .lz-thumb .lz-thumb-slot.lz-generic .lz-slot-name { white-space: normal; hyphens: auto; overflow-wrap: anywhere; line-height: 1.15; color: inherit;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.vlp .lz-thumb .lz-slot-name, .vlp .lz-slot-key { font-size: 13px; }
+/* a word is never broken inside (s858 look: "Attac/k", "Backs/tab"): the name is set from its key's width and its longest word
+   (--word, SlotTile), at most 13 px; the letters run about .6 em wide in the label face.
+   cap: screen  10 px = the smallest a key's word is read at; below it the word breaks rather than shrink further */
+.vlp .lz-thumb .lz-thumb-slot.lz-generic { container-type: inline-size; }
+/* sideways the keys stand two to a row, too narrow for a long word even at 10 px: such a key takes the whole row */
+.vlp-side .lz-thumb.two .lz-thumb-slot.lz-generic:has(> .lz-slot-name[data-wide]) { grid-column: span 2; }
+.vlp .lz-thumb .lz-thumb-slot.lz-generic .lz-slot-name { font-size: clamp(10px, calc((100cqi - 4px) / (.6 * var(--word, 6))), 13px); }
+.vlp .lz-thumb .lz-slot.lz-iconed:is(.lz-who, .lz-help) .lz-slot-name { font-size: 12px; }
+.vlp .lz-thumb .lz-help-who, .vlp .lz-thumb.two .lz-ctag { font-size: 12px; } /* the book's floor: nothing under 12 px */
+.vlp .lz-thumb.two .lz-ctag { height: 16px; }
+
+/* Slate and Dark on a phone: the whole screen (owner pick 3) */
+.vlp[data-dark] .vlp-page { background: var(--dk-page); box-shadow: 0 0 0 1px var(--dk-edge); }
+.vlp[data-dark] .vlp-head { border-bottom-color: var(--dk-line); }
+.vlp[data-dark] .vlp-tabs { border-bottom-color: var(--dk-accent); background: var(--dk-well); }
+.vlp[data-dark] .vlp-tab { background: var(--dk-slip); border-color: var(--dk-line); color: var(--dk-ink); }
+.vlp[data-dark] .vlp-tab.on { background: var(--dk-accent-deep); border-color: var(--dk-accent); color: var(--dk-hi); }
+.vlp[data-dark] .vlp-dot { background: var(--dk-red); box-shadow: 0 0 0 1.5px var(--dk-slip); }
+.vlp[data-dark][data-sheet] .vlp-term { background: var(--dk-well); border-bottom-color: var(--dk-line); }
+.vlp[data-dark] .vlp-term { background: var(--dk-page); }
+.vlp[data-dark] .vlp-leaftitle { color: var(--dk-accent); }
+.vlp[data-dark] .act.exit { background: var(--dk-accent-deep); border-color: var(--dk-accent); color: var(--dk-hi); }
+.vlp[data-dark] .lz-thumb-switch { color: var(--dk-accent); border-color: var(--dk-accent); }
+
+/* SYS-platform-beta/vellum-art-plates hook-in (V's art, art/VellumArt.tsx): a painted tile above each tab's name. Book tabs: 28 px
+   (--vl-tabicon default); phone tabs: 18 px, the tab a little taller so a two-line name still fits. Chat has no tile. */
+.vl-tab { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; }
+.vlp-tab { --vl-tabicon: 18px; min-height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.vl-leaf .vl-plate { border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
+
+/* vellum-phone-layout, Chat on the one command line (V's `a-kb-chat`): while the Chat leaf is open its tab's prefix, the words and
+   Send stand where the command line was, in the command field's paper. */
+.vlp-cmd .chat-send { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px 0 10px; background: var(--vl-field, #fbf4e2); color: var(--vl-field-ink, var(--ink)); border: 2px solid var(--ink); border-radius: 3px; }
+.vlp-cmd > .chat-send { flex: 1 1 auto; min-width: 0; }
+.vlp-cmd .chat-send .pre { flex: none; font: 500 16px/1 var(--vl-mono, monospace); padding-right: 8px; border-right: 2px solid var(--verm); }
+.vlp-cmd .chat-send input, .vl-stage[data-dark] .vlp-cmd .chat-send input { flex: 1 1 auto; min-width: 0; border: 0; box-shadow: none; background: transparent; color: inherit; font: italic 16px/1.2 var(--vl-text); }
+.vlp-cmd .chat-send .chat-go { flex: none; min-height: 36px; padding: 0 16px; font-family: var(--vl-lab); }
+
+/* SYS-platform-beta/vellum-phone-layout, the tablet (owner s776 pick 2, V's drawings `ts` and `tl`). The book only draws past the
+   phone breakpoint (layout/phone.ts), so these forms reach tablets and any window shaped like one.
+   Upright (`ts`): the pages stacked, the tabs across the top, the leaf above the game text; the leaf's foot (Exits, Chat) stands
+   beside the leaf. Sideways (`tl`, a window narrower than the 1280 px the desktop book was checked at, s766): the two-page book
+   with a narrow leaf and the tabs as a strip inside the screen's right edge. */
+:where([data-shape="upright"]) .vl-book { inset: 10px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 45%) minmax(0, 1fr);
+  grid-template-areas: "tabs" "recto" "verso"; padding: 6px 8px 8px; }
+:where([data-shape="upright"]) .vl-tabs { position: static; grid-area: tabs; flex-direction: row; gap: 4px; padding: 0 2px; }
+:where([data-shape="upright"]) .vl-tab { flex: 1 1 0; width: auto; min-width: 0; min-height: 46px; border-radius: 6px 6px 0 0; flex-direction: row; align-items: center; gap: 6px; padding: 4px 8px; }
+:where([data-shape="upright"]) .vl-tab > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:where([data-shape="upright"]) .vl-tab.on { width: auto; margin: -4px 0 0; }
+:where([data-shape="upright"]) .vl-recto { grid-area: recto; border-radius: 3px 3px 0 0; padding: 8px 16px 10px; box-shadow: inset 0 -40px 40px -32px rgba(58, 34, 10, .55), 0 0 0 1px #2a1408;
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 18px; }
+:where([data-shape="upright"]) .vl-recto > .vl-placehead { grid-column: 1 / -1; min-height: 40px; }
+:where([data-shape="upright"]) .vl-recto > .vl-foot { height: auto; margin: 0; padding: 0 0 0 14px; border-top: 0; border-left: 1px solid var(--rule);
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
+:where([data-shape="upright"]) .vl-foot .vl-rose { width: 140px; margin: 18px 22px; } /* the 44 px exit buttons stand past the ring */
+:where([data-shape="upright"]) .vl-verso { padding: 6px 14px 0; }
+:where([data-shape="upright"]) .vl-versofoot { padding: 0 14px 8px; }
+:where([data-shape="upright"]) .vl-versopaper { border-radius: 0 0 3px 3px; box-shadow: inset 0 40px 40px -32px rgba(58, 34, 10, .55), 0 0 0 1px #2a1408; }
+:where([data-shape="upright"]) .vl-stage[data-dark] .vl-versopaper, :where([data-shape="upright"]) .vl-stage[data-dark] .vl-recto { box-shadow: 0 0 0 1px #000, 0 0 0 2px var(--dk-edge); }
+@media (max-width: 1279px) {
+  :where([data-shape="sideways"]) .vl-book { inset: 10px; grid-template-columns: minmax(0, 1fr) minmax(0, 28%) 76px; grid-template-areas: "verso recto tabs"; padding: 6px 0 8px 8px; }
+  :where([data-shape="sideways"]) .vl-verso { padding: 6px 10px 0 14px; }
+  :where([data-shape="sideways"]) .vl-versofoot { padding: 0 10px 8px 14px; }
+  :where([data-shape="sideways"]) .vl-recto { grid-area: recto; padding: 8px 14px 10px 16px; }
+  :where([data-shape="sideways"]) .vl-tabs { position: static; grid-area: tabs; gap: 5px; padding-top: 30px; }
+  :where([data-shape="sideways"]) .vl-tab { width: 72px; min-height: 58px; align-items: center; text-align: center; padding: 4px 3px; font-size: .85em; }
+  :where([data-shape="sideways"]) .vl-tab.on { width: 76px; margin-left: -4px; }
+  :where([data-shape="sideways"]) .vl-roomname { font-size: 1.35em; line-height: 1.25; white-space: normal; padding-bottom: 4px; }
+  :where([data-shape="sideways"]) .vl-recto > .vl-foot { height: clamp(260px, 56%, 440px); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
+  :where([data-shape="sideways"]) .vl-foot .vl-rose { width: 140px; margin: 18px 22px; } /* the 44 px exit buttons stand past the ring */
+  :where([data-shape="sideways"]) .vl-recto .vl-wares { grid-template-columns: minmax(0, 1fr); }
+  :where([data-shape="sideways"]) .vl-recto .vl-wares.vl-tr { grid-template-columns: minmax(0, 1fr); }
+  :where([data-shape="sideways"]) .vl-recto .vl-tr-acts { order: 2; margin-top: 14px; }
+  :where([data-shape="sideways"]) .vl-recto .vl-tr-acts .vl-stamp { flex: 1 1 100%; }
+  :where([data-shape="sideways"]) .vl-recto .vl-prow { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* vellum-phone-layout, the phone's Character, Shop and Party leaves (V's `a-char`, `a-shop`, `a-party`): a head row stays while the
+   list scrolls under it (the leaf body is the scroller), Stats first on Character, the coins in the Shop's head, Buy lifts its row. */
+.vl-phead { position: sticky; top: 0; z-index: 2; background: var(--slip); padding: 2px 0 6px; }
+.vlp[data-dark] .vl-phead { background: var(--dk-page); }
+.vl-phead .vl-rub { margin-bottom: 4px; }
+.vl-jumps { gap: 8px; }
+.vl-chip { min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid var(--rule); background: var(--vl-stamp, #f6edd6); color: var(--ink);
+  font: 600 1em/1 var(--vl-lab); cursor: pointer; }
+.vl-chip:active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+/* vellum-phone-leaf-jump-chips-cover: the leaf body knows its head row's height (`--vl-phead-h`, stuckHead.ts). The "more
+   above" fade (page.css) starts under the head, so the name line and chips stay whole and a row fades out as it goes under them;
+   a jump lands its heading below the head and that fade. */
+.vl-sheet[data-phone] [data-jump] { scroll-margin-top: calc(var(--vl-phead-h, 64px) + var(--scroll-fade)); }
+.vl-leaf[data-stuck-head][data-more-above]:not([data-more-below]) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 var(--vl-phead-h), transparent var(--vl-phead-h), #000 calc(var(--vl-phead-h) + var(--scroll-fade)));
+  mask-image: linear-gradient(to bottom, #000 var(--vl-phead-h), transparent var(--vl-phead-h), #000 calc(var(--vl-phead-h) + var(--scroll-fade)));
+}
+.vl-leaf[data-stuck-head][data-more-above][data-more-below] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 var(--vl-phead-h), transparent var(--vl-phead-h), #000 calc(var(--vl-phead-h) + var(--scroll-fade)), #000 calc(100% - var(--scroll-fade)), transparent);
+  mask-image: linear-gradient(to bottom, #000 var(--vl-phead-h), transparent var(--vl-phead-h), #000 calc(var(--vl-phead-h) + var(--scroll-fade)), #000 calc(100% - var(--scroll-fade)), transparent);
+}
+.vl-wares[data-phone] { display: block; }
+.vl-purse-line { display: flex; flex-wrap: wrap; gap: 2px 14px; font: 500 .95em/1.3 var(--vl-text); color: var(--ink2); }
+.vl-purse-wealth { margin-top: 2px; font: 500 .95em/1.3 var(--vl-text); }
+.vl-wares[data-phone] thead th { position: sticky; top: var(--vl-phead-h, 0px); z-index: 1; background: var(--slip); }
+.vlp[data-dark] .vl-wares[data-phone] thead th { background: var(--dk-page); }
+.vl-wares[data-phone] :is(.vl-ledger, .vl-sellrow) .vl-stamp { min-height: 44px; padding: 0 12px; }
+/* Buy/Sell ask first (owner s862): the row's action area becomes the question and its two stamps. */
+.vl-confirm { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.vl-confirm-q { color: var(--ink); text-align: right; overflow-wrap: anywhere; }
+.vl-sellrow .vl-confirm { flex: 1 1 auto; }
+.vlp .vl-pmswitch .vl-stamp { min-height: 44px; padding: 0 14px; } /* vellum-picture-map-switch: a thumb-sized pair on the phone */
+.vlp .vl-placemap .minimap-area { top: 54px; } /* below the switch, which covers the top of the narrow frame */
+/* V's party cards: each member a card (name, rank, bars), Look / Telepath under another's; your own card and its controls: interface/partyVerbs.css */
+.vl-leaf[data-leaf="party"] .party-member { border: 1.5px solid var(--rule); border-radius: 4px; padding: 8px 10px; margin-bottom: 8px; background: var(--vl-stamp, #f6edd6); }
+[data-dark] .vl-leaf[data-leaf="party"] .party-member { background: transparent; }
+/* a member's line in the book's type, not the Original's spaced capitals (owner s803 item 15): name bold, rank and state quiet */
+:is(.vl-leaf[data-leaf="party"], .vl-pcard) .party-member .bar-l { font: 500 15px/1.3 var(--vl-text); letter-spacing: 0; text-transform: none; color: var(--ink2); }
+:is(.vl-leaf[data-leaf="party"], .vl-pcard) .party-member .bar-l > span:first-child { font-weight: 700; color: var(--ink); }
+:is(.vl-leaf[data-leaf="party"], .vl-pcard) .party-member .party-rank { font: italic 500 .9em var(--vl-text); color: var(--ink2); }
+:is(.vl-leaf[data-leaf="party"], .vl-pcard) .party-member .party-fig { font-family: var(--vl-mono); color: var(--ink2); }
+.vl-leaf[data-leaf="party"] .party > .c-sub { font: italic 500 15px/1.3 var(--vl-text); color: var(--ink2); }
+.vl-leaf[data-leaf="party"] .party-do, .vl-pcard .party-do { display: flex; gap: 8px; margin-top: 6px; }
+.vl-pcard .party-do .vl-stamp { padding: 2px 10px; }
+.vlp .vl-pcard .party-do .vl-stamp { min-height: 44px; padding: 0 14px; }
+.vlp .vl-leaf[data-leaf="party"] .party-do .vl-stamp { min-height: 44px; padding: 0 14px; }
+.party-line-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.party-line-chips .vl-chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+/* the phone's Send, after the command field (V's drawings): sends what the field holds, a line a leaf wrote included */
+.vlp-cmd { display: flex; align-items: center; gap: 8px; }
+.vlp-cmd .cmd-send { flex: none; min-height: 44px; padding: 0 18px; font-family: var(--vl-lab); }
+
+/* vellum-painted-keys: a lit painted key's ring on the light page, darkened toward the ink so every effect colour clears 3:1 on
+   vellum (measured s797: sight, the palest, 3.3:1). Dark Page keeps the effect colour (5:1 and up on slate). */
+.vl-stage:not([data-dark]) .lz-tile.painted { --ring: color-mix(in srgb, var(--c) 62%, var(--ink)); }
+
+/* Layout D1 (owner s805, from the s804 D page; s803 items 1, 2, 5, 6, 7, 9, 10): no tab column; the tabs across the top of the right
+   page; under them the open tab over Chat, with a divider the player moves; the compass on the Place tab beside who is here, exit
+   keys by the command line on every other tab; Hits, Mana and Exp one block; the doors on their own row. */
+.vl-vitals { flex: none; margin-top: 6px; border-radius: 4px; padding: 0 0 4px; background: linear-gradient(#7a1c10, #4f0c07);
+  box-shadow: 0 2px 5px rgba(40, 22, 4, .45), inset 0 0 0 1px color-mix(in srgb, var(--vl-accent) 55%, transparent); }
+.vl-vitals .vl-ribbon { margin-top: 0; box-shadow: none; background: none; }
+.vl-vitals .vl-exp { margin: 0 6px; border-radius: 3px; }
+.vl-stage[data-dark] .vl-vitals { background: var(--dk-well); box-shadow: 0 0 0 1px var(--dk-line); }
+.vl-stage[data-dark] .vl-vitals .vl-ribbon { background: none; box-shadow: none; }
+.vl-stage[data-dark] .vl-vitals .vl-exp { background: color-mix(in srgb, #000 28%, var(--dk-well)); }
+/* character tabs over the game text (item 7) */
+.vl-chartabs { flex: none; display: flex; margin: 2px 0 -1px; min-width: 0; overflow-x: auto; }
+.vl-chartabs .char-tabs { flex-wrap: nowrap; gap: 3px; align-items: flex-end; }
+.vl-chartabs .char-chip { max-width: none; padding: 4px 14px; border-radius: 6px 6px 0 0; font: 600 .9em/1.2 var(--vl-lab);
+  color: var(--ink); background: var(--slip, #efe3c4); border: 1px solid var(--rule); border-bottom: 0; }
+.vl-chartabs .char-chip[aria-pressed="true"] { background: #fbf5e4; color: var(--verm); box-shadow: inset 0 2px 0 var(--verm); }
+.vl-stage[data-dark] .vl-chartabs .char-chip { background: var(--dk-well); color: var(--dk-ink); border-color: var(--dk-line); }
+.vl-stage[data-dark] .vl-chartabs .char-chip[aria-pressed="true"] { background: var(--dk-page); color: var(--dk-accent); box-shadow: inset 0 2px 0 var(--dk-accent); }
+/* the tabs across the top of the right page, sharing its width, picture over word (item 6) */
+.vl-toptabs { flex: none; display: flex; gap: 3px; margin: -4px 0 8px; border-bottom: 2px solid var(--verm); }
+.vl-ttab { position: relative; flex: 1 1 0; min-width: 0; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 4px 2px 3px; border: 1px solid var(--rule); border-bottom: 0; border-radius: 6px 6px 0 0; text-align: center;
+  background: color-mix(in srgb, var(--ink) 6%, transparent); font: 600 .78em/1.1 var(--vl-lab); color: var(--ink); cursor: pointer; }
+.vl-ttab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vl-ttab svg, .vl-ttab img { width: 24px; height: 24px; }
+.vl-ttab.on { background: linear-gradient(#a42a17, #8c2013); color: #fff3cf; border-color: #4f0c07; }
+.vl-ttab:focus-visible { outline: 2px solid var(--vl-accent-ink); outline-offset: 2px; }
+.vl-ttab.new::after { content: ""; position: absolute; top: 4px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--vl-accent-hi); box-shadow: 0 0 0 1.5px #4f0c07; }
+.vl-stage[data-dark] .vl-toptabs { border-bottom-color: var(--dk-accent-deep); }
+.vl-stage[data-dark] .vl-ttab { background: var(--dk-well); color: var(--dk-ink); border-color: var(--dk-line); }
+.vl-stage[data-dark] .vl-ttab.on { background: var(--dk-accent-deep); color: var(--dk-hi); }
+/* the open tab over Chat, and the divider between them (owner s805) */
+.vl-split { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.vl-split > .vl-leaf { flex: 1 1 0; min-height: 160px; } /* MIN_LEAF_PX (VellumBook.tsx) */
+.vl-chatrow { flex: 0 0 auto; min-height: 170px; display: flex; flex-direction: column; } /* MIN_CHAT_PX */
+.vl-chatrow > * { flex: 1; min-height: 0; }
+.vl-divider { flex: none; height: 14px; margin: 2px 0; display: flex; align-items: center; justify-content: center; cursor: row-resize; touch-action: none;
+  border-top: 1px solid var(--rule); }
+.vl-divider i { width: 56px; height: 4px; border-radius: 2px; background: var(--ink3); }
+.vl-divider:hover i, .vl-split[data-dragging] .vl-divider i { background: var(--verm); }
+.vl-divider:focus-visible { outline: 2px solid var(--vl-accent-ink); outline-offset: 1px; }
+.vl-split[data-dragging] { user-select: none; cursor: row-resize; }
+@media (pointer: coarse) { .vl-divider { height: 24px; } .vl-divider i { width: 72px; height: 5px; } }
+.vl-stage[data-dark] .vl-divider { border-top-color: var(--dk-line); }
+.vl-stage[data-dark] .vl-divider i { background: var(--dk-ink); }
+.vl-stage[data-dark] .vl-divider:hover i, .vl-stage[data-dark] .vl-split[data-dragging] .vl-divider i { background: var(--dk-accent); }
+/* the Map tab's map fills the room Chat leaves it */
+.vl-leaf[data-leaf="map"] { display: flex; flex-direction: column; }
+.vl-leaf[data-leaf="map"] > .vl-map { flex: 1 1 0; min-height: 0; }
+.vl-leaf[data-leaf="map"] .vl-mapbox { flex: 1 1 0; height: auto; min-height: 140px; }
+/* the compass on the Place tab, at the right of who and what is here, under the picture */
+.vl-place-rose { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; row-gap: 12px; align-items: start; }
+.vl-place-rose > * { grid-column: 1 / -1; }
+.vl-place-rose > .vl-here-col { grid-column: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.vl-place-rose > .vl-rose-slot { grid-column: 2; grid-row: 2; }
+.vl-rose-slot .vl-rub { display: none; }
+.vl-rose-slot .vl-rosebox { gap: 5px; padding: 10px 6px 10px 10px; border-radius: 10px; background: color-mix(in srgb, var(--slip, #efe3c4) 97%, transparent);
+  box-shadow: 0 0 0 1px var(--rule), 0 2px 6px rgba(40, 22, 4, .3); }
+.vl-rose-slot .vl-rose { width: 92px; }
+.vl-rose-slot .vl-pt { width: 30px; font-size: 11px; }
+.vl-rose-slot .vl-updown { gap: 5px; }
+.vl-rose-slot .vl-ud { min-width: 46px; min-height: 30px; padding: 3px 6px; font-size: .85em; }
+@media (pointer: coarse) { .vl-rose-slot .vl-rose { width: 104px; } .vl-rose-slot .vl-pt { width: 36px; } .vl-rose-slot .vl-ud { min-height: 40px; } }
+.vl-stage[data-dark] .vl-rose-slot .vl-rosebox { background: var(--dk-well); box-shadow: 0 0 0 1px var(--dk-line); }
+/* exit keys by the command line while the Place tab is shut; doors on their own row (item 2: none cut off) */
+.vl-exitkeys { flex: none; margin-top: 6px; }
+.vl-exitkeys > *, .vl-exitkeys .acts { display: flex; flex-wrap: wrap; gap: 5px; }
+.vl-exitkeys .act { min-height: 30px; min-width: 40px; padding: 3px 9px; border-radius: 3px; cursor: pointer; font: 700 .85em/1 var(--vl-lab);
+  color: var(--accent-text, #fff6dc); background: var(--verm); border: 1.5px solid var(--ink); }
+.vl-exitkeys .act:disabled, .vl-exitkeys .act.dim { color: var(--ink3); background: transparent; border: 1px dashed var(--ink3); }
+/* lazarus-dark-exit-keys-pale (s866): on Dark the vermilion turns pale salmon (`--dk-red`) under white letters; the keys take the
+   phone's Dark exit keys' deep blue with white letters instead (.vlp[data-dark] .act.exit), as strong as the light keys */
+.vl-stage[data-dark] .vl-exitkeys .act:not(:disabled, .dim) { color: var(--dk-hi); background: var(--dk-accent-deep); border-color: var(--dk-accent); }
+@media (pointer: coarse) { .vl-exitkeys .act { min-height: 40px; min-width: 44px; } }
+.vl-doorrow { flex: none; margin-top: 6px; }
+.vl-doorrow .lz-doors { flex-wrap: wrap; gap: 6px; overflow: visible; }
+.vl-doorrow .vl-stamp, .vl-doorrow .tbtn { padding: 3px 10px; }
+/* the last action key clears the spine's shade */
+.vl-bar { padding-right: 16px; }
+/* tablet sideways and narrow windows: the two pages, the right one a little narrower */
+@media (max-width: 1279px) {
+  :where([data-shape="sideways"]) .vl-book { inset: 10px; grid-template-columns: minmax(0, 1fr) minmax(0, 40%); grid-template-areas: "verso recto" "foot recto"; padding: 6px 8px 8px; }
+}
+/* tablet upright: the right page over the game text. Chat stands beside the open tab, not under it, so the right page is short
+   and the game text keeps most of the screen (SYS-platform-beta/lazarus-tablet-upright-text-strip: stacked, the two took half
+   the screen and left the text 8 rows). The divider between them moves Chat's width (BookSplit reads the row direction). */
+:where([data-shape="upright"]) .vl-book { grid-template-rows: minmax(0, 34%) minmax(0, 1fr) auto; grid-template-areas: "recto" "verso" "foot"; }
+:where([data-shape="upright"]) .vl-versopaper { grid-row: 2 / 4; }
+:where([data-shape="upright"]) .vl-recto { display: flex; flex-direction: column; }
+:where([data-shape="upright"]) .vl-split { flex-direction: row; }
+:where([data-shape="upright"]) .vl-split > .vl-leaf { min-height: 0; min-width: 300px; } /* MIN_LEAF_W_PX (VellumBook.tsx) */
+:where([data-shape="upright"]) .vl-chatrow { min-height: 0; min-width: 260px; } /* MIN_CHAT_W_PX */
+:where([data-shape="upright"]) .vl-divider { height: auto; width: 14px; margin: 0 2px; cursor: col-resize; border-top: 0; border-left: 1px solid var(--rule); }
+:where([data-shape="upright"]) .vl-divider i { width: 4px; height: 56px; }
+:where([data-shape="upright"]) .vl-split[data-dragging] { cursor: col-resize; }
+:where([data-shape="upright"]) .vl-stage[data-dark] .vl-divider { border-left-color: var(--dk-line); }
+@media (pointer: coarse) { :where([data-shape="upright"]) .vl-divider { width: 24px; } :where([data-shape="upright"]) .vl-divider i { width: 5px; height: 72px; } }
+/* SYS-platform-beta/ipad-keyboard-text-height: the on-screen keyboard is up (VellumBook useKeyboardSide). As on the phone form the
+   keys go and the game text takes their room; upright the open tab and Chat close too, unless the player types there. The tabs and
+   the room name stay where they are, and all of it returns with the keyboard's close. */
+.vl-stage[data-keyboard] :is(.vl-exitkeys, .vl-play, .vl-bar) { display: none; }
+[data-shape="upright"] .vl-stage[data-keyboard="text"] .vl-book { grid-template-rows: auto minmax(0, 1fr) auto; }
+[data-shape="upright"] .vl-stage[data-keyboard="text"] .vl-split { display: none; }
+[data-shape="upright"] .vl-stage:is([data-keyboard="chat"], [data-keyboard="leaf"]) .vl-book { grid-template-rows: minmax(0, 42%) minmax(0, 1fr) auto; }
+.vl-stage[data-keyboard="chat"] .vl-placehead { display: none; } /* two more lines of Chat; it holds nothing Chat needs */
+/* sideways the window is shortest: the left page's head goes too, as on the phone form, and the tab and Chat share one short column, so
+   Chat has it while the player types there and the tab otherwise */
+[data-shape="sideways"] .vl-stage[data-keyboard] .vl-runhead { display: none; }
+[data-shape="sideways"] .vl-stage[data-keyboard="chat"] .vl-split > :is(.vl-leaf, .vl-divider) { display: none; }
+[data-shape="sideways"] .vl-stage[data-keyboard="chat"] .vl-chatrow { flex: 1 1 0 !important; }
+[data-shape="sideways"] .vl-stage:is([data-keyboard="text"], [data-keyboard="leaf"]) .vl-split > :is(.vl-chatrow, .vl-divider) { display: none; }
+/* D1 party strip (owner s805 pick A): at the top of the Chat frame, riding the divider; three members a row */
+.vl-chatrow > .vl-pstrip { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px 10px; padding: 4px 2px 6px; margin-bottom: 4px;
+  border-bottom: 1px solid var(--rule); }
+.vl-pm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; min-width: 0; }
+.vl-pb.pool.none { visibility: hidden; }
+.vl-pn { font: 700 13px/1.2 var(--vl-lab); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vl-pn b { font-weight: 600; color: var(--ink2); }
+.vl-pn b.p { color: var(--verm); }
+.vl-pb { display: block; height: 6px; border: 1px solid var(--ink2); border-radius: 2px; background: var(--slip); overflow: hidden; }
+.vl-pb i { display: block; height: 100%; }
+.vl-pb.hits i { background: var(--hp); }
+.vl-pb.pool i { background: var(--pool); }
+.vl-stage[data-dark] .vl-chatrow > .vl-pstrip { border-bottom-color: var(--dk-line); }
+.vl-stage[data-dark] .vl-pn { color: var(--dk-ink); }
+.vl-stage[data-dark] .vl-pb { border-color: var(--dk-line); background: var(--dk-well); }
+
+/* vellum-gap-avatar-look candidates (P s806; fixture only until the owner picks a spot) */
+.vl-avatar { flex: none; line-height: 0; }
+.vl-avatar-head { height: 30px; overflow: hidden; border-radius: 3px; box-shadow: 0 0 0 1px var(--rule); background: #d8c79f; }
+.vl-stage[data-dark] .vl-avatar-head { background: var(--dk-well); box-shadow: 0 0 0 1px var(--dk-line, var(--rule)); }
+.vlp-head .vl-avatar-head { margin-right: 6px; }
+.vl-vitals:has(> .vl-avatar-vitals) { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+.vl-vitals > .vl-avatar-vitals { grid-row: 1 / span 2; align-self: center; padding: 0 6px; }
+.vl-vitals > .vl-avatar-vitals ~ * { grid-column: 2; }
+.vl-avatar-leaf { display: flex; justify-content: center; padding: 8px 0 4px; }
+
+/* SYS-platform-beta/vellum-phone-landscape (owner s811 pick 3, "Both thumbs"; VellumPhone.tsx): the book on a phone held sideways.
+   Three columns: the tabs strip (44 px), the game text at 80 columns, the keys strip (100 px). Each strip grows by the safe-area
+   margin on its side and the foot clears the home bar, so the notch and the home bar fall on a strip, never on the text. No head
+   row: the room name ends the command line. With the keyboard up the strips go and the page keeps the margins itself. */
+.vlp[data-phone="landscape"] {
+  --vlp-l: env(safe-area-inset-left, 0px); --vlp-r: env(safe-area-inset-right, 0px); --vlp-b: env(safe-area-inset-bottom, 0px);
+  padding: var(--vlp-pad-top) 0 0 0;
+}
+.vlp[data-phone="landscape"] .vlp-page {
+  display: grid; grid-template-columns: calc(44px + var(--vlp-l)) minmax(0, 1fr) calc(100px + var(--vlp-r));
+  grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "rail term side" "rail foot side";
+}
+.vlp[data-phone="landscape"][data-keyboard="1"] .vlp-page { grid-template-columns: var(--vlp-l) minmax(0, 1fr) var(--vlp-r); }
+.vlp[data-phone="landscape"] .vlp-term { grid-area: term; min-height: 0; padding: 2px 0 2px 2px; }
+.vlp[data-phone="landscape"] .vlp-foot { grid-area: foot; min-width: 0; padding: 0 4px calc(4px + var(--vlp-b)); }
+.vlp[data-phone="landscape"][data-keyboard="1"] .vlp-foot { padding-bottom: 4px; }
+.vlp[data-phone="landscape"] .vlp-cmd { margin-top: 2px; }
+.vlp[data-phone="landscape"] .vlp-cmd input { flex: 1 1 auto; min-width: 0; }
+/* the room name at the command line's end, the place the head gave it upright */
+.vlp-cmdroom { flex: 0 1 auto; min-width: 0; max-width: 36%; display: flex; align-items: center; gap: 4px; padding-left: 8px; }
+.vlp-cmdroom .vlp-room { --name-size: 15px; flex: 0 1 auto; font: italic 500 var(--name-size)/1.15 var(--vl-text); white-space: normal; overflow-wrap: break-word; }
+/* never cut (lazarus-first-minute-fixes, owner s858): two lines at 15px, past that smaller, still whole (useFirstWordFloor data-long).
+   cap: screen  12px = the smallest the command row's place name is read at arm's length; three lines of it fit the row */
+.vlp-cmdroom .vlp-room[data-long] { font-size: 12px; }
+.vlp-cmdroom .vlp-room::first-letter { font-size: 1em; }
+.vlp-cmdroom .vl-keeper > .vl-token { --vl-token: 20px; }
+.vlp-cmdroom .server-badge { flex: 0 1000 auto; max-width: 30vw; }
+.vlp[data-phone="landscape"][data-keyboard="1"] .vlp-cmdroom { display: none; } /* the keyboard leaves the line its whole width */
+
+/* the tabs strip: icons only (each tab's name is its label, its title and a held finger's tooltip), the menu at its foot */
+.vlp-rail {
+  grid-area: rail; min-height: 0; display: flex; flex-direction: column; gap: 2px; padding: 2px 0 calc(2px + var(--vlp-b)) var(--vlp-l);
+  border-right: 2px solid var(--verm); background: rgba(60, 30, 10, .06);
+}
+.vlp-railtabs { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; scrollbar-width: none; }
+.vlp-rail .vlp-tab { --vl-tabicon: 26px; flex: none; min-height: 44px; height: 44px; padding: 0; border: 1px solid var(--rule); border-right: 0; border-radius: 5px 0 0 5px; }
+.vlp-rail .vlp-tab .vl-tabicon { width: var(--vl-tabicon); height: var(--vl-tabicon); }
+.vlp-rail .vlp-dot { right: 3px; top: 3px; }
+.vlp-rail { position: relative; }
+.vlp-tabname {
+  position: absolute; left: calc(100% + 6px); transform: translateY(-50%); z-index: 30; padding: 6px 10px; white-space: nowrap;
+  font: 600 14px/1 var(--vl-lab); color: var(--ink); background: var(--slip); border: 1px solid var(--rule); border-radius: 3px;
+  box-shadow: 0 4px 12px rgba(40, 22, 4, .35); pointer-events: none;
+}
+.vlp-railfoot { flex: none; display: flex; flex-direction: column; align-items: stretch; }
+.vlp-railfoot .tbtn { width: 44px; min-width: 44px; }
+/* the menu opens beside the strip, up from its foot (upright it hangs from the head) */
+.vlp[data-phone="landscape"] .vlp-railfoot .ph-menu-panel { position: fixed; top: auto; right: auto; left: calc(50px + var(--vlp-l)); bottom: calc(6px + var(--vlp-b)); max-height: calc(100% - 12px - var(--vl-bar)); }
+
+/* the keys strip: Online and Notices, Hits/Mana, Exp, then the keys two by two and the exits */
+.vlp-side {
+  grid-area: side; min-height: 0; display: flex; flex-direction: column; gap: 4px; padding: 2px calc(3px + var(--vlp-r)) calc(3px + var(--vlp-b)) 3px;
+  border-left: 1px solid var(--rule); overflow: hidden;
+}
+.vlp-sidetop { flex: none; display: flex; justify-content: space-between; gap: 0; min-height: 44px; }
+.vlp-sidetop :is(.tbtn, .vl-onl) { min-width: 44px; min-height: 44px; justify-content: center; }
+/* the strip is about 93 px: Online and the bell keep their 44 px but not the head's wider sides, so both and the count stay on the screen */
+.vlp-sidetop :is(.notices-bell, .vl-onl) { padding: 0 4px; }
+.vlp-sidetop .notices-bell .notices-count { margin-left: 2px; }
+.vlp-side .vl-vitals { margin-top: 0; padding-bottom: 3px; }
+.vlp-side .vl-ribbon { display: flex; flex-direction: column; min-height: 0; }
+.vlp-side .vl-vital { grid-template-columns: auto 1fr; grid-template-areas: "lab num" "bar bar"; gap: 2px 4px; padding: 3px 6px; }
+.vlp-side .vl-vital + .vl-vital { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--vl-accent) 45%, transparent); }
+.vlp-side .vl-vital .vl-lab { grid-area: lab; font-size: 13px; letter-spacing: .5px; }
+.vlp-side .vl-vital b { grid-area: num; justify-self: end; font-size: 13px; }
+.vlp-side .vl-vital .vl-vbar { grid-area: bar; height: 7px; }
+/* Exp sideways: a thin row over the command line, in the vitals block's dark */
+.vlp[data-phone="landscape"] .vlp-foot > .vlp-exp { margin: 2px 0 0; border-radius: 3px; min-height: 20px; }
+.vl-stage[data-dark][data-phone="landscape"] .vlp-foot > .vlp-exp { background: var(--dk-well); box-shadow: 0 0 0 1px var(--dk-line); }
+.vlp-side .vlp-keys { margin-top: 0; flex: 1 1 auto; min-height: 0; display: flex; }
+.vlp-side .lz-thumb.two { flex-direction: column-reverse; justify-content: flex-start; gap: 4px; min-height: 0; }
+.vlp-side .lz-thumb.two > :is(.lz-thumb-slots, .lz-thumb-keys, .lz-thumb-empty) { flex: 0 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.vlp-side .lz-thumb-head { flex: none; flex-direction: column; align-items: stretch; gap: 4px; max-height: 144px; }
+.vlp-side .lz-thumb-top.acts { max-height: 92px; } /* two whole rows of exits (44 + 4 + 44), then they scroll */
+.vlp-side .lz-thumb.two > .lz-thumb-slots { min-height: 44px; } /* one row of keys always shows */
+.vlp-side .lz-thumb-top.acts { flex-wrap: wrap; justify-content: center; overflow-x: hidden; overflow-y: auto; gap: 4px; }
+.vlp-side .act.exit { min-width: 44px; max-width: 100%; padding: 0 6px; font-size: 15px; overflow: hidden; text-overflow: ellipsis; }
+.vlp-side .lz-thumb-switch { width: 100%; min-width: 0; height: 36px; min-height: 36px; font-size: 12px; letter-spacing: .5px; }
+.vlp-side .lz-thumb-keys { flex-direction: column; overflow-y: auto; }
+.vlp-side .lz-thumb-keys .lz-page-chev { width: 100%; height: 32px; }
+.vlp-side .lz-thumb.two .lz-thumb-slots { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 44px; gap: 4px; overflow-x: hidden; overflow-y: auto; }
+.vlp-side .lz-thumb.two .lz-thumb-slot { min-width: 0; max-width: none; height: 44px; padding: 1px 2px; }
+/* main s812: whole keys, never "Atta…" (a key with a picture shows only the picture, rule above); a key with no picture keeps its words,
+   two lines at most. VellumPhone useWholeKeys cuts the box to whole rows. */
+.vlp-side .lz-thumb-slot:not(.lz-iconed) > span:first-child { font-size: 12px; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.vlp-side .lz-thumb .lz-slot-name { font-size: 12px; } /* the book's 12 px floor */
+.vlp-side .lz-thumb .lz-thumb-empty { font-size: 12px; min-height: 0; }
+
+/* a leaf (or a key's screen) opens beside the tabs, over the left of the text; the command line stays */
+.vlp[data-phone="landscape"] .vlp-leaf {
+  grid-area: term; z-index: 5; justify-self: start; width: min(400px, 64%); min-height: 0; padding: 4px 10px 4px;
+  background: radial-gradient(ellipse 120% 80% at 40% 90%, #fbf5e4 0%, #f1e6ca 55%, #e8dbb8 100%);
+  border-right: 1px solid var(--rule); box-shadow: 6px 0 16px rgba(40, 22, 4, .28); animation: vlp-side-in .18s ease-out;
+}
+@keyframes vlp-side-in { from { transform: translateX(-24px); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .vlp[data-phone="landscape"] .vlp-leaf { animation: none; } }
+.vlp[data-phone="landscape"][data-sheet] .vlp-term { border-bottom: 0; background: none; }
+.vlp[data-phone="landscape"] .vlp-leaf.vlp-leaf-attacked { box-shadow: inset 0 0 0 2px var(--danger), 6px 0 16px rgba(40, 22, 4, .28); }
+
+.vlp[data-dark] .vlp-rail { border-right-color: var(--dk-accent); background: var(--dk-well); }
+.vlp[data-dark] .vlp-side { border-left-color: var(--dk-line); }
+.vlp[data-dark] .vlp-tabname { background: var(--dk-slip); border-color: var(--dk-line); color: var(--dk-ink); }
+.vlp[data-dark][data-phone="landscape"] .vlp-leaf { background: var(--dk-page); border-right-color: var(--dk-line); box-shadow: 6px 0 16px rgba(0, 0, 0, .5); }
+.vlp[data-dark][data-phone="landscape"][data-sheet] .vlp-term { background: var(--dk-page); }
+/* keyboard up sideways: only the text (with an open Chat leaf) and the command line, as on the phone screen */
+.vlp[data-phone="landscape"][data-keyboard="1"] .vlp-foot > :not(.vlp-cmd) { display: none; }
+.vlp[data-phone="landscape"][data-keyboard="1"] .vlp-leaf { width: 100%; } /* Chat, the one leaf the keyboard keeps, takes the text's width */
+
+/* vellum-head-row-overflow-1024 (main s824): when the brand going is not enough (HeadName.tsx headMode), the head's buttons take a
+   line of their own under the name, at its right end; the spacer breaks the line. Nothing hidden, nothing shrunk. */
+.vl-runhead[data-wrap] { flex-wrap: wrap; row-gap: 2px; }
+.vl-runhead[data-wrap] > .vl-sp { flex: 0 0 100%; height: 0; }
+.vl-runhead[data-wrap] > .vl-actions { margin-left: auto; }
+/* a line breaks on each item's base width: the name and the event start from none and grow to their text, the name first */
+.vl-runhead[data-wrap] > .vl-who { flex: 1000 1 0; max-width: max-content; }
+.vl-runhead[data-wrap] > .server-badge { flex: 1 1 0; max-width: max-content; }
+/* lazarus-desktop-head-cut (s860): on that first line the name and the event wrap their words rather than end in an ellipsis */
+.vl-runhead[data-wrap] > .vl-who, .vl-runhead[data-wrap] > .server-badge > .sb-text { white-space: normal; overflow-wrap: break-word; text-overflow: clip; }
+/* lazarus-book-run-line-place-cut (s862; StatusLine.tsx fit): in the book the run line never cuts the place name. Short of room
+   the buttons take their own row (data-wrap) and the items wrap inside theirs; a name longer than the row wraps its words. */
+/* lazarus-phone-run-line-warnings-hidden (s866): Vollkorn runs about a tenth wider than Original's Alegreya Sans, so on a portrait
+   phone the run line sets 12px (Original's width at 13.5px) with tighter dividers, to show at least the items Original's phone line shows */
+.vlp[data-phone="portrait"] .status-line { font-size: 12px; }
+.vlp[data-phone="portrait"] .status-line :is(.sl-item + .sl-item)::before { margin: 0 7px; }
+.vlp[data-phone="portrait"] .status-line .sl-more { margin-left: 7px; font-size: 12px; }
+.vl-status .status-line[data-wrap] { flex-wrap: wrap; padding-block: 4px; row-gap: 4px; }
+.vl-status .status-line[data-wrap] .sl-items { flex: 1 1 100%; }
+.vl-status .status-line[data-wrap] .sl-acts { margin-left: 0; flex-wrap: wrap; }
+.vl-status .status-line .sl-items { flex-wrap: wrap; row-gap: 4px; }
+.vl-status .status-line .sl-item[data-squeeze] { white-space: normal; }
+.vl-status .status-line .sl-item[data-squeeze] .sl-tx { overflow: visible; }

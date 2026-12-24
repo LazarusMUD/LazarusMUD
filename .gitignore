@@ -1,0 +1,26 @@
+# Files the install, an update and the game make inside this folder. None of them belongs in git, and deploy/.env holds
+# the tunnel token and the server's secrets.
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+.env
+.env.*
+# Your game data and databases live in the data folder (LAZARUSMUD_DATA). These lines catch a copy made here by mistake.
+packages/engine/data/
+packages/web-client/public/data/
+*.db
+*.DB
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.DAT
+*.VIR
+*.MSG
+*.DLL
+*.ANS
+*.log
+logs/
+.DS_Store
+Thumbs.db

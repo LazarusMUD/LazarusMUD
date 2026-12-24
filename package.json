@@ -1,0 +1,27 @@
+{
+  "name": "lazarusmud",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "scripts": {
+    "dev": "concurrently --kill-others -n engine,client -c blue,green \"pnpm dev:engine\" \"pnpm dev:client\"",
+    "dev:engine": "(test ! -f packages/engine/src/harness/byoWorldFolder.ts || pnpm --filter @lazarus/engine exec tsx src/harness/byoWorldFolder.ts) && pnpm --filter @lazarus/engine dev",
+    "dev:client": "pnpm --filter @lazarus/web-client dev",
+    "dev:console": "pnpm --filter @lazarus/admin-console dev",
+    "build": "pnpm -r build",
+    "typecheck": "node scripts/workspace-packages.mjs pool typecheck",
+    "test": "node scripts/workspace-packages.mjs run test",
+    "verify": "pnpm typecheck && node scripts/dep-audit.mjs && node scripts/verify-lanes.mjs",
+    "test:node": "node --test --test-concurrency=4 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./scripts/verify-times-node.mjs --test-reporter-destination=stdout deploy/install-export.test.mjs deploy/uninstall-shared.test.mjs deploy/uninstall.test.mjs deploy/install-release.test.mjs deploy/install.test.mjs deploy/tools.test.mjs deploy/game-data-swap.test.mjs deploy/compose-mounts.test.mjs scripts/inbox-apply.test.mjs scripts/stream-verify.test.mjs scripts/stream-watch.test.mjs scripts/manifest-shard-done.test.mjs scripts/workspace-packages.test.mjs scripts/rename-scope.test.mjs scripts/byo-paths.test.mjs scripts/provision-worktree.test.mjs deploy/image-imports.test.mjs deploy/update.test.mjs deploy/host-restart.test.mjs deploy/restore.test.mjs deploy/world-live.test.mjs deploy/restore-chain.test.mjs deploy/agents.test.mjs deploy/settings-docs.test.mjs scripts/verify-lanes.test.mjs scripts/nightly-live.test.mjs scripts/verify-lane-cache.test.mjs scripts/edgebox-watch/watch.test.mjs scripts/install-git-hooks.test.mjs scripts/push.test.mjs scripts/verify-fast.test.mjs scripts/verify-docs-only.test.mjs scripts/style-trailer.test.mjs scripts/startup-size.test.mjs scripts/outline.test.mjs scripts/dep-audit.test.mjs scripts/release-sbom.test.mjs scripts/release-addon.test.mjs scripts/third-party-notices.test.mjs scripts/verify-record.test.mjs scripts/verify-remote.test.mjs scripts/verify-failures.test.mjs scripts/verify-times.test.mjs scripts/test-tmp-cleanup.test.mjs scripts/test-failure-rates.test.mjs scripts/ci-data-free-check.test.mjs scripts/worktree-report.test.mjs scripts/extract-dat-widths.test.mjs scripts/knip-entries.test.mjs",
+    "hooks:install": "node scripts/install-git-hooks.mjs",
+    "verify:fast": "node scripts/verify-fast.mjs",
+    "verify:stream": "scripts/stream-verify.sh",
+    "verify:client": "pnpm --filter @lazarus/web-client e2e",
+    "knip": "knip"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7",
+    "knip": "6.49.0",
+    "tsx": "^4.23.15",
+    "ws": "^8.23.1"
+  }
+}

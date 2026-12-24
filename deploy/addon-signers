@@ -1,0 +1,8 @@
+# LazarusMUD add-on key (SYS-platform-beta/addon-signing-key-split, ADR-0042 Amendment s781 rule 7): the public key(s) core
+# trusts for add-on packages (.lzaddon, signature namespace `lzaddon`), in git's allowed-signers format, one per line:
+#   addons@lazarusmud.invalid namespaces="lzaddon" ssh-ed25519 AAAA...
+# This is not the release key. deploy/release-signers signs releases and is never trusted for an add-on; this file is never
+# read when a release is checked. Losing or replacing the add-on key never touches core's releases or the installer.
+# The console's Add-ons page lists these keys as LazarusMUD's own; a sysop adds others there. scripts/release-addon.sh signs
+# with the key listed here (LAZARUSMUD_ADDON_KEY) and refuses one deploy/release-signers names.
+addons@lazarusmud.invalid namespaces="lzaddon" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMmoaBCAr0B0ki+M+OTalEDHTrR6TsJW3cJoRFOAtkom

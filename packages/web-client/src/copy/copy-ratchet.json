@@ -1,0 +1,7 @@
+{
+ "about": "SYS-platform-beta/copy-checks-whole-client (owner s759): today's misses of mmud/docs/writing-guide.md §8 checks, a count per file and check (words = copy-word-list.json misuses, rule 5; sentences = over 35 words, rule 2). copyChecks.test.ts fails a file that gains one and a count above today's misses, so the list only shrinks; the baselines reset after the writing-guide rewrite passes. Lower with COPY_RATCHET=lower (never raises); list with COPY_RATCHET=list.",
+ "counts": {
+  "words": {},
+  "sentences": {}
+ }
+}

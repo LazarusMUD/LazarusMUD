@@ -1,0 +1,42 @@
+/* @lazarus/themes: the ansi theme's tokens (client-ui-spec §5.3), moved verbatim from web-client skins/ansi/skin.css (O49).
+ * The client and the editor both read them; the client's skin.css keeps its component styles. */
+:root[data-skin="ansi"] {
+  /* client-themed-controls: a dark skin, so native menus, checkboxes and scrollbars draw dark */
+  color-scheme: dark;
+  --bg: #0000a8;
+  --surface: #0000a8;
+  --surface-2: #00007a;
+  --border: #fcfcfc;
+  --border-strong: #54fcfc;
+  --text: #fcfcfc;
+  --text-mute: #a8a8a8;
+  --accent: #fcfc54;
+  --fx1: #fcfc54;
+  --fx2: #54fcfc;
+  --accent-text: #000000;
+  --hp: #fc5454;
+  --hp-track: #545454;
+  --pool: #5454fc;
+  --xp: #54fc54;
+  --danger: #fc5454;
+  --warn: #fcfc54;
+  --ok: #54fc54;
+  --exit: #54fc54;
+  --npc: #fc54fc;
+  --heal-line: #a800a8;
+  /* v15-spell-icons (owner pick M): the Action Bar tiles' effect colours, from the 16 ANSI colours */
+  --fx-heal: #54fc54;
+  --fx-guard: #fcfc54;
+  --fx-harm: #fc5454;
+  --fx-cold: #54fcfc;
+  --fx-cure: #00a8a8;
+  --fx-bind: #a800a8;
+  --fx-song: #fc54fc;
+  --fx-kai: #a85400;
+  --fx-sight: #fcfcfc;
+  --fx-act: #a8a8a8;
+  --focus: #fcfc54;
+  --font-display: "VT323", "Courier New", monospace;
+  --font-ui: "VT323", "Courier New", monospace;
+  --font-mono: "VT323", "Courier New", monospace;
+}

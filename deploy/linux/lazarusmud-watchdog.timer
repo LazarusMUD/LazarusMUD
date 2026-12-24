@@ -1,0 +1,12 @@
+# SYS-platform-beta/watchdog-backup-cross-platform: run lazarusmud-watchdog.service once a minute (launchd's StartInterval
+# 60 on a Mac). Installed by deploy/linux/install-watchdog.sh.
+[Unit]
+Description=LazarusMUD watchdog, once a minute
+
+[Timer]
+OnActiveSec=5s
+OnUnitActiveSec=60s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

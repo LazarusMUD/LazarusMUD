@@ -1,0 +1,34 @@
+{
+  "name": "@lazarus/admin-console",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 3550",
+    "build": "tsc --noEmit -p . && vite build",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "shots": "SHOTS=1 playwright test e2e/screenshots.spec.ts"
+  },
+  "dependencies": {
+    "@lazarus/protocol": "workspace:*",
+    "@lazarus/themes": "workspace:*",
+    "@lazarus/web-client": "workspace:*",
+    "age-encryption": "0.3.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "uplot": "1.6.31"
+  },
+  "devDependencies": {
+    "@lazarus/engine": "workspace:*",
+    "@playwright/test": "1.64.0",
+    "@types/node": "^26.6.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^6.2.1",
+    "typescript": "^5.7.0",
+    "vite": "~8.3.8",
+    "vitest": "^5.1.0"
+  }
+}

@@ -1,0 +1,82 @@
+/*
+ * SYS-platform-beta/v15-verb-ring (VerbRing.tsx). Theme tokens only (style guide §7), so every theme draws it. Steady: no
+ * animation (noFlashing.test.ts). Desktop: pills round the clicked name; phone: a sheet with 44 px buttons.
+ */
+.lz-vr { position: fixed; width: 0; height: 0; z-index: 60; }
+/* The disc behind the ring, see-through (owner s719: "the ring with 20% opacity", s720: "Try 40%"): it groups the verbs round the name while the
+   text under it stays readable; each pill keeps its own solid background and shadow. Pending owner look. */
+.lz-vr::before {
+  content: ""; position: absolute; left: -96px; top: -96px; width: 192px; height: 192px; border-radius: 50%; pointer-events: none;
+  background: var(--surface); border: 1px solid var(--border-strong, var(--border)); box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+  opacity: 0.4;
+}
+.lz-vr > button { position: absolute; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+.lz-vr > button.tbtn, .lz-vr-col > button.tbtn { background: var(--surface-2, var(--surface)); color: var(--text); border: 1px solid var(--border-strong, var(--border)); }
+.lz-vr > button.tbtn:hover, .lz-vr > button.tbtn:focus-visible, .lz-vr-col > button.tbtn:hover, .lz-vr-col > button.tbtn:focus-visible { border-color: var(--accent); }
+.lz-vr .lz-vr-name {
+  left: 0; top: 0; transform: translate(-50%, -50%);
+  font-weight: 600; padding: 4px 10px; border-radius: 999px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--accent); cursor: pointer;
+}
+.lz-vr .lz-vr-verb { border-radius: 999px; padding: 6px 12px; }
+.lz-vr .lz-vr-verb.side-mid { transform: translate(-50%, -50%); }
+.lz-vr .lz-vr-verb.side-right { transform: translate(-12px, -50%); }
+.lz-vr .lz-vr-verb.side-left { transform: translate(calc(-100% + 12px), -50%); }
+.lz-vr .lz-vr-verb[aria-expanded="true"] { border-color: var(--accent); }
+.lz-vr .lz-vr-items {
+  position: absolute; left: 0; top: 108px; transform: translateX(-50%);
+  display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; width: max-content; max-width: 320px;
+  padding: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.lz-vr-items .empty { color: var(--text-mute); padding: 2px 4px; }
+
+.lz-vr-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+  display: grid; gap: 8px; padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+  background: var(--surface); color: var(--text); border-top: 1px solid var(--accent);
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.4); max-height: 70vh; overflow-y: auto;
+}
+.lz-vr-sheet .lz-vr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lz-vr-sheet .lz-vr-name { font-weight: 600; }
+.lz-vr-sheet .lz-vr-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.lz-vr-sheet .tbtn { min-height: 44px; }
+.lz-vr-sheet .lz-vr-verb[aria-expanded="true"] { border-color: var(--accent); }
+.lz-vr-sheet .lz-vr-items { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Arrangement candidates (owner s720, pick pending; RingShape in ringVerbs.ts). The ring keeps its see-through disc; the arc and
+   the stack have none: each verb is its own key. */
+.lz-vr:is(.shape-arc, .shape-stack)::before { display: none; }
+/* arc: spokes fanned on a half circle on the roomier side; a tray (Give's items, the invites) opens below, toward that side. */
+/*
+ * The fan's edge (owner s720 pick B: "a different outer ring/stroke ... like the ironbound rings that have a thicker gold"): every
+ * non-ANSI theme gives the fan's buttons a 2px accent stroke with a thin ring of the screen colour outside it and a soft shadow,
+ * so they stand clear of terminal text and the Here panel behind them. ANSI keeps its grey keys (skins/ansi/skin.css).
+ */
+.lz-vr.shape-arc:not([data-skin="ansi"] .lz-vr) > :is(.lz-vr-verb, .lz-vr-name) {
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 2px var(--bg), 0 3px 10px rgba(0, 0, 0, 0.55);
+}
+.lz-vr.shape-arc:not([data-skin="ansi"] .lz-vr) > .lz-vr-verb:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.lz-vr.shape-arc .lz-vr-items { top: 116px; }
+.lz-vr.shape-arc.open-left .lz-vr-items { left: 12px; transform: translateX(-100%); }
+.lz-vr.shape-arc.open-right .lz-vr-items { left: -12px; transform: none; }
+.lz-vr.shape-arc.open-up .lz-vr-items { top: 24px; }
+.lz-vr.shape-arc .lz-vr-invites + .lz-vr-items { top: 164px; }
+/* stack: a column of keys beside the click, the name on top; a tray opens inside the column. */
+.lz-vr.shape-stack .lz-vr-col {
+  position: absolute; top: -16px; display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: max-content; max-width: 260px;
+}
+.lz-vr.shape-stack.open-right .lz-vr-col { left: 10px; }
+.lz-vr.shape-stack.open-left .lz-vr-col { left: -10px; transform: translateX(-100%); }
+.lz-vr.shape-stack .lz-vr-col > button { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); text-align: left; }
+.lz-vr.shape-stack .lz-vr-name { position: static; transform: none; border-radius: 6px; }
+.lz-vr.shape-stack .lz-vr-verb { border-radius: 6px; padding: 6px 12px; }
+.lz-vr.shape-stack .lz-vr-items { position: static; transform: none; max-width: 260px; justify-content: flex-start; }
+
+/* v15-verb-ring-map-room: a room's Travel here with no route (or travel busy) is shown dimmed; its title says why. Same look as the
+   map's own disabled keys (layout.css .map-floors .tbtn:disabled). */
+.lz-vr-verb[aria-disabled="true"] { opacity: .4; cursor: default; }

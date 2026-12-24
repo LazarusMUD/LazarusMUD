@@ -1,0 +1,10 @@
+# SYS-platform-beta/watchdog-backup-cross-platform: the daily copy of the backups off this computer (systemd *user*
+# unit), started by lazarusmud-backup-offhost.timer. Don't install by hand: deploy/backup-offhost.sh --install does (deploy/guide/index.html#offsite-backups).
+[Unit]
+Description=LazarusMUD off-host backup copy
+
+[Service]
+Type=oneshot
+Environment=@DATA@
+ExecStart=@SCRIPT@ @ARGS@
+StandardError=append:@LOG@

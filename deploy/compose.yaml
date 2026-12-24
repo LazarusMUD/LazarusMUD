@@ -1,0 +1,152 @@
+# LazarusMUD beta stack (SYS-platform-beta/deploy-runbook; procedure: deploy/guide/index.html). The edge (the players' connections),
+# the engine (the game), the proxy, and the tunnel (profile "tunnel"). No port is published: cloudflared reaches the proxy
+# over the compose network, the proxy reaches the edge, and the edge reaches the engine only through two Unix sockets in a
+# private in-memory volume (SYS-platform-beta/edge-deploy, plan §4): the engine opens no network port at all. Isolated from
+# dev and from the oracle: its own project name, network and data directory.
+name: lazarusmud
+# Container hardening for every service: read-only root, no Linux capabilities, no privilege gain, bounded pids.
+x-hardened: &hardened
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 256
+  # Every service's log rotates by size, 10 MB x 5 (the privacy notice's "about 50 MB" per log). The proxy and
+  # the tunnel had no cap before s537 (SYS-platform-beta/privacy-notice-stores); they hold no visitor addresses.
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+# C4 (edge-deploy): the edge's link and the engine's game HTTP, as Unix sockets (mode 0660). In memory: gone at a reboot, and the
+# engine makes them afresh at each start. Owned by the same user as both containers, so nothing else on the host can use them.
+volumes:
+  sockets:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: "uid=${LAZARUSMUD_UID:-10001},gid=${LAZARUSMUD_GID:-10001},mode=0770,size=1m"
+services:
+  # SYS-platform-beta/edge-deploy (C4): the edge holds every player's connection, checks it (Origin, per-IP and sign-in caps,
+  # frame limits) and passes it to the engine over the link, so a game restart keeps players connected. The same image as the
+  # engine (`node dist/edge.js`), pinned by its own EDGE_IMAGE: an update that leaves the edge alone (its code, the image's run settings, this
+  # service: the lock's edgeHash) never restarts it.
+  # It reads no settings file: the engine sends its rules over the link. Its one secret is the link's.
+  edge:
+    image: ${EDGE_IMAGE:-${ENGINE_IMAGE:-lazarusmud-engine:${BUILD_ID:-local}}}
+    pull_policy: never
+    command: ["node", "dist/edge.js"]
+    user: "${LAZARUSMUD_UID:-10001}:${LAZARUSMUD_GID:-10001}"
+    <<: *hardened
+    mem_limit: 256m
+    environment:
+      NODE_ENV: production
+      EDGE_HOST: 0.0.0.0 # the compose network only; nothing is published
+      EDGE_PORT: 3400
+      ENGINE_LINK_PATH: /run/lazarusmud/link.sock
+      ENGINE_HTTP_PATH: /run/lazarusmud/http.sock
+      # edge-link-auth: the installer makes it (deploy/.env); the engine refuses an edge without it
+      ENGINE_LINK_SECRET: ${LAZARUSMUD_LINK_SECRET:?the installer sets LAZARUSMUD_LINK_SECRET in deploy/.env}
+    volumes:
+      - sockets:/run/lazarusmud
+    # Alive = it answers HTTP at all (its /healthz is 503 while the engine is down; that is the engine's health, not its own).
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3400/healthz',{signal:AbortSignal.timeout(5000)}).then(()=>process.exit(0),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 2
+      start_period: 20s
+    stop_signal: SIGTERM
+    stop_grace_period: 10s
+    restart: unless-stopped
+  engine:
+    # A release: ENGINE_IMAGE pins the exact image the installer loaded (name:tag@sha256:...), and nothing is ever pulled.
+    # A dev checkout builds it instead: compose.build.yaml adds the build section.
+    image: ${ENGINE_IMAGE:-lazarusmud-engine:${BUILD_ID:-local}}
+    pull_policy: never
+    # SYS-platform-beta/installer-linux-data-owner: on Linux the installer saves the host user's ids in deploy/.env, so the
+    # engine's files (the backup key, the .age twins, logs) belong to the sysop. Elsewhere it is the image's user (10001).
+    user: "${LAZARUSMUD_UID:-10001}:${LAZARUSMUD_GID:-10001}"
+    <<: *hardened
+    # SYS-platform-beta/engine-map-build-oom: 1536m, not 1g. A map build at start (no prebuilt cache) once peaked near 1 GB
+    # with the engine, and at 1g the kernel killed the engine (v0.1.26). Now it peaks about 0.88 GB here (s892 live). The
+    # build's worker has its own heap cap (engine platform/mapBuildHeap.ts): 512 MB at this limit, less under a smaller one,
+    # so a build that runs out fails its own try and is retried while the engine stays up.
+    mem_limit: 1536m
+    tmpfs: [/tmp] # SQLite temp files
+    env_file: ${LAZARUSMUD_ENV_FILE:-./engine.env}
+    environment:
+      # C4 (edge-deploy): players come in by the edge's link; the game HTTP is a Unix socket only the edge uses. The engine
+      # keeps the compose network for its own outgoing mail, push and webhooks; it listens on no port.
+      LINK_PATH: /run/lazarusmud/link.sock
+      HTTP_PATH: /run/lazarusmud/http.sock
+      LINK_SECRET: ${LAZARUSMUD_LINK_SECRET:?the installer sets LAZARUSMUD_LINK_SECRET in deploy/.env}
+      # SYS-platform-beta/install-content-db-path-unsupported: this is an install, so the engine refuses a CONTENT_DB_PATH
+      # in engine.env (update and restore keep the world at db/content.db, beside players.db).
+      LAZARUSMUD_INSTALL: "1"
+      DB_PATH: /var/lib/lazarusmud/players.db
+      GAME_DATA_DIR: /var/lib/lazarusmud-game-data # beside the db mount: inside it, Docker made a root-owned db/data (s403)
+      BACKUP_DIR: /var/lib/lazarusmud/backups
+      LOG_DIR: /var/lib/lazarusmud/logs # SYS-platform-beta/log-retention: on the host ($LAZARUSMUD_DATA/db/logs), survives a recreate
+      AVATARS_DIR: /var/lib/lazarusmud-avatars # SYS-platform-beta/avatars-folder: the avatar pack ($LAZARUSMUD_DATA/avatars)
+      BUILD_ID: ${BUILD_ID:-local}
+      # SYS-platform-beta/console-instant-reads: the admin console's private channel, a Unix socket (0600, the host user's)
+      # at $LAZARUSMUD_DATA/db/run/console.sock; no port. Off without the secret (the console then runs the CLI as before).
+      # Docker Desktop: compose.desktop.yaml moves it to 127.0.0.1:3410.
+      CONSOLE_CHANNEL_PATH: /var/lib/lazarusmud/run/console.sock
+      LAZARUSMUD_CONSOLE_SECRET: ${LAZARUSMUD_CONSOLE_SECRET:-}
+    volumes:
+      - ${LAZARUSMUD_DATA:?set LAZARUSMUD_DATA to the host data directory}/db:/var/lib/lazarusmud
+      - ${LAZARUSMUD_DATA}/game-data:/var/lib/lazarusmud-game-data:ro
+      # The avatar files: the engine installs and removes the pack here (the root stays read-only); Caddy serves it read-only.
+      - ${LAZARUSMUD_DATA}/avatars:/var/lib/lazarusmud-avatars
+      - sockets:/run/lazarusmud
+    # SYS-platform-beta/observability: /healthz is 503 once the loop has not stepped for 10 s; the host watchdog
+    # (deploy/com.lazarusmud.watchdog.plist) restarts the engine after two unhealthy passes.
+    healthcheck:
+      # over the game HTTP's socket (C4): the engine has no port
+      test: ["CMD", "node", "-e", "require('http').get({socketPath:'/run/lazarusmud/http.sock',path:'/healthz',timeout:5000},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1)).on('timeout',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 2
+      start_period: 120s
+    stop_signal: SIGTERM
+    stop_grace_period: 30s
+    restart: unless-stopped
+  proxy:
+    image: caddy:2.11.7@sha256:36c24ad91a7ff7bc4c87fe22bfa8df3c4b18da0773d73fc12ee2c52b98c0bb7e
+    <<: *hardened
+    # SYS-platform-beta/caddy-non-root (audit s503, owner s504): Caddy runs as the engine's user, not root, and still listens
+    # on :80, so the tunnel's route (http://proxy:80) is unchanged. NET_BIND_SERVICE stays: the image's caddy binary carries
+    # that file capability and will not start without it (on any port); it only lets Caddy bind ports below 1024.
+    user: "${LAZARUSMUD_UID:-10001}:${LAZARUSMUD_GID:-10001}"
+    cap_add: [NET_BIND_SERVICE]
+    mem_limit: 256m
+    # Caddy's state dirs (no certificates behind the tunnel), owned by its user
+    tmpfs:
+      - /data:uid=${LAZARUSMUD_UID:-10001},gid=${LAZARUSMUD_GID:-10001}
+      - /config:uid=${LAZARUSMUD_UID:-10001},gid=${LAZARUSMUD_GID:-10001}
+    # SYS-platform-beta/deploy-proxy-caddyfile-recreate: the Caddyfile's hash (the installer and the update keep it in
+    # deploy/.env), so a changed Caddyfile changes this service and `up -d` recreates the proxy; Caddy reads it only at start.
+    labels: { lazarusmud.caddyfile: "${CADDYFILE_HASH:-}" }
+    volumes:
+      - ./Caddyfile.tunnel:/etc/caddy/Caddyfile:ro
+      # A copy taken at deploy time (deploy/guide/index.html#install-client), not the checkout's dist: test builds rewrite dist with a dev WebSocket URL.
+      - ${LAZARUSMUD_DATA}/client:/srv/client:ro
+      - ${LAZARUSMUD_DATA}/avatars:/srv/avatars:ro # SYS-platform-beta/avatars-folder, served at /avatars/
+    depends_on: [edge]
+    restart: unless-stopped
+  tunnel:
+    profiles: [tunnel]
+    # Pinned per release (owner s483, SYS-platform-beta/tunnel-image-updates): each release names a tested version; the
+    # update reruns the installer, whose tunnel step brings this tag up (Docker pulls it). Bump it when cutting a release
+    # (deploy/guide/index.html#update). A fresh host had no Watchtower, so `latest` never moved there.
+    image: cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
+    <<: *hardened
+    mem_limit: 256m
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-} # from the Cloudflare dashboard, in the shell or an untracked .env; cloudflared exits without it
+    volumes:
+      # SYS-platform-beta/console-on-phone: the admin console's phone socket (Cloudflare Access route, deploy/guide/index.html#console-remote). Empty
+      # unless the sysop set it up; every request on it needs a valid Access token, checked by the console.
+      - ${LAZARUSMUD_DATA}/console-socket:/run/lazarusmud-console:ro
+    depends_on: [proxy]
+    restart: unless-stopped

@@ -1,0 +1,13 @@
+# SYS-platform-beta/watchdog-backup-cross-platform: one watchdog pass (systemd *user* unit), started every 60 s by
+# lazarusmud-watchdog.timer. Don't install by hand: deploy/linux/install-watchdog.sh fills in the paths (deploy/guide/index.html#watchdog).
+[Unit]
+Description=LazarusMUD watchdog pass
+
+[Service]
+Type=oneshot
+WorkingDirectory=@ENGINE@
+Environment=NODE_NO_WARNINGS=1
+ExecStart=@NODE@ --env-file=@ENV_FILE@ --import tsx src/admin/watchdog.ts
+TimeoutStartSec=5min
+StandardOutput=append:@LOG@
+StandardError=append:@LOG@

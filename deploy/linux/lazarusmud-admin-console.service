@@ -1,0 +1,21 @@
+# SYS-platform-beta/admin-console-cross-platform: a systemd *user* unit that keeps the admin console on 127.0.0.1:3600.
+# Don't install by hand: deploy/linux/install-admin-console.sh fills in the paths and enables it (deploy/guide/index.html#console-install).
+[Unit]
+Description=LazarusMUD admin console (127.0.0.1:3600)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=@ENGINE@
+Environment=ADMIN_TARGET=container
+Environment=NODE_NO_WARNINGS=1
+# Server › Settings writes this file (SYS-platform-beta/console-settings).
+Environment=LAZARUSMUD_WATCHDOG_ENV_FILE=@ENV_FILE@
+ExecStart=@NODE@ --env-file=@ENV_FILE@ --import tsx src/admin/console.ts
+Restart=always
+RestartSec=10
+StandardOutput=append:@LOG@
+StandardError=append:@LOG@
+
+[Install]
+WantedBy=default.target

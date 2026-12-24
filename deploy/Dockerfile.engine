@@ -1,0 +1,66 @@
+# LazarusMUD engine image (SYS-platform-beta/deploy-runbook). Code only: the BYO game data, the player DB and the backups
+# are bind-mounted at run time (deploy/compose.yaml), never copied into an image.
+FROM node:26.13.1-bookworm@sha256:893ea48106e988a5f91e69629d6472600daa9d0494adf7db87eb0b886ce82255 AS build
+RUN npm install -g pnpm@12.6.0
+WORKDIR /src
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json tsconfig.base.json ./
+COPY packages/engine/package.json packages/engine/tsconfig.json packages/engine/tsconfig.build.json packages/engine/
+# @lazarus/game-model (SYS-platform-beta/pkg-game-model): the content model the engine imports by name. Built to its dist/ by
+# the engine's dependency filter below; the run stage loads that dist/ through the lazarus-dist condition (NODE_OPTIONS).
+COPY packages/game-model/package.json packages/game-model/tsconfig.json packages/game-model/tsconfig.build.json packages/game-model/
+# @lazarus/protocol (SYS-platform-beta/pkg-protocol): the wire contract and transports, imported by subpath
+# (@lazarus/protocol/<module>); same convention as game-model. The edge bundle inlines it.
+COPY packages/protocol/package.json packages/protocol/tsconfig.json packages/protocol/tsconfig.build.json packages/protocol/
+# The offline runner's and the game-data worker bundle the web client's headless modules (ADR-0027,
+# SYS-platform-beta/client-runtime-data; engine scripts/build-headless.mjs). No web-client tsconfig is copied: the build pins
+# its TypeScript options (PINNED_TSCONFIG, SYS-platform-beta/engine-image-worker-build-parity), so it matches the checkout's.
+COPY packages/web-client/package.json packages/web-client/
+# ...and the automation layer those modules import by name (nav, model; SYS-platform-beta/pkg-automation): bundled from its src,
+# never built or deployed (SYS-platform-beta/engine-image-automation-copy).
+COPY packages/automation/package.json packages/automation/
+# The edge (SYS-platform-beta/edge-deploy, C4) ships in this image as one bundle, dist/edge.js; compose runs it as its own
+# service (`node dist/edge.js`). It inlines the engine modules it imports; ws comes from the engine's node_modules.
+COPY packages/edge/package.json packages/edge/
+# The web client's theme tokens (@lazarus/themes, O49): a workspace dependency of the web client, so the filter reaches it.
+COPY packages/themes/package.json packages/themes/
+# The add-on host API (@lazarus/addon-api, ADR-0042): a runtime dependency of the engine (it imports values), built to dist/ and loaded through lazarus-dist like game-model.
+COPY packages/addon-api/package.json packages/addon-api/tsconfig.json packages/addon-api/tsconfig.build.json packages/addon-api/
+# Every filter takes its workspace dependencies (`...`), so a package one of them reaches is installed and linked; deploy/install-release.test.mjs
+# fails if a reached package's package.json or src is not copied.
+RUN pnpm install --frozen-lockfile --filter "@lazarus/engine..." --filter "@lazarus/web-client..." --filter "@lazarus/edge..."
+COPY packages/engine/src packages/engine/src
+COPY packages/game-model/src packages/game-model/src
+COPY packages/protocol/src packages/protocol/src
+# Every script the engine's `build` runs (package.json): deploy/install-release.test.mjs checks the list.
+COPY packages/engine/scripts/build-headless.mjs packages/engine/scripts/copy-data.mjs packages/engine/scripts/
+COPY packages/web-client/src packages/web-client/src
+COPY packages/automation/src packages/automation/src
+COPY packages/edge/src packages/edge/src
+COPY packages/edge/scripts packages/edge/scripts
+COPY packages/themes/src packages/themes/src
+COPY packages/addon-api/src packages/addon-api/src
+RUN pnpm --filter "@lazarus/engine..." build \
+ && pnpm --filter @lazarus/engine deploy --prod --legacy /out \
+ && cp -r packages/engine/dist /out/dist \
+ && node packages/edge/scripts/build.mjs /out/dist/edge.js
+
+FROM node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9
+ENV NODE_ENV=production
+# SYS-platform-beta/engine-node-localstorage-warning: the runner code the engine shares with the web page reads localStorage
+# (nav/danger.ts, nav/secrets.ts, inside try). Node 26 has a built-in one that warns, once, on two raw lines in the game log
+# when no --localstorage-file is given. Off, it is simply absent, which those reads already handle. Covers the engine, the
+# edge and the operator CLI.
+# SYS-platform-beta/pkg-game-model: --conditions=lazarus-dist makes every node process in the image (the engine, the CLI under
+# docker exec, prebuildMapData, their workers) load workspace packages from their built dist/; without it they resolve to
+# src/*.ts, which Node will not run from node_modules. packages/game-model/CLAUDE.md has the convention.
+ENV NODE_OPTIONS="--no-experimental-webstorage --conditions=lazarus-dist"
+WORKDIR /app
+COPY --from=build /out /app
+RUN rm -rf /app/src /app/tsconfig.json /app/tsconfig.build.json
+# Tallowmere, the example world (ADR-0037; original, ships with the game): the editor's and the console's Example World start
+# reads it from dist/content/../../worlds/example (EXAMPLE_WORLD_FOLDER, content/worlds.ts), so /app/worlds/example
+# (SYS-platform-beta/engine-image-example-world).
+COPY packages/engine/worlds/example /app/worlds/example
+RUN useradd --system --uid 10001 lazarusmud && mkdir -p /var/lib/lazarusmud && chown lazarusmud /var/lib/lazarusmud
+USER lazarusmud
+CMD ["node", "dist/index.js"]
