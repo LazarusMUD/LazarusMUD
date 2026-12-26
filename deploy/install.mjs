@@ -1239,7 +1239,7 @@ async function main() {
     if (!saved) {
       say("  The tunnel token goes in the console, not here.");
       say(`  Make the tunnel in the Cloudflare dashboard (${GUIDE}#install-internet).`);
-      say("  Then open the console's Server › Settings › Domain & Tunnel page. Paste the token on the Domain & Tunnel card, press Save, and restart the tunnel from the bar at the top.");
+      say("  Then open the console's Server › Settings › Domain & Tunnel page. Paste the token on the Domain & Tunnel card, press Save, and restart the tunnel from the bar at the bottom.");
     } else {
       // docker compose reads deploy/.env on every run in deploy/, so the saved token reaches cloudflared.
       say("  A tunnel token is already saved (the console, Server › Settings › Domain & Tunnel). Starting the tunnel.");
@@ -1262,7 +1262,7 @@ async function main() {
   if (gamePort) todo.push(`Play: open ${origin} in your browser on this computer. Only this computer can reach it. ${process.platform === "linux" ? `On a rented server, open it from your own computer through an ssh tunnel (${GUIDE}#install-local). ` : ""}To let others play, see ${GUIDE}#install-internet.`);
   else todo.push(tunnelUp
     ? `Check the game from outside: open ${origin ?? "your web address"} and ${origin ?? "it"}/healthz (${GUIDE}#install-internet). For a closed test, add the Cloudflare sign-in wall there too.`
-    : `Put the game on the internet: make a Cloudflare tunnel for your web address (${GUIDE}#install-internet). Paste its token in the console, on the Domain & Tunnel card (Server › Settings › Domain & Tunnel). Then press Save, and restart the tunnel from the bar at the top.`);
+    : `Put the game on the internet: make a Cloudflare tunnel for your web address (${GUIDE}#install-internet). Paste its token in the console, on the Domain & Tunnel card (Server › Settings › Domain & Tunnel). Then press Save, and restart the tunnel from the bar at the bottom.`);
   todo.push(`Sign in to the console (${GUIDE}#console-sign-in): ${process.platform === "linux" ? "run  ~/.local/bin/lazarusmud-admin  and open the link it prints (the short name lazarusmud-admin works after your next sign-in). On a rented server, open it from your own computer through an ssh tunnel (" + GUIDE + "#console-remote)." : `open the LazarusMUD Admin app (${mac ? "Command+Space" : "Start menu"}).`}`);
   if (fromBackup) todo.push(`The game is closed, so you can check it first. Sign in to the console, look around, then press Open the Game on Server › Backups (${GUIDE}#move-computer).`);
   todo.push(`Set up off-site backups (${GUIDE}#offsite-backups).`);

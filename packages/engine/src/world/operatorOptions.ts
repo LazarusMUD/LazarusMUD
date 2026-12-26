@@ -23,6 +23,8 @@ export interface OperatorOptions {
    * brackets; "" = no banner (SYS-platform-beta/rates-line: the sign-in line shows the rates either way). Client-side only.
    */
   bannerLabel: string;
+  /** SYS-platform-beta/server-notice-banner: a standing notice (a beta warning), shown beside any event and never with rates; "" = none. */
+  notice: string;
 }
 
 export const VANILLA_OPERATOR_OPTIONS: Readonly<OperatorOptions> = Object.freeze({
@@ -32,7 +34,12 @@ export const VANILLA_OPERATOR_OPTIONS: Readonly<OperatorOptions> = Object.freeze
   spawnMultiplier: 1,
   regenMultiplier: 1,
   bannerLabel: "",
+  notice: "",
 });
+
+/** The two free texts the `rates` verb sets beside the rates; both are cleaned by `cleanBannerLabel`. */
+export const TEXT_KEYS = ["bannerLabel", "notice"] as const;
+export type TextKey = (typeof TEXT_KEYS)[number];
 
 /** The banner label's longest text; control characters are dropped and blanks collapse. */
 export const MAX_BANNER_LABEL = 60;
@@ -91,11 +98,12 @@ export function withSavedRates(base: OperatorOptions, saved: Record<string, stri
     if (validRate(key, n)) options[key] = n;
     else skipped.push(key);
   }
-  const label = saved.bannerLabel;
-  if (label !== undefined) {
-    const t = cleanBannerLabel(label);
-    if (t === null) skipped.push("bannerLabel");
-    else options.bannerLabel = t;
+  for (const key of TEXT_KEYS) {
+    const raw = saved[key];
+    if (raw === undefined) continue;
+    const t = cleanBannerLabel(raw);
+    if (t === null) skipped.push(key);
+    else options[key] = t;
   }
   return { options, skipped };
 }

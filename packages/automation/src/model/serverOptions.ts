@@ -21,6 +21,8 @@ export interface ServerOptions {
   automation: boolean;
   /** The operator's banner text, "" for none (SYS-platform-beta/event-banner-label). Optional: older engines don't send it. */
   bannerLabel?: string;
+  /** The operator's standing notice, "" for none (SYS-platform-beta/server-notice-banner). Optional: older engines don't send it. */
+  notice?: string;
   /** What the loop list may say about drops (`SYS-platform-beta/loop-drops-option`): the game's data, only what you looted, or nothing. */
   loopDrops?: LoopDrops;
   /**
@@ -53,7 +55,7 @@ export interface ServerOptions {
 
 export type LoopDrops = "data" | "seen" | "off";
 
-export const VANILLA_SERVER_OPTIONS: ServerOptions = { expMultiplier: 1, cashMultiplier: 1, dropMultiplier: 1, spawnMultiplier: 1, regenMultiplier: 1, automation: true, bannerLabel: "", loopDrops: "seen", levelBank: 3, gameSpeed: 1, avatars: false, offline: false };
+export const VANILLA_SERVER_OPTIONS: ServerOptions = { expMultiplier: 1, cashMultiplier: 1, dropMultiplier: 1, spawnMultiplier: 1, regenMultiplier: 1, automation: true, bannerLabel: "", notice: "", loopDrops: "seen", levelBank: 3, gameSpeed: 1, avatars: false, offline: false };
 
 const multiplier = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : null);
 
@@ -69,6 +71,7 @@ export function parseServerOptions(raw: unknown): ServerOptions {
     regenMultiplier: multiplier(m.regenMultiplier) ?? 1,
     automation: m.automation !== false,
     bannerLabel: typeof m.bannerLabel === "string" ? m.bannerLabel.trim() : "",
+    notice: typeof m.notice === "string" ? m.notice.trim() : "",
     loopDrops: m.loopDrops === "data" || m.loopDrops === "off" ? m.loopDrops : "seen",
     levelBank: typeof m.levelBank === "number" && Number.isInteger(m.levelBank) && m.levelBank >= 1 ? m.levelBank : 3,
     gameSpeed: multiplier(m.gameSpeed) !== null && (m.gameSpeed as number) >= 1 ? (m.gameSpeed as number) : 1,
@@ -145,6 +148,8 @@ export interface ServerFacts {
   spawnMultiplier: number;
   regenMultiplier: number;
   bannerLabel: string;
+  /** The standing notice, no rates added ("" = none, or an older server). */
+  notice: string;
   /** The largest level gap for PvP (LVLDIFF, or TOURNLVL in tournament play); -1 = no PvP. */
   pvpRange: number;
   /** The lowest level that may fight players (MINPVPLEVEL). */
@@ -223,7 +228,7 @@ export function parseServerFacts(raw: unknown): ServerFacts | null {
   if (m.type !== "serverFacts" || exp === null || cash === null || range === null || minLevel === null) return null;
   return { expMultiplier: exp, cashMultiplier: cash,
     dropMultiplier: multiplier(m.dropMultiplier) ?? 1, spawnMultiplier: multiplier(m.spawnMultiplier) ?? 1, regenMultiplier: multiplier(m.regenMultiplier) ?? 1,
-    bannerLabel: typeof m.bannerLabel === "string" ? m.bannerLabel.trim() : "", pvpRange: range, pvpMinLevel: minLevel,
+    bannerLabel: typeof m.bannerLabel === "string" ? m.bannerLabel.trim() : "", notice: typeof m.notice === "string" ? m.notice.trim() : "", pvpRange: range, pvpMinLevel: minLevel,
     systemName: typeof m.systemName === "string" ? m.systemName.trim() : "",
     banner: parseBanner(m.banner), bannerPoweredBy: m.bannerPoweredBy !== false, bannerEffect: checkEffectName(m.bannerEffect),
     maintenance: parseMaintenance(m.maintenance), maintenanceClosing: parseMaintenanceClosing(m.maintenanceClosing),

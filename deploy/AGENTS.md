@@ -9,8 +9,6 @@ section's name in place of `install-vps`:
 sed -n '/<section[^>]*id="install-vps"/,/<\/section>/p' deploy/guide/index.html | sed 's/<[^>]*>//g'
 ```
 
-`windows-build-tools` is inside the section `install-prereqs`.
-
 ## Never do these
 
 - Never ask for, print, echo, or paste a token, key, or password into the chat or a command line you show. That covers the
@@ -36,8 +34,8 @@ Only the person can answer these. Ask before you start, then pass the answers as
    The order on a rented server: check the ssh key sign-in, `install-prereqs.sh`, sign out everywhere for half a minute,
    firewall, linger, `pnpm install`, the installer. `install-prereqs.sh`, `pnpm install` and the installer can each take
    minutes: if your commands have a time limit, run them in the background with their output in a file.
-   On Windows, `pnpm install` also needs Visual Studio Build Tools (C++) and Python 3, and Node.js must be on the machine
-   PATH, not only this terminal's, or the console and watchdog tasks cannot start (`guide/index.html#windows-build-tools`).
+   On Windows, Node.js must be on the machine
+   PATH, not only this terminal's, or the console and watchdog tasks cannot start (`guide/index.html#install-prereqs`).
 2. **Who will play, and the web address.** Others over the internet: the address they will open, in the form
    `https://mud.example.com`; it needs a domain on Cloudflare (`guide/index.html#install-internet`). The game accepts
    exactly one address. If they also want `www.` to work, that is a Cloudflare redirect rule to this address, never a
@@ -46,7 +44,7 @@ Only the person can answer these. Ask before you start, then pass the answers as
    Cloudflare, no tunnel, no invite code. This becomes `--address`.
 3. **The data folder.** One folder outside the game files that holds everything that must survive
    (`guide/index.html#install-data`). The installer makes its subfolders (`db`, `game-data`, `watchdog`,
-   `avatars`); `avatars` stays empty until the sysop turns Avatars on in the console. `db` holds `players.db` and also `content.db`, the world the server builds from `game-data` on its first start; you do nothing for it. The default is `lazarusmud-data` in their home folder. This becomes `--data`.
+   `avatars`, `console-socket`); `avatars` is kept for later and stays empty. `db` holds `players.db` and also `content.db`, the world the server builds from `game-data` on its first start; you do nothing for it. The default is `lazarusmud-data` in their home folder. This becomes `--data`.
 4. **The world.** Nothing to ask (`guide/index.html#install-world`). A new server starts with Tallowmere, the example world
    that ships with LazarusMUD: original, about 30 rooms for levels 1 to 5, no content from another game, so a public install
    can play it. If the person wants to play game files of their own, an importer add-on reads them in the console once the
@@ -59,8 +57,8 @@ Only the person can answer these. Ask before you start, then pass the answers as
 
 The code is at `https://github.com/LazarusMUD/LazarusMUD`; get it with `git clone`, then check out the newest `v` tag.
 From the repository root, after `pnpm install --frozen-lockfile` (`guide/index.html#install-files`).
-`pnpm install` prints a long run of C++ compiler warnings; they are normal when it ends with `Done`. A release also comes with two files, `lazarusmud-engine-<version>-<amd64 or arm64>.tar` and
-`lazarusmud-client-<version>.tar.gz`, on the repository's releases page: download both into the folder that contains the game folder, not into the game folder itself.
+A release also comes with two files, `lazarusmud-engine-<version>-<amd64 or arm64>.tar` and
+`lazarusmud-client-<version>.tar.gz`, on the repository's releases page: download both into the folder that contains the game folder, not into the game folder itself (`guide/index.html#install-files` has the commands).
 Ignore offers to update npm or pnpm, and npm's advice about allowing install scripts: the game needs the versions it came with.
 
 `<address>` below is `https://mud.example.com` for a game on the internet, or `http://localhost:8080` for just this computer.

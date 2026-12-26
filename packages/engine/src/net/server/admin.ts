@@ -28,7 +28,7 @@ import { banDays, banText, banUntil, REVOKE_TEXT } from "../../platform/bans.js"
 import { deletionMail, requestReopenedMail, requestReplyMail } from "../../platform/emailPack.js";
 import { runCoinSweep } from "../../world/coinSweep.js";
 import { refreshAvatarsInstalled } from "../../platform/avatarsFolder.js";
-import { cleanBannerLabel, MAX_BANNER_LABEL, MAX_MULTIPLIER, RATE_KEYS, rateMax, validRate, VANILLA_OPERATOR_OPTIONS, type OperatorOptions, type RateKey } from "../../world/operatorOptions.js";
+import { cleanBannerLabel, MAX_BANNER_LABEL, MAX_MULTIPLIER, RATE_KEYS, TEXT_KEYS, rateMax, validRate, VANILLA_OPERATOR_OPTIONS, type OperatorOptions, type RateKey, type TextKey } from "../../world/operatorOptions.js";
 import { MAINTENANCE_CLOSE_AT_KEY } from "../../platform/maintenance.js";
 import { mapBuildHeap } from "../../platform/mapBuildHeap.js";
 import { BOOST_KEYS, boostCapped, everydayRate, checkEventSpec, isRunning, checkPresetSpec, EventAnnouncer, type EventSpec, type LiveEvent, MAX_BOOST, MAX_PRESETS, type PresetSpec } from "../../world/liveEvents.js";
@@ -313,10 +313,10 @@ export class AdminCommands {
         };
       });
       // The rates players get now: the operator's times any running event's (SYS-platform-beta/live-events).
-      const { expMultiplier, cashMultiplier, dropMultiplier, spawnMultiplier, regenMultiplier, bannerLabel } = this.host.world.effectiveOptions();
+      const { expMultiplier, cashMultiplier, dropMultiplier, spawnMultiplier, regenMultiplier, bannerLabel, notice } = this.host.world.effectiveOptions();
       // console-host-stats: process facts plus the nightly cleanup's last run (kept in the DB, so a restart keeps it) and time.
       const host = { ...(this.host.hostStats?.() ?? {}), lastCleanupAt: db.settings.serverSettings()[NIGHTLY_CLEANUP_AT_KEY] ?? null, cleanupAt: cleanupRunTime(sysopOptions.CLEANUP) };
-      return JSON.stringify({ players, restartIn: this.host.restartIn ?? null, restartStop: this.host.restartStop, restartReset: this.host.restartReset, closeIn: this.host.maint.pendingCloseSeconds() ?? null, stopDue: this.host.stopDue, rates: { expMultiplier, cashMultiplier, dropMultiplier, spawnMultiplier, regenMultiplier, bannerLabel }, events: this.eventRows(now), host });
+      return JSON.stringify({ players, restartIn: this.host.restartIn ?? null, restartStop: this.host.restartStop, restartReset: this.host.restartReset, closeIn: this.host.maint.pendingCloseSeconds() ?? null, stopDue: this.host.stopDue, rates: { expMultiplier, cashMultiplier, dropMultiplier, spawnMultiplier, regenMultiplier, bannerLabel, notice }, events: this.eventRows(now), host });
     }
     if (verb === "lockouts") return JSON.stringify(this.lockoutList());
     if (verb === "bots") return JSON.stringify(this.host.offline.botList());
@@ -520,16 +520,19 @@ export class AdminCommands {
     }
     if (typeof req !== "object" || req === null || Array.isArray(req)) return "bad arg";
     const keys = Object.keys(req);
-    const rateKeys = keys.filter((k) => k !== "bannerLabel");
+    const rateKeys = keys.filter((k) => !(TEXT_KEYS as readonly string[]).includes(k));
     if (rateKeys.some((k) => !(RATE_KEYS as readonly string[]).includes(k))) return "bad arg";
     for (const k of rateKeys as RateKey[]) {
       if (req[k] !== null && !validRate(k, req[k])) return `bad rate: above 0 and at most ${rateMax(k)}`;
     }
     // SYS-platform-beta/event-banner-label: free text, or null for none.
-    let label: string | null | undefined;
-    if ("bannerLabel" in req) {
-      if (req.bannerLabel === null) label = null;
-      else if (typeof req.bannerLabel !== "string" || (label = cleanBannerLabel(req.bannerLabel)) === null) return `bad banner label: at most ${MAX_BANNER_LABEL} characters`;
+    const texts: Partial<Record<TextKey, string | null>> = {};
+    for (const key of TEXT_KEYS) {
+      if (!(key in req)) continue;
+      const raw = req[key];
+      const clean = typeof raw === "string" ? cleanBannerLabel(raw) : null;
+      if (raw !== null && clean === null) return `bad ${key === "notice" ? "notice" : "banner label"}: at most ${MAX_BANNER_LABEL} characters`;
+      texts[key] = clean;
     }
     const before = { ...this.host.world.operatorOptions };
     const next = { ...before };
@@ -539,17 +542,19 @@ export class AdminCommands {
       next[key] = v === null ? VANILLA_OPERATOR_OPTIONS[key] : v;
       db.settings.setServerSetting(key, v === null ? null : String(v));
     }
-    if (label !== undefined) {
-      next.bannerLabel = label === null ? VANILLA_OPERATOR_OPTIONS.bannerLabel : label;
-      db.settings.setServerSetting("bannerLabel", label);
+    for (const key of TEXT_KEYS) {
+      const t = texts[key];
+      if (t === undefined) continue;
+      next[key] = t ?? VANILLA_OPERATOR_OPTIONS[key];
+      db.settings.setServerSetting(key, t);
     }
     this.host.world.operatorOptions = next;
     if (keys.length) {
-      const pick = (o: OperatorOptions) => ({ ...Object.fromEntries(RATE_KEYS.map((k) => [k, o[k]])), bannerLabel: o.bannerLabel });
+      const pick = (o: OperatorOptions) => ({ ...Object.fromEntries(RATE_KEYS.map((k) => [k, o[k]])), bannerLabel: o.bannerLabel, notice: o.notice });
       log("info", "operator_options_changed", { from: pick(before), to: pick(next) });
       for (const sess of this.host.sessions.values()) sess.syncServerOptions();
     }
-    const saved = Object.keys(db.settings.serverSettings()).filter((k) => (RATE_KEYS as readonly string[]).includes(k) || k === "bannerLabel");
+    const saved = Object.keys(db.settings.serverSettings()).filter((k) => (RATE_KEYS as readonly string[]).includes(k) || (TEXT_KEYS as readonly string[]).includes(k));
     return JSON.stringify({
       expMultiplier: next.expMultiplier,
       cashMultiplier: next.cashMultiplier,
@@ -557,6 +562,7 @@ export class AdminCommands {
       spawnMultiplier: next.spawnMultiplier,
       regenMultiplier: next.regenMultiplier,
       bannerLabel: next.bannerLabel,
+      notice: next.notice,
       saved,
     });
   }

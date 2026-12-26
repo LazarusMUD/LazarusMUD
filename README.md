@@ -5,9 +5,15 @@ A modern, web-native, clean-room game engine for a classic MUD (multi-user dunge
 
 ## Install
 
-Start with the install guide ([`deploy/guide/index.html`](deploy/guide/index.html)), which you open in a web
-browser. It covers your own Mac, Linux or Windows computer and a rented server, from a computer with nothing on it
-to players signing in.
+Start with the install guide. It is a web page inside this repository, and GitHub shows only its source, so download
+the game and open your copy in a web browser:
+
+```sh
+git clone https://github.com/LazarusMUD/LazarusMUD.git lazarusmud
+```
+
+Then open `lazarusmud/deploy/guide/index.html`. It covers your own Mac, Linux or Windows computer and a rented server,
+from a computer with nothing on it to players signing in.
 
 Using a coding assistant (such as Claude Code) to install? Point it at [`deploy/AGENTS.md`](deploy/AGENTS.md).
 

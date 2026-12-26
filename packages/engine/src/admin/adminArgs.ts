@@ -13,17 +13,17 @@ import { MAX_BOOST, validBoost } from "../world/liveEvents.js";
  * value). No pairs = report only. The bound is the environment's (world/operatorOptions.ts).
  */
 export function parseRatesArgs(args: string[]): Record<string, number | string | null> | string {
-  if (args.length % 2) return "Give each rate a name and a value, like: rates exp 2 coins 1.5. The names are exp, coins, drops, spawns, regen and label (the banner text). A value of default goes back to normal: ×1, and no banner.";
+  if (args.length % 2) return "Give each rate a name and a value, like: rates exp 2 coins 1.5. The names are exp, coins, drops, spawns, regen, label (the banner text) and notice (the server notice). A value of default goes back to normal: ×1, and no banner.";
   const out: Record<string, number | string | null> = {};
   for (let i = 0; i < args.length; i += 2) {
     const key = RATE_ARG_KEYS[args[i].toLowerCase()];
-    if (!key) return `${args[i]} is not a rate. The rates are exp (experience), coins, drops (item drops), spawns (monster spawns), regen (health and mana regeneration) and label (the banner text).`;
+    if (!key) return `${args[i]} is not a rate. The rates are exp (experience), coins, drops (item drops), spawns (monster spawns), regen (health and mana regeneration), label (the banner text) and notice (the server notice).`;
     const raw = args[i + 1];
     if (raw.toLowerCase() === "default") { out[key] = null; continue; }
-    if (key === "bannerLabel") {
+    if (key === "bannerLabel" || key === "notice") {
       // SYS-platform-beta/event-banner-label: the banner's free text (quote it in a shell); "" clears it.
       const t = cleanBannerLabel(raw);
-      if (t === null) return `The banner text can be at most ${MAX_BANNER_LABEL} characters. Use the word default for no banner.`;
+      if (t === null) return `The ${key === "notice" ? "server notice" : "banner text"} can be at most ${MAX_BANNER_LABEL} characters. Use the word default for none.`;
       out[key] = t;
       continue;
     }
@@ -35,8 +35,8 @@ export function parseRatesArgs(args: string[]): Record<string, number | string |
 }
 
 /** The `rates` verb's names (SYS-platform-beta/live-knobs, everyday-rates: drops, spawns, regen; ADR-0014 §7). */
-const RATE_ARG_KEYS: Record<string, RateKey | "bannerLabel"> = {
-  exp: "expMultiplier", coins: "cashMultiplier", cash: "cashMultiplier", label: "bannerLabel",
+const RATE_ARG_KEYS: Record<string, RateKey | "bannerLabel" | "notice"> = {
+  exp: "expMultiplier", coins: "cashMultiplier", cash: "cashMultiplier", label: "bannerLabel", notice: "notice",
   drops: "dropMultiplier", spawns: "spawnMultiplier", regen: "regenMultiplier",
 };
 const RATE_WORDS: Record<RateKey, string> = {

@@ -237,9 +237,9 @@ function Maintenance() {
   );
 }
 
-interface RatesResult { expMultiplier: number; cashMultiplier: number; dropMultiplier?: number; spawnMultiplier?: number; regenMultiplier?: number; bannerLabel?: string; saved: string[] }
+interface RatesResult { expMultiplier: number; cashMultiplier: number; dropMultiplier?: number; spawnMultiplier?: number; regenMultiplier?: number; bannerLabel?: string; notice?: string; saved: string[] }
 const isRatesResult: Guard<RatesResult> = shape({
-  expMultiplier: isNum, cashMultiplier: isNum, dropMultiplier: opt(isNum), spawnMultiplier: opt(isNum), regenMultiplier: opt(isNum), bannerLabel: opt(isStr), saved: arrOf(isStr),
+  expMultiplier: isNum, cashMultiplier: isNum, dropMultiplier: opt(isNum), spawnMultiplier: opt(isNum), regenMultiplier: opt(isNum), bannerLabel: opt(isStr), notice: opt(isStr), saved: arrOf(isStr),
 });
 
 /** SYS-platform-beta/everyday-rates: the `rates` verb's name for each everyday rate (one row on the card, under the one-screen ceiling). */
@@ -256,6 +256,7 @@ function Rates() {
   const [cash, setCash] = useState("");
   const [every, setEvery] = useState<Record<EverydayKey, string>>({ dropMultiplier: "", spawnMultiplier: "", regenMultiplier: "" });
   const [label, setLabel] = useState("");
+  const [notice, setNotice] = useState("");
   const [msg, setMsg] = useState("");
   const paint = useCallback((result: string) => {
     const r = parsedAs(result, isRatesResult, "rates");
@@ -270,6 +271,10 @@ function Rates() {
     if (typeof r.bannerLabel === "string") {
       setLabel(r.bannerLabel);
       line += r.bannerLabel ? ` Banner Text: ${r.bannerLabel}.` : " No banner text.";
+    }
+    if (typeof r.notice === "string") {
+      setNotice(r.notice);
+      line += r.notice ? ` Server Notice: ${r.notice}.` : " No server notice.";
     }
     setNow(line);
   }, []);
@@ -296,13 +301,13 @@ function Rates() {
   return (
     <Card loading={!now} title="Rates" help={help.rates} hint="Multiplies the experience and coins players earn, item drops, monster spawns and regeneration.">
       <p className="small">{now}</p>
-      <Field label="Experience" htmlFor="rt-exp" hint="A number above 0, up to 1000. 1 is the normal rate.">
+      <Field label="Experience" htmlFor="rt-exp" hint="Experience and coins: above 0, up to 1000. 1 is the normal rate.">
         <div className="actions">
           <NumberInput id="rt-exp" min={0.01} max={1000} /* cap: input rate multiplier bounds */ step="any" placeholder="1.5" before="×" value={exp} onChange={(e) => setExp(e.target.value)} />
           <Button onClick={() => void apply(["exp", "default"])}>Reset Experience</Button>
         </div>
       </Field>
-      <Field label="Coins" htmlFor="rt-cash" hint="A number above 0, up to 1000. 1 is the normal rate.">
+      <Field label="Coins" htmlFor="rt-cash">
         <div className="actions">
           <NumberInput id="rt-cash" min={0.01} max={1000} /* cap: input rate multiplier bounds */ step="any" placeholder="2" before="×" value={cash} onChange={(e) => setCash(e.target.value)} />
           <Button onClick={() => void apply(["coins", "default"])}>Reset Coins</Button>
@@ -333,14 +338,21 @@ function Rates() {
         }}>Set Rates</Button>
         <Button onClick={() => void load()}>Reload</Button>
       </div>
-      <h3>Banner</h3>
-      <Field label="Banner Text" htmlFor="rt-label" optional hint="Shows at the top of every player's screen, with each rate that is not ×1. Leave it blank for no banner. A running event still shows its name.">
-        <TextInput id="rt-label" value={label} maxLength={60} /* cap: input banner text length */ placeholder="Double experience weekend" onChange={(e) => setLabel(e.target.value)} />
+      <h3>Banner and Notice</h3>
+      <Field label="Banner Text" htmlFor="rt-label" optional hint="Shown at the top of every player's screen, with each rate that is not ×1.">
+        <div className="actions">
+          <TextInput id="rt-label" value={label} maxLength={60} /* cap: input banner text length */ placeholder="Double experience weekend" onChange={(e) => setLabel(e.target.value)} />
+          <Button onClick={() => void apply(["label", label.trim()])}>Set Banner Text</Button>
+          <Button onClick={() => void apply(["label", "default"])}>Clear Banner Text</Button>
+        </div>
       </Field>
-      <div className="row">
-        <Button onClick={() => void apply(["label", label.trim()])}>Set Banner Text</Button>
-        <Button onClick={() => void apply(["label", "default"])}>Clear Banner Text</Button>
-      </div>
+      <Field label="Server Notice" htmlFor="rt-notice" optional hint="A standing message. Shows at sign-in and in the game, beside any event, without rates.">
+        <div className="actions">
+          <TextInput id="rt-notice" value={notice} maxLength={60} /* cap: input server notice length */ placeholder="Beta: please report bugs" onChange={(e) => setNotice(e.target.value)} />
+          <Button onClick={() => void apply(["notice", notice.trim() || "default"])}>Set Server Notice</Button>
+          <Button onClick={() => void apply(["notice", "default"])}>Clear Server Notice</Button>
+        </div>
+      </Field>
     </Card>
   );
 }

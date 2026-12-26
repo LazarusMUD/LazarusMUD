@@ -72,9 +72,9 @@ export class ServerFacts {
 
   /** SYS-platform-beta/rates-line: the public facts line (rates, banner text, the PvP gate). MINPVPLEVEL is. */
   serverFacts(): ServerFactsMessage {
-    const { expMultiplier, cashMultiplier, dropMultiplier, spawnMultiplier, regenMultiplier, bannerLabel } = this.host.world.effectiveOptions();
+    const { expMultiplier, cashMultiplier, dropMultiplier, spawnMultiplier, regenMultiplier, bannerLabel, notice } = this.host.world.effectiveOptions();
     return {
-      type: "serverFacts", expMultiplier, cashMultiplier, dropMultiplier, spawnMultiplier, regenMultiplier, bannerLabel, pvpRange: effectiveLvlDiff(), pvpMinLevel: PVP_MIN_LEVEL,
+      type: "serverFacts", expMultiplier, cashMultiplier, dropMultiplier, spawnMultiplier, regenMultiplier, bannerLabel, notice, pvpRange: effectiveLvlDiff(), pvpMinLevel: PVP_MIN_LEVEL,
       systemName: this.host.playerDb ? systemName(this.host.playerDb) : "",
       banner: this.host.playerDb ? bannerFacts(this.host.playerDb) : null,
       bannerPoweredBy: this.host.playerDb ? bannerPoweredBy(this.host.playerDb) : true,

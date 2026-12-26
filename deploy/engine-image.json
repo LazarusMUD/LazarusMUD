@@ -1,37 +1,37 @@
 {
-  "version": "v0.1.53",
+  "version": "v0.1.54",
   "name": "lazarusmud-engine",
   "platforms": {
     "amd64": {
-      "digest": "sha256:63a1d7f30106d42f4e13dcb4cbe2f6e46b52f538e8d5b5c8aef410813a550408",
-      "file": "lazarusmud-engine-v0.1.53-amd64.tar",
-      "sha256": "438eae6583524144a651082eb4deb3df30d928f909a2405ea30fcf1a03f4919e"
+      "digest": "sha256:5111f5bcc9ac372a7744c374487c9a6362c7ea231385ec6ecab64c549518755c",
+      "file": "lazarusmud-engine-v0.1.54-amd64.tar",
+      "sha256": "a809ac376cee60a29490db9e7b1acc551cd9eabbbd67350f9b9f4233337f45da"
     },
     "arm64": {
-      "digest": "sha256:a6a62d22467acbf0f1e26fbb6ae7b52be26f2cf4475d994c6a61d92a9b20d442",
-      "file": "lazarusmud-engine-v0.1.53-arm64.tar",
-      "sha256": "ef71117705d432be1151602b151fc0510c296c1b0533cfcb26ec835aaf5f6698"
+      "digest": "sha256:5e10199f83257d607d61a51145ea9f473c33537dede353b3504093837aa093ac",
+      "file": "lazarusmud-engine-v0.1.54-arm64.tar",
+      "sha256": "1a1fc641ca21ab47cdfd00eaba1b877ee10d951a04fa6f1060321f132bf2064c"
     }
   },
   "client": {
-    "file": "lazarusmud-client-v0.1.53.tar.gz",
-    "sha256": "65b77a17bd9ab0da0c75d0a9d6a8b94737939100e4619b197e0b0e889b4d7664"
+    "file": "lazarusmud-client-v0.1.54.tar.gz",
+    "sha256": "680952853ac75cbfa714017c9ec43c40ee55110d9936841d84de19e98b2e9c29"
   },
-  "engineInput": "bbde4edaf2858aefb083dfbc4f7c94c2b9ef3c72594fe611d3401bb662a4fb65",
+  "engineInput": "6574716d2f82a33be5338cd2962bb4ea9a8f725bcb58ed4b8ff5d41ae15b1913",
   "edgeHash": "bde2fdcda669767f8dab80c912a0a8cadb677892ae99f5927e82e38973378cf9",
   "linkVersion": 5,
   "sbom": {
     "amd64": {
-      "file": "lazarusmud-engine-v0.1.53-amd64.cdx.json",
-      "sha256": "1370da4e487917a42113bfd04bf857923167be54a7b7d08d2f108777057ced81"
+      "file": "lazarusmud-engine-v0.1.54-amd64.cdx.json",
+      "sha256": "bdb742f2b942b162af919282ed5bbed3d6df05834bc0587798fd8bd33328b525"
     },
     "arm64": {
-      "file": "lazarusmud-engine-v0.1.53-arm64.cdx.json",
-      "sha256": "82aa42127df1a58e4738c6fd618d05c6d019e2fb50c844aed69864ea483d3bbf"
+      "file": "lazarusmud-engine-v0.1.54-arm64.cdx.json",
+      "sha256": "022c14ca8bfc49ffd0fc4e19bc5698c775723f40a5deb3006fbc6e1f554016ea"
     },
     "client": {
-      "file": "lazarusmud-client-v0.1.53.cdx.json",
-      "sha256": "814600de670e0118243ebc19ecdfe2f8f45fa3ec437500865d9909482a2de573"
+      "file": "lazarusmud-client-v0.1.54.cdx.json",
+      "sha256": "eae53c48e87930b3c031ca51b4276d2f84c6152921d3954433db2554feb76ed0"
     }
   }
 }

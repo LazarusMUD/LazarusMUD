@@ -1027,6 +1027,8 @@ export interface ServerFactsMessage {
   spawnMultiplier: number;
   regenMultiplier: number;
   bannerLabel: string;
+  /** SYS-platform-beta/server-notice-banner: the sysop's standing notice, shown without rates; "" = none. */
+  notice: string;
   pvpRange: number;
   pvpMinLevel: number;
   /** SYS-platform-beta/sysop-system-name: the sysop's name for the system; "" = not set (the client shows the product name). */
@@ -1210,7 +1212,7 @@ export type ServerMessage =
   /** `kindNames`: the running world's words for the game's fixed sets, as in `creationStart` (SYS-platform-beta/world-stat-names: the stat sheet and the stat editor). */
   /** `levelBank`: XTRALVL + 1, the untrained levels a character holds before `_ADD_EXPERIENCE` refuses (SYS-platform-beta/party-level-trip). */
   /** `inactiveSeconds`: INACTIVE in force since boot, the game seconds of the inactivity sweep's cycle (SYS-platform-beta/long-wait-hung-up-inactive). */
-  | { type: "serverOptions"; expMultiplier: number; cashMultiplier: number; dropMultiplier: number; spawnMultiplier: number; regenMultiplier: number; automation: boolean; currencyName: string; bannerLabel: string; loopDrops: "data" | "seen" | "off"; levelBank: number; gameSpeed: number; avatars: boolean; offline: boolean; dataTags: Record<string, string>; kindNames?: WorldKindNames; deathHp?: number; inactiveSeconds?: number }
+  | { type: "serverOptions"; expMultiplier: number; cashMultiplier: number; dropMultiplier: number; spawnMultiplier: number; regenMultiplier: number; automation: boolean; currencyName: string; bannerLabel: string; notice: string; loopDrops: "data" | "seen" | "off"; levelBank: number; gameSpeed: number; avatars: boolean; offline: boolean; dataTags: Record<string, string>; kindNames?: WorldKindNames; deathHp?: number; inactiveSeconds?: number }
   /** `set interrupt` (F-267): the host's btucli drops the line the player is typing; the client empties its input. */
   | { type: "clearInput" }
   /**

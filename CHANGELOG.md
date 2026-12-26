@@ -4,6 +4,18 @@ Newest release first. Each release is a tagged commit, such as `v0.1.0`, in the 
 fetch the new tag, check it out, and follow "Updating" in the setup guide. A release that changes the database says so
 under its notes, and names any change that removes or renames something.
 
+## v0.1.54
+
+For players:
+- The sign-in page says what the game is, and a shared link shows a picture and a description.
+- The sign-in page and the character list show the server's notice once, without repeating the rates.
+
+For sysops:
+- **Game › Live Ops › Rates** has a new **Server Notice** for a standing message, such as a beta warning. It shows beside an event's name and never adds the rates.
+- The sysop guide was checked line by line against the game. It now has commands for every download, says which steps the installer already did, corrects the steps for updating and going back by hand, and shows the console as it looks now.
+- The guide says exactly what restoring a backup puts back.
+- On Windows, you no longer need Visual Studio Build Tools or Python.
+
 ## v0.1.53
 
 For players:

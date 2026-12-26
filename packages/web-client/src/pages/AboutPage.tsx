@@ -40,6 +40,7 @@ const AREAS: readonly (readonly [string, readonly string[]])[] = [
   ["For the sysop", [
     "A web console: who is online, accounts, bans, gangs, notices, reports, live events, game options, logs, backups, and updates.",
     "Settings change from the console. Most take effect at once.",
+    "An optional content editor changes the world: rooms, monsters, items, shops, spells, and quests.",
     "The game plays by its standard rules unless the host chooses otherwise.",
   ]],
   ["Accounts and security", [
@@ -54,7 +55,7 @@ const AREAS: readonly (readonly [string, readonly string[]])[] = [
   ]],
   ["Added features", [
     "Timed events and several characters per account.",
-    "Planned: computer-run companions and a content editor.",
+    "Planned: computer-run companions.",
   ]],
 ];
 

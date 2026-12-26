@@ -40,7 +40,7 @@ Day to day: backing-up, offsite-backups, restore, move-computer, restarts, updat
 <p><strong>Contents</strong></p>
 <ol>
 <li><a href="#quick-start">Quick start</a>
-  <ul><li><a href="#by-hand">What the installer does, step by step</a></li></ul></li>
+  <ul><li><a href="#by-hand">What the Installer Did</a> (reference)</li></ul></li>
 <li><a href="#install">Installing</a>
   <ul><li><a href="#settings">Settings</a>
     <ul><li><a href="#settings-engine-env">The game's cards</a></li>
@@ -87,12 +87,23 @@ Day to day: backing-up, offsite-backups, restore, move-computer, restarts, updat
 </ul>
 <ol class="steps">
 <li><strong>Choose a computer.</strong> A Mac, Linux, Windows, or a rented server all work, as long as it stays on while people play. <a href="#install-prereqs">What you need</a>. On a rented server, first follow <a href="#install-vps">If you use a rented server</a>.</li>
-<li><strong>Install the required tools.</strong> Docker, Node.js 26, pnpm, and git. You need git for the next step. After that step, a script in the game files finds what else is missing and offers to install it. <a href="#install-prereqs">Details</a>.</li>
-<li><strong>Get the game files.</strong> Download them with git, then install their packages. <a href="#install-files">Details</a>.</li>
+<li><strong>Get git.</strong> You need git to download the game. On Ubuntu or Debian (most rented servers), run <code>sudo apt-get update &amp;&amp; sudo apt-get install -y git</code>. On a Mac, run <code>xcode-select --install</code> (if it says the tools are already installed, you have git). On Windows, run <code>winget install --exact --id Git.Git --source winget</code> in PowerShell, then open a new window. The other tools (Docker, Node.js 26, and pnpm) come in the next step. <a href="#install-prereqs">Details</a>.</li>
+<li><strong>Get the game files.</strong> Download them with git, install the tools, install the game's packages, and download the two release files. <a href="#install-files">Details</a>.</li>
 <li><strong>Know your world.</strong> A new server starts with Tallowmere, a small world that comes with LazarusMUD and needs no other files and no choices. You can bring in another world later. <a href="#install-world">Details</a>.</li>
-<li><strong>Run the installer.</strong> In a terminal, from the folder that holds the game files, run <code>node deploy/install.mjs</code>. It asks where to keep your data folder, who will play (and your web address, if people join over the internet), and the console's port. It then sets everything up and, at the end, lists what is left for you. Optional: add <code>--dry-run</code> to see every command first without changing anything. <a href="#by-hand">What it does, step by step</a>.</li>
+<li><strong>Run the installer.</strong> In a terminal, from the folder that holds the game files, run <code>node deploy/install.mjs</code>. It asks these questions, in this order. Press Enter to take the answer in [brackets].
+<ul>
+<li><em>Go ahead?</em></li>
+<li>Where to keep your data folder.</li>
+<li><em>Who will play?</em> Pressing Enter picks <code>2</code>, over the internet. Type <code>1</code> to play on this computer only.</li>
+<li>Your web address, or for <code>1</code>, the port for the game.</li>
+<li>Whether you are moving a game from another computer. For a new game, press Enter.</li>
+<li>The console's port.</li>
+<li>On Linux, whether to turn on <em>linger</em>, so the game's background jobs keep running after you sign out. Say yes; it asks for your password.</li>
+<li>Whether to add a line to your terminal profile, so later commands know your folders.</li>
+</ul>
+It then sets everything up and, at the end, lists what is left for you. Optional: add <code>--dry-run</code> to see every command first without changing anything.</li>
 <li><strong>Put the game on the internet.</strong> (Skip this if you only play on this computer.) In Cloudflare, add your domain, create a tunnel, and point your web address at the game. Then paste the tunnel token in the console and restart. <a href="#install-internet">Details</a>.</li>
-<li><strong>Sign in to the console.</strong> Open the <b><i>LazarusMUD Admin</i></b> app the installer made. On Linux, run <code>lazarusmud-admin</code> and open the link it prints; on a rented server, use ssh. <a href="#console-sign-in">Details</a>. <a href="#console-remote">On a rented server</a>.</li>
+<li><strong>Sign in to the console.</strong> Open the <b><i>LazarusMUD Admin</i></b> app the installer made. On Linux, run <code>~/.local/bin/lazarusmud-admin</code> and open the link it prints (the short name <code>lazarusmud-admin</code> works after your next sign-in); on a rented server, use ssh. <a href="#console-sign-in">Details</a>. <a href="#console-remote">On a rented server</a>.</li>
 <li><strong>Set up off-site backups.</strong> Generate the backup key in the console, save it in your password manager, then run the off-site backup script. <a href="#offsite-backups">Details</a>.</li>
 <li><strong>Create invite codes.</strong> In the console, go to Sign-Up and press <b><i>Create Invites</i></b>. <a href="#invites">Details</a>.</li>
 <li><strong>Set up email (optional).</strong> You can do this later. <a href="#email-setup">Details</a>.</li>
@@ -101,8 +112,9 @@ Day to day: backing-up, offsite-backups, restore, move-computer, restarts, updat
 </section>
 
 <section id="by-hand">
-<h3>What the installer does, step by step</h3>
-<p>Use this list when a step fails, or to do a step by hand; the installer prints the same steps, as <code>Step 1 of 12</code> and so on. The installer does every step but one: it does not ask for the Cloudflare tunnel token. You paste that token in the console, then restart the tunnel there. Once the token is saved, running the installer again also starts the tunnel (step 11, <em>Start the Cloudflare tunnel</em>).</p>
+<h3>What the Installer Did</h3>
+<div class="note"><p><strong>These are not more steps for you.</strong> The installer already did all of this. Go on with <a href="#install-internet">Put the game on the internet</a> (skip it if you only play on this computer), then <a href="#console-sign-in">sign in to the console</a>.</p></div>
+<p>Use this list only when a step fails. The installer prints the same steps, as <code>Step 1 of 12</code> and so on. The installer does every step but one: it does not ask for the Cloudflare tunnel token. You paste that token in the console, then restart the tunnel there. Once the token is saved, running the installer again also starts the tunnel (step 11, <em>Start the Cloudflare tunnel</em>).</p>
 <ol class="steps">
 <li><strong>Check the tools.</strong> Docker, Node.js, pnpm, and git. <a href="#install-prereqs">Details</a>.</li>
 <li><strong>Make your data folder.</strong> Folders inside it: <code>db</code>, <code>game-data</code>, <code>watchdog</code>, <code>avatars</code>, and <code>console-socket</code>. <a href="#install-data">Details</a>.</li>
@@ -129,12 +141,11 @@ Day to day: backing-up, offsite-backups, restore, move-computer, restarts, updat
 <li><strong>Docker.</strong> The game server runs inside Docker. On Windows, the scripts expect Docker Desktop, and your Windows account must be in the <code>docker-users</code> group. On Linux, Docker must work without <code>sudo</code>.</li>
 <li><strong>Node.js.</strong> The console and the watchdog run on it. You need the version written in the file <code>.nvmrc</code> in the game folder, or a later one with the same first number. For example, if <code>.nvmrc</code> says 26.13.1, any 26.x from 26.13.1 up works, but 25.x and 27.x do not.</li>
 <li><strong>pnpm and git.</strong> They install the game's packages.</li>
-<li id="get-tools"><strong>A script offers what is missing.</strong> After you <a href="#install-files">get the game files</a>, open a terminal in their folder. On a Mac or Linux, run <code>deploy/get-tools.sh</code>. On Windows, run <code>powershell -ExecutionPolicy Bypass -File deploy\windows\get-tools.ps1</code> in PowerShell. It checks git, Node.js, pnpm, and Docker. For each one that is missing or does not fit, it shows the command that installs it and asks first. It uses Homebrew on a Mac, winget on Windows, and apt on Ubuntu or Debian. If your Node.js comes from nvm, fnm, or Volta, it uses that. Docker is the exception: the script shows the command, you run it yourself, and on a Mac or Windows the script waits until Docker is running. If you say no, or it cannot install something, it tells you what to install by hand.</li>
-<li><strong>On Ubuntu or Debian, one command installs all of these at once.</strong> After you <a href="#install-files">get the game files</a>, run <code>sudo deploy/linux/install-prereqs.sh</code> in their folder. It installs Docker, the newest update of the Node.js version the game needs, pnpm, and the build tools <code>pnpm install</code> needs, and puts you in the <code>docker</code> group. Lines about <code>debconf</code> and npm warnings are normal; the script worked if it ends with a line that starts with <code>Installed:</code>. Then close every ssh session and terminal you have open on that computer and sign in again. To take it all off again, run <code>sudo deploy/linux/install-prereqs.sh --remove</code>.</li>
-<li id="windows-build-tools"><strong>On Windows, also Visual Studio Build Tools and Python 3.</strong> <code>pnpm install</code> uses them to build the game's database package. In the Build Tools installer, choose <em>Desktop development with C++</em>.</li>
+<li id="get-tools"><strong>On a Mac or Windows, a script offers what is missing.</strong> After you <a href="#install-files">get the game files</a>, open a terminal in their folder. On a Mac, run <code>deploy/get-tools.sh</code>. On Windows, run <code>powershell -ExecutionPolicy Bypass -File deploy\windows\get-tools.ps1</code> in PowerShell. It checks git, Node.js, pnpm, and Docker. For each one that is missing or does not fit, it shows the command that installs it and asks first. It uses Homebrew on a Mac and winget on Windows. If your Node.js comes from nvm, fnm, or Volta, it uses that. Docker is the exception: the script shows the command, you run it yourself, and the script waits until Docker is running. If you say no, or it cannot install something, it tells you what to install by hand.</li>
+<li><strong>On Ubuntu or Debian, run <code>install-prereqs.sh</code> instead: one command installs all of these.</strong> After you <a href="#install-files">get the game files</a>, run <code>sudo deploy/linux/install-prereqs.sh</code> in their folder. It installs Docker, the newest update of the Node.js version the game needs, pnpm, and build tools, and puts you in the <code>docker</code> group. Lines about <code>debconf</code> and npm warnings are normal; the script worked if it prints a line that starts with <code>Installed:</code> near the end. Then close every ssh session and terminal you have open on that computer, wait a minute, and sign in again. To take it all off again, run <code>sudo deploy/linux/install-prereqs.sh --remove</code>.</li>
 <li><strong>On Windows, Node.js must be on the PATH of the whole computer.</strong> PATH is the list of folders where Windows looks for programs. The normal Node.js installer sets this up. If you only add Node.js to PATH in one PowerShell window, the console and the watchdog cannot start by themselves. To check, open a new PowerShell window and run <code>[Environment]::GetEnvironmentVariable("Path", "Machine")</code>: the Node.js folder must be in the list.</li>
 <li><strong>Your game data.</strong> The game's own files, such as rooms, monsters, and items. A new server starts with Tallowmere, the example world that comes with LazarusMUD. <a href="#install-world">Which world</a>.</li>
-<li><strong>A web address and a Cloudflare account.</strong> Players reach the game through Cloudflare Tunnel.</li>
+<li><strong>A web address and a Cloudflare account,</strong> only if other people play over the internet. Players reach the game through Cloudflare Tunnel.</li>
 </ul>
 <h3 id="how-big">How big a computer</h3>
 <p>The game runs on one processor core, so one core's speed matters, not the core count. Give it at least 2 GB of memory: the game server may use up to 1.5 GB while it builds its map data, and an update builds the next version's map data while the current game keeps running, which takes up to 1.5 GB more. On a Mac or Windows PC that means the memory Docker is given (in Docker Desktop: Settings, under Resources), not the whole computer's. The installer warns when it finds less than 2 GB, then carries on. A player means one character, so an account playing three characters counts as three.</p>
@@ -157,11 +168,28 @@ Day to day: backing-up, offsite-backups, restore, move-computer, restarts, updat
 <p>Get the LazarusMUD files with git (a ZIP download will not work, because it has no git history):</p>
 <pre><code>git clone https://github.com/LazarusMUD/LazarusMUD.git lazarusmud
 cd lazarusmud</code></pre>
-<p>Keep that terminal open in the game folder. If you might be missing Node.js, pnpm, or Docker, first <a href="#get-tools">run the script that offers to install them</a>. Then run:</p>
-<pre><code>git checkout v0.1.0 &amp;&amp; pnpm install --frozen-lockfile</code></pre>
-<p>Replace <code>v0.1.0</code> with the newest release: <code>git tag --sort=-v:refname</code> lists the releases, newest first, and <code>CHANGELOG.md</code> says what each one changed. If you install by hand, run the build check <code>scripts/prod-smoke.sh</code> at the end of <a href="#install-data">Make your data folder</a>. It must pass before you go on to <a href="#install-client">Put the web page in place</a>.</p>
-<p>Each release is signed with the LazarusMUD release key. The installer checks the signature first and stops if it is missing or wrong; when it is good, it prints the key's fingerprint, a line like <code>SHA256:…</code>. Check that it matches this one, which the LazarusMUD website also shows: <code>SHA256:isktrL3o+Ze0TjuBH81vkZGCKVNWxQXH1kWEG3UmO1c</code>.</p>
-<p>A release also comes with a game server image file for each kind of computer, named like <code>lazarusmud-engine-v0.1.0-amd64.tar</code> (a PC) or <code>lazarusmud-engine-v0.1.0-arm64.tar</code> (a Mac with Apple silicon, or an ARM server). Download both files for your release from the <a href="https://github.com/LazarusMUD/LazarusMUD/releases">releases page</a>: the image file for your computer, and the web page file, named like <code>lazarusmud-client-v0.1.0.tar.gz</code>. Put them next to the game folder, not inside it. Docker must store its images with containerd, one of the two ways Docker can keep images on disk. The game server image needs it, and the installer stops without it. In Docker Desktop, turn on Settings › General › <em>Use containerd for pulling and storing images</em>. Current Linux Docker and OrbStack already use it.</p>
+<p>Stay in that terminal, in the game folder. Now install the tools you are missing: on Ubuntu or Debian with <code>sudo deploy/linux/install-prereqs.sh</code>, on a Mac or Windows with <a href="#get-tools">the script that offers to install them</a>. If it installed anything, sign out and sign in again (on Linux, close every session on that computer, wait a minute, then sign in; on a Mac or Windows, opening a new terminal is usually enough). Then go back to the game folder with <code>cd lazarusmud</code>.</p>
+<p>Switch to the newest release and install its packages. On a Mac or Linux:</p>
+<pre><code>git checkout "$(git tag --sort=-v:refname | head -n 1)"
+pnpm install --frozen-lockfile</code></pre>
+<p>On Windows, in PowerShell:</p>
+<pre><code>git checkout (git tag --sort=-v:refname | Select-Object -First 1)
+pnpm install --frozen-lockfile</code></pre>
+<p>Git may say you are in a <code>detached HEAD</code> state; that is normal. <code>CHANGELOG.md</code> says what each release changed.</p>
+<p>Each release is signed with the LazarusMUD release key. The installer checks the signature first and stops if it is missing or wrong; when it is good, it prints the key's fingerprint, a line like <code>SHA256:…</code>. Check that it matches this one: <code>SHA256:isktrL3o+Ze0TjuBH81vkZGCKVNWxQXH1kWEG3UmO1c</code>.</p>
+<p>A release also comes with a game server image file for each kind of computer, named like <code>lazarusmud-engine-v0.1.53-amd64.tar</code> (a PC) or <code>lazarusmud-engine-v0.1.53-arm64.tar</code> (a Mac with Apple silicon, or an ARM server), and a web page file, named like <code>lazarusmud-client-v0.1.53.tar.gz</code>. You need the image file for your computer and the web page file, next to the game folder, not inside it. These lines, run in the game folder, download both there. On a Mac, Linux, or a rented server:</p>
+<pre><code>V=$(git describe --tags --exact-match)
+A=$(node -p 'process.arch === "x64" ? "amd64" : process.arch')
+U=https://github.com/LazarusMUD/LazarusMUD/releases/download/$V
+(cd .. &amp;&amp; curl -fLO "$U/lazarusmud-engine-$V-$A.tar" &amp;&amp; curl -fLO "$U/lazarusmud-client-$V.tar.gz")</code></pre>
+<p>On Windows, in PowerShell:</p>
+<pre><code>$v = git describe --tags --exact-match
+$a = node -p "process.arch === 'x64' ? 'amd64' : process.arch"
+$u = "https://github.com/LazarusMUD/LazarusMUD/releases/download/$v"
+curl.exe -fL -o "..\lazarusmud-engine-$v-$a.tar" "$u/lazarusmud-engine-$v-$a.tar"
+curl.exe -fL -o "..\lazarusmud-client-$v.tar.gz" "$u/lazarusmud-client-$v.tar.gz"</code></pre>
+<p>You can also download them in a browser from the <a href="https://github.com/LazarusMUD/LazarusMUD/releases">releases page</a>. You do not need the <code>.cdx.json</code> files there: they list what is inside each file, and nothing installs them.</p>
+<p> Docker must store its images with containerd, one of the two ways Docker can keep images on disk. The game server image needs it, and the installer stops without it. In Docker Desktop, turn on Settings › General › <em>Use containerd for pulling and storing images</em>. Current Linux Docker and OrbStack already use it.</p>
 </section>
 
 <section id="install-world">
@@ -173,6 +201,7 @@ cd lazarusmud</code></pre>
 
 <section id="install-data">
 <h3>Make your data folder</h3>
+<div class="note"><p><strong>The installer already did this.</strong> Read on only if that step failed.</p></div>
 <p>Choose a folder outside the downloaded game, so updates never touch it. This guide calls it <code>$LAZARUSMUD_DATA</code>, for example <code>/Users/jane/lazarusmud-data</code>. Make these folders inside it:</p>
 <ul>
 <li><code>db</code> holds the player file, the backups, and the logs.</li>
@@ -201,7 +230,7 @@ mkdir -p $LAZARUSMUD_DATA/db $LAZARUSMUD_DATA/game-data $LAZARUSMUD_DATA/watchdo
 New-Item -ItemType Directory -Force "$env:LAZARUSMUD_DATA\db", "$env:LAZARUSMUD_DATA\game-data", "$env:LAZARUSMUD_DATA\watchdog", "$env:LAZARUSMUD_DATA\avatars", "$env:LAZARUSMUD_DATA\console-socket"</code></pre>
 <div class="note"><p>The <code>export</code> line lasts only for this terminal window. Run it again in every new terminal. On Windows the same is true of the <code>$env:</code> line.</p></div>
 <p><strong>Copy in your game data.</strong> The installer does this for you. By hand, copy Tallowmere's <code>*.json</code> files from <code>packages/engine/worlds/example</code>, and the <code>.example-world</code> file beside them, into <code>game-data</code>.</p>
-<p><strong>Run the build check.</strong> Only when you install by hand: the installer runs its own. The last line must start with <code>prod-smoke ok</code>. Run it from the folder that holds the downloaded game, in the terminal where you ran the <code>export</code> line:</p>
+<p><strong>Build check (optional).</strong> A release comes already built and the installer does not run this check. It tests that your computer can build and start the game. The last line must start with <code>prod-smoke ok</code>. Run it from the folder that holds the downloaded game, in the terminal where you ran the <code>export</code> line:</p>
 <pre><code>GAME_DATA_DIR=$LAZARUSMUD_DATA/game-data scripts/prod-smoke.sh</code></pre>
 <p>On Windows, open Git Bash, which comes with git. It does not see the names you set in PowerShell, so write the folder with <code>/c/</code> for <code>C:\</code>. Go to the game folder, then run:</p>
 <pre><code>GAME_DATA_DIR=/c/lazarusmud-data/game-data scripts/prod-smoke.sh</code></pre>
@@ -210,12 +239,15 @@ New-Item -ItemType Directory -Force "$env:LAZARUSMUD_DATA\db", "$env:LAZARUSMUD_
 
 <section id="install-client">
 <h3>Put the web page in place</h3>
+<div class="note"><p><strong>The installer already did this.</strong> Read on only if that step failed.</p></div>
 <p>The release comes with the web page already built. Check the file, then unpack it into your data folder. Run these lines from the game folder, in a terminal where you ran the <code>export</code> line from <a href="#install-data">Make your data folder</a>.</p>
 <pre><code>export BUILD_ID=$(git describe --tags --always)
 shasum -a 256 ../lazarusmud-client-$BUILD_ID.tar.gz
 mkdir -p $LAZARUSMUD_DATA/client
 find $LAZARUSMUD_DATA/client -mindepth 1 -delete
 tar -xzf ../lazarusmud-client-$BUILD_ID.tar.gz -C $LAZARUSMUD_DATA/client
+rm -rf $LAZARUSMUD_DATA/client-play
+mv $LAZARUSMUD_DATA/client/client-play $LAZARUSMUD_DATA/
 cd deploy</code></pre>
 <p>On Windows, in PowerShell, run these lines instead:</p>
 <pre><code>$env:BUILD_ID = git describe --tags --always
@@ -223,16 +255,19 @@ Get-FileHash "..\lazarusmud-client-$env:BUILD_ID.tar.gz"
 New-Item -ItemType Directory -Force "$env:LAZARUSMUD_DATA\client" | Out-Null
 Remove-Item "$env:LAZARUSMUD_DATA\client\*" -Recurse -Force
 tar -xzf "..\lazarusmud-client-$env:BUILD_ID.tar.gz" -C "$env:LAZARUSMUD_DATA\client"
+if (Test-Path "$env:LAZARUSMUD_DATA\client-play") { Remove-Item "$env:LAZARUSMUD_DATA\client-play" -Recurse -Force }
+Move-Item "$env:LAZARUSMUD_DATA\client\client-play" "$env:LAZARUSMUD_DATA"
 cd deploy</code></pre>
 <p>The second line prints the file's checksum: a long string of letters and digits that changes if even one byte of the file is wrong. Open <code>deploy/engine-image.json</code>, the release's list of its files, and find the <code>"client"</code> section. The checksum must match the <code>"sha256"</code> value in that section. If it does not, download the file again. The last line moves you into the <code>deploy</code> folder, where the next steps run, in this same terminal.</p>
 </section>
 
 <section id="install-start">
 <h3>Load and start the game server</h3>
+<div class="note"><p><strong>The installer already did this.</strong> Use these lines only to redo it. They work only after the installer has run once, because it saves secrets that Docker needs.</p></div>
 <p>From the <code>deploy</code> folder, in the same terminal, run these lines (the same in PowerShell). They use three environment variables (names that stand for a folder or value in this terminal) that you set in the earlier steps: <code>LAZARUSMUD_DATA</code>, <code>LAZARUSMUD_ENV_FILE</code>, and <code>BUILD_ID</code>.</p>
-<pre><code>docker load -i ../../lazarusmud-engine-v0.1.0-amd64.tar
-docker image inspect lazarusmud-engine:v0.1.0 --format '{{.Id}}'</code></pre>
-<p>In the first line, use the image file for your kind of computer (<code>amd64</code> or <code>arm64</code>). In both lines, use your release's version instead of <code>v0.1.0</code>. The second line prints the image's ID, a long string that starts with <code>sha256:</code>. In <code>deploy/engine-image.json</code>, find the section for your kind of computer under <code>"platforms"</code>: the ID must match its <code>"digest"</code> value. If it does not, download the file again. Then start the game server:</p>
+<pre><code>docker load -i ../../lazarusmud-engine-v0.1.53-amd64.tar
+docker image inspect lazarusmud-engine:v0.1.53 --format '{{.Id}}'</code></pre>
+<p>In the first line, use the image file for your kind of computer (<code>amd64</code> or <code>arm64</code>). In both lines, use your release's version instead of <code>v0.1.53</code>. The second line prints the image's ID, a long string that starts with <code>sha256:</code>. In <code>deploy/engine-image.json</code>, find the section for your kind of computer under <code>"platforms"</code>: the ID must match its <code>"digest"</code> value. If it does not, download the file again. Then start the game server:</p>
 <pre><code>docker compose up -d
 docker compose logs engine</code></pre>
 <p>The log should show <code>engine_started</code> and <code>backup_done</code>. Nothing is open to the internet yet: only Cloudflare Tunnel, set up next, reaches the game.</p>
@@ -448,7 +483,7 @@ docker compose logs engine</code></pre>
 <dt>Linux</dt>
 <dd><code>deploy/linux/install-admin-console.sh</code><br>You need Node.js 26, a finished <code>pnpm install</code>, and Docker without <code>sudo</code>. It makes a systemd user service named <code>lazarusmud-admin-console</code>, a command <code>~/.local/bin/lazarusmud-admin</code>, and on a desktop a <b><i>LazarusMUD Admin</i></b> launcher. Run <code>sudo loginctl enable-linger $USER</code> so it keeps running after you sign out and across restarts of the computer.</dd>
 <dt>Windows</dt>
-<dd>In PowerShell, as yourself and not as Administrator: <code>powershell -ExecutionPolicy Bypass -File deploy\windows\install-admin-console.ps1</code><br>You need Node.js 26 and Docker Desktop. It makes a hidden scheduled task named <b><i>LazarusMUD Admin Console</i></b> that starts at sign-in and starts again within about a minute if it ends. To turn it off, run <code>lazarusmud-admin.cmd stop</code>; it then stays off until you open <b><i>LazarusMUD Admin</i></b>. It locks the token files to your account, and adds <b><i>LazarusMUD Admin</i></b> to the Start menu and <code>%LOCALAPPDATA%\LazarusMUD\lazarusmud-admin.cmd</code>.</dd>
+<dd>In PowerShell, as yourself and not as Administrator: <code>powershell -ExecutionPolicy Bypass -File deploy\windows\install-admin-console.ps1</code><br>You need Node.js 26 and Docker Desktop. It makes a hidden scheduled task named <b><i>LazarusMUD Admin Console</i></b> that starts at sign-in and starts again within about a minute if it ends. To turn it off, run <code>&amp; "$env:LOCALAPPDATA\LazarusMUD\lazarusmud-admin.cmd" stop</code> in PowerShell; it then stays off until you open <b><i>LazarusMUD Admin</i></b>. It locks the token files to your account, and adds <b><i>LazarusMUD Admin</i></b> to the Start menu and <code>%LOCALAPPDATA%\LazarusMUD\lazarusmud-admin.cmd</code>.</dd>
 </dl>
 <p>Without an install script, start the console by hand with <code>deploy/admin-console.sh $LAZARUSMUD_DATA/watchdog.env</code>. It prints the sign-in link and stops when you close the terminal.</p>
 </section>
@@ -505,14 +540,13 @@ If your server uses an ssh port other than 22, add it, for example <code>ssh -p 
 
 <section id="troubleshooting">
 <h2>When a step doesn't work</h2>
-<p>After each quick-start step, check that you see what this list describes; if you don't, the fix is under that step. Run the commands from the <code>deploy</code> folder unless the step says otherwise. If you used the installer on a Mac or Linux, first run <code>. ~/lazarusmud-data/lazarusmud-env.sh</code> in each new terminal, with your data folder in place of <code>~/lazarusmud-data</code>; on Windows, run <code>. C:\lazarusmud-data\lazarusmud-env.ps1</code>. If you installed by hand, use the terminal where you ran the <code>export</code> line.</p>
+<p>Find the step that failed below. It says what you should see and what to do if you don't. The installer does most of these steps for you. Run the commands from the <code>deploy</code> folder unless the step says otherwise. If you used the installer on a Mac or Linux, first run <code>. ~/lazarusmud-data/lazarusmud-env.sh</code> in each new terminal, with your data folder in place of <code>~/lazarusmud-data</code>; on Windows, run <code>. C:\lazarusmud-data\lazarusmud-env.ps1</code>. If you installed by hand, use the terminal where you ran the <code>export</code> line.</p>
 <dl>
 <dt>Install the required tools</dt>
 <dd>You should see a version number from each of <code>docker version</code>, <code>node --version</code>, <code>pnpm --version</code>, and <code>git --version</code>. Node.js must be version 26.<br>
 If Docker cannot connect to the Docker daemon, start Docker Desktop (OrbStack on a Mac) and try again. If Linux says permission denied, add your account to the <code>docker</code> group, then sign out and back in.</dd>
 <dt>Get the game files</dt>
-<dd>You should see <code>pnpm install</code> finish with no line that starts with <code>ERR</code>. Once your game data is in place, the build check's last line starts with <code>prod-smoke ok</code>.<br>
-If <code>pnpm install</code> fails on Windows and names <code>better-sqlite3</code> or <code>node-gyp</code>, install <a href="#windows-build-tools">the Windows build tools</a>, open a new PowerShell window, and run it again.<br>
+<dd>You should see <code>pnpm install</code> finish with no line that starts with <code>ERR</code>. If you run the optional build check, its last line starts with <code>prod-smoke ok</code>.<br>
 If the build check says <code>ENOENT: no such file or directory</code> and names a <code>.json</code> file, that file is missing. See the file list in <a href="#install-data">Make your data folder</a>.</dd>
 <dt>Make your data folder</dt>
 <dd>You should see <code>db</code>, <code>game-data</code>, and <code>watchdog</code> when you list the folder: <code>ls $LAZARUSMUD_DATA</code>, or <code>dir $env:LAZARUSMUD_DATA</code> on Windows.<br>
@@ -559,7 +593,7 @@ If Cloudflare shows error 1033, the tunnel isn't connected: run <code>docker com
 <li><b><i>Danger Zone</i></b> is last.</li>
 </ul>
 <a id="top-bar"></a>
-<p>A small number beside a menu item counts what waits for you there. Beside Reports it counts the bug reports and player requests you have not closed. On a phone, the menu is behind the <b><i>&#9776;</i></b> button at the top left, and <b><i>Sign Out</i></b> is at its bottom.</p>
+<p>A small number beside a menu item counts what waits for you there. Beside Reports it counts your open player requests, plus the reports and requests that have not reached GitHub yet. Without GitHub, it counts the open bug reports and player requests. On a phone, the menu is behind the <b><i>&#9776;</i></b> button at the top left, and <b><i>Sign Out</i></b> is at its bottom.</p>
 <p>The bar at the top shows chips for the game server's state and version, and how many players are online. Other chips show a planned restart or stop, changed rates, a new version waiting, or a paused watchdog. Press a chip to open the page with the details. The rates chip shows only when experience, coins, item drops, monster spawns, or health and mana regeneration are not ×1. The <b><i>?</i></b> explains each chip. <b><i>Sign Out</i></b> is at the top right.</p>
 <p>Server › Settings has its own list of eight pages beside it: General, Domain &amp; Tunnel, Mail Server, Email, Sign-Up, Security Check, Integrations, and Remote Access.</p>
 <p>A <b><i>?</i></b> button next to a card's title opens a short popup. It covers <em>What It Does</em>, then <em>Where to Get It</em>, <em>Example</em>, <em>If Blank</em> (or <em>If Off</em>) and <em>If It Goes Wrong</em> when they apply, and links to the matching section here.</p>
@@ -589,11 +623,11 @@ If Cloudflare shows error 1033, the tunnel isn't connected: run <code>docker com
 <dt id="tile-running-for">Running for</dt><dd>How long the game server has run since it last started. A restart, a stop, a crash, or an update resets it. The nightly cleanup does not.</dd>
 <dt id="tile-nightly-cleanup">Last Nightly Cleanup</dt><dd>How long ago the nightly cleanup ran, or <em>not yet</em>. The small line gives the time of the next one, in the server's time. The cleanup runs 10 minutes after the <a href="#game-options">Nightly Cleanup Time</a> option. Players stay online unless you turn on Disconnect Players at Cleanup, and then they are warned in the last 5 minutes.</dd>
 <dt id="tile-memory">Memory</dt><dd>How much memory the game server uses now. It changes little with the number of players. If it keeps growing for days, the game server has a fault: restart to free the memory, and tell the <a href="https://github.com/LazarusMUD/LazarusMUD/issues">LazarusMUD project</a> how fast memory use grew.</dd>
-<dt id="tile-game-speed">Game Speed</dt><dd>Whether the game runs smoothly. A <em>beat</em> is the game's once-a-second update of the whole world. The tile reads, for example, <em>99 in 100 beats took under 40 ms (last 5 minutes)</em>: it leaves out the slowest 1 beat in 100. <b>Smooth</b> is under a quarter of a second. <b>Slow</b> is a quarter of a second or more, and quick players may notice. <b>Very slow</b> is three quarters of a second or more, and everyone feels lag. <b>No data yet</b> shows when the game server has recorded no beats in the last 5 minutes, such as while it is stopped. Press the tile for the charts on Server › Performance.</dd>
+<dt id="tile-game-speed">Game Speed</dt><dd>Whether the game runs smoothly. A <em>beat</em> is the game's once-a-second update of the whole world. Under the word, the tile reads, for example, <em>In the last 5 minutes, 99 in 100 beats of the game (its once-a-second update) took under 40 ms</em>: it leaves out the slowest 1 beat in 100. <b>Smooth</b> is under a quarter of a second. <b>Slow</b> is a quarter of a second or more, and quick players may notice. <b>Very slow</b> is three quarters of a second or more, and everyone feels lag. <b>No data yet</b> shows when the game server has recorded no beats in the last 5 minutes, such as while it is stopped. Press the tile for the charts on Server › Performance.</dd>
 <dt id="tile-connection-lag">Connection Lag</dt><dd>How long a message takes to reach the typical (median) player online and come back, over the last 5 minutes, beside your server's usual lag. The console works out the usual lag from the last 7 days, leaving out the last hour. Until it has 6 hours of numbers, the tile says <b>Learning</b>. <b>Normal</b> means the lag is close to the usual lag. <b>Slower than usual</b> means it is more than one and a half times the usual lag, and also more than 30 ms above it. <b>Much slower</b> means it is more than three times the usual lag, and also more than 150 ms above it. <b>Nobody online</b> shows when there is no one to measure. Press the tile to see each player on Players › Online Now.</dd>
 <dt id="tile-cpu">CPU</dt><dd>How busy the game server was over the last minute, as a share of one processor core. The game runs on one core, but its helper threads count too, so the figure can pass 100%. The tile turns red at 80% or more. </dd>
 </dl>
-<figure><img src="img/console-overview.png" alt="The Overview page with its twelve tiles and the Shortcuts card." width="1280" height="800">
+<figure><img src="img/console-overview.png" alt="The Overview page with its tiles and the Shortcuts card." width="1280" height="800">
 <figcaption>The Overview tiles, on a test server with three players online.</figcaption></figure>
 </section>
 
@@ -617,7 +651,7 @@ If Cloudflare shows error 1033, the tunnel isn't connected: run <code>docker com
 <figcaption>Three test characters online. Aria and Brom share one address, and Kel is on autopilot.</figcaption></figure>
 <section id="connections-list">
 <h4>Who is online</h4>
-<p>This page lists every character in the game now, with its account, room, time connected, idle time, lag, and IP address. Lag is the time a message takes to reach the player and come back. It is measured every 10 seconds. The list shows the worst of the last 10 minutes. A player marked <em>slower than the others</em> has a slow link of their own: their lag is more than twice the middle lag of everyone online, and also more than 100 ms above it. If everyone is slow, look at Server › Performance. A chip such as <em>Same IP · 2</em> marks a character that shares an IP address with 2 other characters online; hover or tap it to see their names. Bots never get the chip. The list refreshes every 5 seconds, and the boxes you have ticked stay ticked.</p>
+<p>This page lists every character in the game now, with its account, room, time connected, idle time, lag, and IP address. Lag is the time a message takes to reach the player and come back. It is measured every 10 seconds. The list shows the latest time and the worst of the last 10 minutes. A player marked <em>slower than the others</em> has a slow link of their own: their lag is more than twice the middle lag of everyone online, and also more than 100 ms above it. If everyone is slow, look at Server › Performance. A chip such as <em>Same IP · 2</em> marks a character that shares an IP address with 2 other characters online; hover or tap it to see their names. Bots never get the chip. The list refreshes every 5 seconds, and the boxes you have ticked stay ticked.</p>
 <p>An <em>On autopilot</em> badge marks a character that plays by itself while its player is away. Hover or tap it to see the travel loop or destination the player picked, such as a hunting loop. <b><i>Stop Autopilot</i></b> ends it. The character walks out of danger and then quits, and the player sees that the sysop stopped it. <b><i>Disconnect</i></b> takes the character out at once instead. A <em>Bot</em> badge marks a character the server plays (the Bots option). Players see "(bot)" after its name in the who, party and Top ten lists.</p>
 <p>To act on characters, tick them, pick an action in the list, and press <b><i>Run on Ticked</i></b>. <b><i>Select all</i></b> ticks everyone. The actions are:</p>
 <ul>
@@ -634,7 +668,7 @@ If Cloudflare shows error 1033, the tunnel isn't connected: run <code>docker com
 <section id="bots-list">
 <h4>The bots</h4>
 <p>A bot is a character the server plays, as if it were a player. Bots play only while Bots and Automation are both on, and you turn those on in <b><i>Game Options</i></b>. This page only lists the bots.</p>
-<p>Cap is the highest level the bot may train to. It is two levels above the median level of the human players from the last 7 days. When no human has played in that time, the cap stays where it was. The cap is never under level 4. New Characters Start in a small walled-off area, the Newhaven arena, and leave it by boat (the skiff) at level 4. Because the cap never drops under level 4, bots on a quiet server can still leave the arena. A bot at its cap hunts much weaker monsters for gold. A new bot shows a dash until its cap is first worked out.</p>
+<p>Cap is the highest level the bot may train to. It is two levels above the median level of the human players from the last 7 days. When no human has played in that time, the cap stays where it was. The cap is never under level 4. New characters start in a small walled-off area, the Newhaven arena, and leave it by boat (the skiff) at level 4. Because the cap never drops under level 4, bots on a quiet server can still leave the arena. A bot at its cap hunts much weaker monsters for gold. A new bot shows a dash until its cap is first worked out.</p>
 <p>A bot hunts monsters near its level, at the spot the fewest other bots use. Like a player, it rests when hurt, banks its coins, and trains when it has the experience. Once it can afford them, it buys a weapon and body armour its class can use. A class that fights with its hands buys armour only. After each session a bot rests for 30 minutes before it plays again.</p>
 <p>Bots under level 4 hunt only in the starting area, which has few monsters. So only a few of them play at once, and the others show "Waiting for a turn". A place opens when a bot reaches level 4, leaves the game, or goes 3 hours without a new level while others wait. Bots at level 4 or higher do not wait for a turn. In a world without a starting area closed to higher levels, there are no turns.</p>
 <p>When Attacked says what the bot does if a player attacks it: it fights and leaves when hurt, it leaves at once, it hangs up, or it fights to the death. Each bot gets one of these at random when it is made. Fighting to the death is the rarest, about 1 bot in 10.</p>
@@ -653,7 +687,7 @@ If Cloudflare shows error 1033, the tunnel isn't connected: run <code>docker com
 
 <section id="account-detail">
 <h4>Account detail</h4>
-<p>The open account's name is at the top. Chips show when it is online, when the player confirmed an email address (<em>Email ✓</em>), and when it is banned or pending deletion.</p>
+<p>The open account's name is at the top. Chips show when it is online, when the player confirmed an email address (<em>Email ✓</em>), and when it is banned, muted, or pending deletion. An address still waiting for its code shows <em>Email not confirmed</em>.</p>
 <p>The line under the name gives the level, race, class, and lives of the character that is online, or the one saved last. <b><i>Disconnect</i></b> drops the player's connection, and they can sign straight back in.</p>
 <p>The open account has five tabs: Overview, Characters, Sign-ins, Moderation, and Delete.</p>
 <a id="account-characters"></a>
@@ -769,13 +803,15 @@ If Cloudflare shows error 1033, the tunnel isn't connected: run <code>docker com
 <section id="rates">
 <h4>Rates</h4>
 <p>Game › Live Ops › Rates.</p>
-<p>This card multiplies the experience and coins players get from kills.</p>
+<p>This card multiplies the experience and coins players get from kills. It also sets everyday rates for item drops, monster spawns, and health and mana regeneration.</p>
 <ul>
-<li>Type a rate in <b><i>Experience</i></b> and in <b><i>Coins</i></b>, like <code>2</code> or <code>1.5</code>. Each rate must be above 0 and at most 1000, and neither box can be left blank: 1 is the normal rate. Press <b><i>Set Rates</i></b> to set both, and confirm. A change applies from the next kill and stays after a restart.</li>
+<li>Type a rate in <b><i>Experience</i></b> and in <b><i>Coins</i></b>, like <code>2</code> or <code>1.5</code>. Each rate must be above 0 and at most 1000, and neither box can be left blank: 1 is the normal rate. Press <b><i>Set Rates</i></b> to set every rate on the card, and confirm. A change applies from the next kill and stays after a restart.</li>
+<li><b><i>Item Drops</i></b>, <b><i>Monster Spawns</i></b>, and <b><i>Regeneration</i></b> apply every day. Each is above 0 and at most 10, and below 1 slows the game down. <b><i>Reset These</i></b> puts all three back to 1.</li>
 <li>The banner at the top of every player's screen updates at once, showing your banner text, then each rate that is not ×1 in brackets. With no banner text, there is no banner. The sign-in page and the character list always show both rates and the PvP level range, and a change reaches them within half a minute.</li>
 <li><b><i>Reset Experience</i></b> and <b><i>Reset Coins</i></b> each put back the normal rate, 1, at once.</li>
-<li>Under <b><i>Banner</i></b>, <b><i>Set Banner Text</i></b> applies text of up to 60 characters at once. <b><i>Clear Banner Text</i></b> removes it.</li>
-<li>The optional <b><i>Broadcast with the New Rates</i></b> goes to every player once <b><i>Set Rates</i></b> works.</li>
+<li>Under <b><i>Banner and Notice</i></b>, <b><i>Set Banner Text</i></b> applies text of up to 60 characters at once. <b><i>Clear Banner Text</i></b> removes it.</li>
+<li><b><i>Server Notice</i></b>, below it, is for a standing notice of up to 60 characters, such as a beta warning. It shows on the sign-in page, the character list and the game screen, together with any event's name and without the rates. <b><i>Set Server Notice</i></b> applies it at once and <b><i>Clear Server Notice</i></b> removes it.</li>
+<li>The optional <b><i>Broadcast with the New Rates</i></b> goes to every player after the next change you make on this card, such as <b><i>Set Rates</i></b>.</li>
 <li>Rates and events multiply: if the rates are ×2 and a ×3 event starts, players earn ×6 while the event runs, then ×2 again. The banner shows your banner text if you set one, otherwise the event's name.</li>
 </ul>
 
@@ -794,6 +830,7 @@ If Cloudflare shows error 1033, the tunnel isn't connected: run <code>docker com
 <li><b><i>Health and Mana Regeneration</i></b> makes players regain health and mana that many times faster, whether they rest, meditate, or neither.</li>
 <li><b><i>Start</i></b> is <b><i>Now</i></b> or <b><i>At</i></b>. <b><i>At</i></b> opens a date and time, up to a year ahead.</li>
 <li><b><i>End</i></b> is <b><i>After</i></b> or <b><i>At</i></b>. <b><i>After</i></b> takes a number and a unit (minutes, hours, or days), and <b><i>At</i></b> opens a date and time. An event lasts from 1 minute to 30 days.</li>
+<li>To repeat an event, set <b><i>Repeat</i></b> to <b><i>Every Week</i></b>. Tick the days, set the <b><i>Start</i></b> time and how long each run <b><i>Lasts</i></b>, then press <b><i>Start Series</i></b>. Each run must end before the next one starts. In the list, <b><i>Edit</i></b> changes it from the next run on, <b><i>End Now</i></b> ends only the current run, and <b><i>Stop Series</i></b> removes it.</li>
 <li>Dates and times are in the console's <a href="#console-time-zone">time zone</a>. A line under the form says when the event runs. If something is wrong, it says why and <b><i>Start Event</i></b> stays grey: a start that has passed, an end before the start, or a start more than a year away.</li>
 <li>An event may overlap one that is running or planned: a note names it, and the rates multiply while both run.</li>
 <li>While it runs, it multiplies the rates you set in <a href="#rates">Rates</a>. A ×2 event on a ×3 server pays ×6. The total stops at ×1000, and a boost stops at ×10 however many events stack. While an event is running, a line on the card starting <em>Rates in effect now</em> lists the rates players are getting, and says which rate a cap held down.</li>
@@ -872,7 +909,7 @@ If Cloudflare shows error 1033, the tunnel isn't connected: run <code>docker com
 <tr><td>Nightly Cleanup Time</td><td>When the nightly cleanup starts, in the server's local time. The cleanup itself runs 10 minutes after this time. When Disconnect Players at Cleanup is on, players are warned once a minute from 5 minutes after this time until the cleanup runs.</td><td>03:00</td><td>00:00 to 23:59</td></tr>
 <tr><td>Disconnect Players at Cleanup</td><td>Whether the nightly cleanup disconnects every player and restarts the game. With no, players stay online, and the cleanup does the same work either way.</td><td>no</td><td>yes or no</td></tr>
 <tr><td>Announce the Cleanup</td><td>Whether players see the cleanup message when Disconnect Players at Cleanup is off (with it on, they get the disconnect warnings instead). With no, it runs silently.</td><td>no</td><td>yes or no</td></tr>
-<tr><td>Cleanup Message</td><td>The message players see when the cleanup runs, if Announce the cleanup is on.</td><td>The gods walk the realm, restoring order.</td><td>1 to 160 characters</td></tr>
+<tr><td>Cleanup Message</td><td>The message players see when the cleanup runs, if Announce the Cleanup is on.</td><td>The gods walk the realm, restoring order.</td><td>1 to 160 characters</td></tr>
 <tr><td>Sweep in Nightly Cleanup</td><td>Whether the nightly cleanup runs the coin sweep.</td><td>no</td><td>yes or no</td></tr>
 <tr><td>Sweep Coins Up to</td><td>The sweep clears coins of this kind and lower. <em>user defined</em> also takes the fifth coin (runic coins, unless you renamed it under <em>Custom Currency Name</em>) from the floor.</td><td>gold</td><td>none, copper, silver, gold, platinum, user defined</td></tr>
 <tr><td>Sweep Gang Houses</td><td>Whether the sweep takes gang houses too.</td><td>no</td><td>yes or no</td></tr>
@@ -921,7 +958,7 @@ If Cloudflare shows error 1033, the tunnel isn't connected: run <code>docker com
 <p>When you confirm it:</p>
 <ol class="steps">
 <li>The console checks the world. A world nobody has edited yet is built from its game data, so that game data has to be on this computer (in <code>game-data</code>, in <code>old-game-data</code>, or the example world of this version). If it is not, nothing changes and the card says why.</li>
-<li>Players are warned, and the game closes after the minutes you picked.</li>
+<li>In the confirm, set <b><i>Close in</i></b>, press <b><i>Continue</i></b>, type the world's name, and press <b><i>Make Live</i></b>. Players are warned, and the game closes after the minutes you picked.</li>
 <li>The game server stops. The players are backed up, the world is put in place, and the characters are kept or start fresh as the confirm said. The world that was live stays in the list under its own name. If it never had a name, the console names it for you: the words <b><i>Live world until</i></b>, then the date it stopped being live, such as <em>Live world until 2026-12-13</em>.</li>
 <li>The game server starts again, closed, so you can look around first; open it with <b><i>Open the Game</i></b> on the card.</li>
 </ol>
@@ -931,7 +968,7 @@ If Cloudflare shows error 1033, the tunnel isn't connected: run <code>docker com
 
 <section id="tab-moderation">
 <h3>Players › Reports, Bans and Gangs</h3>
-<p>Players › Reports holds what players send you, in three tabs with counts: <b><i>Bug Reports</i></b>, <b><i>Player Requests</i></b>, and <b><i>Tester Issues</i></b>. A push notification opens the matching tab. Players › Bans has three tabs, <b><i>IP Bans</i></b>, <b><i>Mutes</i></b>, and <b><i>What Banned Players See</i></b>. Players › Gangs fixes gang records. The request webhook is under Server › Settings › Integrations. The side menu shows three counts (badges):</p>
+<p>Players › Reports holds what players send you, in three tabs with counts: <b><i>Bug Reports</i></b>, <b><i>Player Requests</i></b>, and <b><i>Tester Issues</i></b>. A push notification opens the matching tab. Players › Bans has three tabs, <b><i>IP Bans</i></b>, <b><i>Mutes</i></b>, and <b><i>What Banned Players See</i></b>. Players › Gangs fixes gang records. The request webhook is under Server › Settings › Integrations. The tabs show three counts (badges):</p>
 <ul>
 <li>open tester issues;</li>
 <li>bug reports and player requests that have not reached GitHub yet, or, without GitHub, the bug reports not yet closed;</li>
@@ -944,7 +981,7 @@ If Cloudflare shows error 1033, the tunnel isn't connected: run <code>docker com
 <h4>Tester Issues</h4>
 <p>Players › Reports › Tester Issues.</p>
 <p>This read-only card lists the issues your testers opened by hand on your GitHub repository, newest first. Each row links to GitHub, where you label, comment on, and close issues.</p>
-<p>It reads the repository on the <a href="#settings-github">GitHub</a> card. Issues the game made are left out: bug reports (<code>tester-report</code>) and player requests (<code>request</code>) have their own cards, and watchdog alerts (<code>ops-alert</code>) show on the <a href="#tile-open-alerts">Open alerts</a> tile. The list is cached for 60 seconds.</p>
+<p>It reads the repository on the <a href="#settings-github">GitHub</a> card. Issues the game made are left out: bug reports (<code>tester-report</code>) and player requests (<code>request</code>) have their own cards, and watchdog alerts (<code>ops-alert</code>) show on the <a href="#tile-open-alerts">Open Watchdog Alerts</a> tile. The list is cached for 60 seconds.</p>
 </section>
 
 <section id="bug-reports">
@@ -1062,7 +1099,7 @@ If Cloudflare shows error 1033, the tunnel isn't connected: run <code>docker com
 <p>Players › Notices › Sent &amp; Problems.</p>
 <p>This card lists mail the server could not send. The server tries most mails again by itself, after 1 minute, 5 minutes, 15 minutes, 1 hour, and 4 hours, then gives up. Code mails and password reset mails stop sooner, because a code works for 15 minutes and a link for 1 hour, and a restart also drops them; the player can ask for a new one.</p>
 <ul>
-<li><b><i>Retry now</i></b> tries that row's mail at once, which can take up to 15 seconds.</li>
+<li><b><i>Try Again Now</i></b> tries that row's mail at once, which can take up to 15 seconds.</li>
 <li><b><i>Remove from List</i></b> drops that row's mail without sending it.</li>
 </ul>
 </section>
@@ -1085,7 +1122,7 @@ If Cloudflare shows error 1033, the tunnel isn't connected: run <code>docker com
 <p>This card lists the five newest notices you sent, and how each went. <b><i>Show Older Notices</i></b> adds 20 more each press, and <b><i>Show Only the Newest</i></b> goes back to five.</p>
 <ul>
 <li><b><i>Stop This Notice</i></b> stops the mails not yet sent; mails already sent cannot be called back.</li>
-<li><b><i>Show Failed Addresses</i></b> opens the addresses that failed. <b><i>Retry failed addresses</i></b> tries them again. They are kept for 30 days after a notice ends, and after that you cannot open or retry them.</li>
+<li><b><i>Show Failed Addresses</i></b> opens the addresses that failed. <b><i>Try Failed Addresses Again</i></b> tries them again. They are kept for 30 days after a notice ends, and after that you cannot open or retry them.</li>
 <li>Skipped means that after you sent the notice, the player turned notices off, changed or removed their address, or asked to delete their account.</li>
 </ul>
 </section>
@@ -1120,7 +1157,7 @@ If Cloudflare shows error 1033, the tunnel isn't connected: run <code>docker com
 <section id="privacy-notice">
 <h4>Privacy Notice</h4>
 <p>Server › Settings › Sign-Up › Privacy Notice.</p>
-<p>This card holds the notice players agree to when they sign up. Players read it at the path <code>/privacy</code> on your game domain, and existing accounts are asked once, at their next sign-in. The state line says how many accounts accepted the current version.</p>
+<p>This card holds the notice players agree to when they sign up. Players read it at the path <code>/privacy</code> on your game domain, and existing accounts are asked at their next sign-in. When the notice's wording changes, players are asked to accept it again. The state line says how many accounts accepted the current version.</p>
 <ul>
 <li><b><i>Run by</i></b> sets who the notice says runs the server; press <b><i>Save Run-by Name</i></b>.</li>
 <li><b><i>Contact</i></b> sets how to reach you, an email address or a URL; press <b><i>Save Contact Address</i></b>. Each can be up to 120 characters.</li>
@@ -1139,9 +1176,9 @@ If Cloudflare shows error 1033, the tunnel isn't connected: run <code>docker com
 <h4>Invites</h4>
 <p>Server › Settings › Sign-Up › Invites.</p>
 <p>This card makes codes that let a new player create an account. Each code works once. A new server asks for an invite code at sign-up, unless you set it up for <a href="#install-local">just this computer</a>, where the code starts off and the console can turn it on.</p>
-<p>The switch <b><i>Sign-Up Needs an Invite</i></b> turns invites on or off at once; with invites off, anyone can sign up. <strong>Turn invites off when you open the game to the public.</strong> The same switch is in Game › Game Options.</p>
+<p>The switch <b><i>Sign-Up Needs an Invite</i></b> turns invites on or off, at once after you confirm; with invites off, anyone can sign up. <strong>Turn invites off when you open the game to the public.</strong> The same switch is in Game › Game Options.</p>
 <ul>
-<li>Under <strong>New Invites</strong>, type how many in <b><i>How many</i></b>, from 1 to 50. Add a note for yourself, such as where you posted the codes (keep no names in notes), and press <b><i>Create Invites</i></b>. The new codes show once, below, for you to give to players.</li>
+<li>Under <strong>New Invites</strong>, type how many in <b><i>How Many</i></b>, from 1 to 50. Add a note for yourself, such as where you posted the codes (keep no names in notes), and press <b><i>Create Invites</i></b>. The new codes show once, below, for you to give to players.</li>
 <li><b><i>Show unused only</i></b> narrows the list. <b><i>Revoke Invite</i></b> on a row makes that unused code stop working.</li>
 </ul>
 </section>
@@ -1171,7 +1208,7 @@ If Cloudflare shows error 1033, the tunnel isn't connected: run <code>docker com
 <li>Type part of a place name, such as <code>Berlin</code> or <code>New_York</code>, pick the zone from the list, and press <b><i>Save Time Zone</i></b>. Every page changes at once.</li>
 <li>Save an empty box to use the time zone of the computer the server runs on, the default.</li>
 <li>A date and time you type, such as an event's start, is a time in this zone. The console allows for summer time. When the clocks go forward, a time that does not exist that night moves on by the skipped hour (02:30 becomes 03:30). When the clocks go back, a time that happens twice means the first of the two.</li>
-<li>Players never see this time zone. The nightly cleanup time is a time in this zone too, so changing the zone changes when the cleanup runs.</li>
+<li>Players never see the zone's name. The game runs on this time zone too: the nightly cleanup time is a time in this zone, and monsters that only come out at certain hours follow it.</li>
 </ul>
 </section>
 
@@ -1232,7 +1269,7 @@ If Cloudflare shows error 1033, the tunnel isn't connected: run <code>docker com
 <figcaption>The Backups page. The red line stays until the off-site backup has run once.</figcaption></figure>
 <p>This card shows the backups of the player file: the accounts, the characters, and the game as it stands, such as what lies in each room. The world as built is a separate file, copied beside the backups whenever it changes. The server backs it up at start-up, then on the timer in the Schedule part.</p>
 <ul>
-<li>The status line gives the age of the newest and oldest backup and how many are kept. <em>Late</em> means the newest backup is more than twice the backup interval old. If the last backup failed, the card says when and why.</li>
+<li>The status line gives the age of the newest and oldest backup and how many are kept. The card says the next backup is overdue when the newest one is more than twice the backup interval old. If the last backup failed, the card says when and why.</li>
 <li>The second line is about the off-site backup. It turns red when the daily off-site run has stopped. That shows in any of three ways: the newest off-site copy is more than a day and a half old, it is older than every recent backup kept here, or no off-site copy was made. <a href="#offsite-backups">Off-site backups</a> sets it up.</li>
 <li><b><i>Back Up Now</i></b> makes a backup at once.</li>
 <li><b><i>Check Latest Backup</i></b> checks that the newest backup is whole and compares its account and character counts with the live game. Do not restore a damaged one.</li>
@@ -1253,7 +1290,7 @@ If Cloudflare shows error 1033, the tunnel isn't connected: run <code>docker com
 <section id="backup-list">
 <h4>Backup List</h4>
 <p>Server › Backups.</p>
-<p>This card lists every backup on this computer, newest first, 10 at a time, and <b><i>Show 10 more</i></b> adds the next 10. Each row shows when it was made, its size, the game version, and whether it is encrypted.</p>
+<p>This card lists every backup on this computer, newest first, 10 at a time, and <b><i>Show 10 More</i></b> adds the next 10. Each row shows when it was made, its size, the game version, and whether it is encrypted.</p>
 <ul>
 <li><b><i>Details</i></b> checks that the backup is whole and shows its counts beside the live game's.</li>
 <li><b><i>Restore</i></b> puts the game back to the moment of that backup. See <a href="#restore">Restoring a backup</a>.</li>
@@ -1351,7 +1388,7 @@ If Cloudflare shows error 1033, the tunnel isn't connected: run <code>docker com
 <li>what was done, and the result.</li>
 </ul>
 <p>A row for an action the game server has not carried out yet says <em>Waiting…</em>, and shows the game server's result once it is done.</p>
-<p>Rows are split into days, and today is open. A day shows its first 50 rows, and a button such as <b><i>Show 12 more from today</i></b> shows the rest. The same action done several times in a row shows once, with a count such as ×3.</p>
+<p>Rows are split into days, and today is open. A day shows its first 50 rows, and a button such as <b><i>Show 12 More from today</i></b> shows the rest. The same action done several times in a row shows once, with a count such as ×3.</p>
 <p>The tab loads the last 100 actions; press <b><i>Load Earlier Actions</i></b> to load the 100 before them.</p>
 </section>
 
@@ -1369,7 +1406,7 @@ If Cloudflare shows error 1033, the tunnel isn't connected: run <code>docker com
 <li><b><i>Find</i></b> keeps the lines that hold its text, such as <code>backup failed</code>, an event name such as <code>backup_failed</code>, an account, or an IP address.</li>
 </ul>
 <p>Each line shows its time, its level (info, warn, or error), what happened, such as <b>Sign-in failed</b>, and its details, such as <code>account kel_t</code>. On a computer, hold the pointer on a line to see the program's own event name, such as <code>auth_failed</code>; the terminal log, and the steps in this guide that read it, use those event names instead of the plain wording shown here. A warning or an error has a <b><i>Details</i></b> link that shows the line exactly as the program wrote it.</p>
-<p>The same line written several times in a row shows once, with a count such as ×12; press <b><i>Expand</i></b> to see each of them. A day shows its first 50 lines, and a button such as <b><i>Show 209 more from today</i></b> shows the rest.</p>
+<p>The same line written several times in a row shows once, with a count such as ×12; press <b><i>Expand</i></b> to see each of them. A day shows its first 50 lines, and a button such as <b><i>Show 209 More from today</i></b> shows the rest.</p>
 <p>The tab loads the last 1000 lines; press <b><i>Load Older Lines</i></b> to load the 1000 before them.</p>
 <p><b><i>Download Log</i></b> saves every line in the time range and the level (All, Warnings, or Errors) you picked to a text file. With text in <b><i>Find</i></b>, it saves only the lines on the tab that hold the text.</p>
 </section>
@@ -1378,7 +1415,7 @@ If Cloudflare shows error 1033, the tunnel isn't connected: run <code>docker com
 <h4>Dropped Connections</h4>
 <p>Server › Activity &amp; Logs › Dropped Connections lists connections the game server closed because the player's browser went silent.</p>
 <p>When the browser does not answer the game server's checks for a while, the game server closes the connection, and the character stays in the game for a short time, then logs off.</p>
-<p>Each row is one drop, newest first: the last 50 drops from the last 7 days. Press <b><i>Refresh</i></b> to read the log again. The same drops also show on the Logs tab as <b>Connection closed</b>.</p>
+<p>Each row is one drop, newest first: the last 50 drops from the last 7 days. Press <b><i>Reload</i></b> to read the log again. The same drops also show on the Logs tab as <b>Connection closed</b>.</p>
 <ul>
 <li><b><i>When</i></b> and <b><i>Player</i></b> say when it happened and whose it was: the character, then the account. While the game server is down, the connection server (the separate program that holds every player's connection) logs its own drops, and those rows say <b>Character not known (game server was down)</b>.</li>
 <li><b><i>Last Heard from the Browser</i></b> is how long the browser had sent nothing of any kind before the drop. <b><i>Last Reply to a Check</i></b> is how long since the browser last answered a check. <b><i>Connected for</i></b> is how long the connection had lasted.</li>
@@ -1455,7 +1492,7 @@ docker compose exec engine node dist/admin/cli.js world status</code></pre>
 <p>You make changes in a <strong>draft</strong>. Players see nothing until you <strong>publish</strong> it, so a half-finished idea can wait in its draft as long as you like.</p>
 <h4>Installing it</h4>
 <ol class="steps">
-<li><strong>Get its file.</strong> It is named <code>editor-&lt;version&gt;.lzaddon</code>, with the editor's version in place of <code>&lt;version&gt;</code>, and the release notes for each version of the editor say where to download it.</li>
+<li><strong>Get its file.</strong> Download it from the <a href="https://github.com/LazarusMUD-Addons/editor/releases">editor's releases page</a>. It is named <code>editor-&lt;version&gt;.lzaddon</code>, with the editor's version in place of <code>&lt;version&gt;</code>.</li>
 <li><strong>Install it.</strong> On Server › Add-ons, under <strong>Install an Add-on</strong>, pick the file, read what it may do, and press <strong>Install</strong>. <a href="#add-on-install">Details</a>.</li>
 <li><strong>Turn it on.</strong> On the same page, find the Content editor and turn on its <strong>On</strong> switch.</li>
 <li><strong>Restart the console.</strong> Press <strong>Restart Console</strong>. The game keeps running, and the page reloads by itself. The console's menu now has two more pages under <strong>Add-ons</strong>: <strong>Content editor</strong> and <strong>Builders</strong>.</li>
@@ -1467,7 +1504,7 @@ docker compose exec engine node dist/admin/cli.js world status</code></pre>
 <li><strong>Make a draft.</strong> In <strong>Drafts</strong>, at the bottom of the page, type a name and press <strong>New Draft</strong>.</li>
 <li><strong>Change something.</strong> Pick a kind of content on the left, such as Items, then pick one from the list to open it on the right. Press <strong>Edit</strong>, change what you want, and press <strong>Save to Draft</strong>.</li>
 <li><strong>Check it.</strong> In Drafts, press <strong>Check Draft</strong> to list mistakes, such as an exit that leads to a room that is not there. Errors stop a publish; warnings do not.</li>
-<li><strong>Try it.</strong> Press <strong>Play This Draft</strong>, make a test character with <strong>New Character…</strong>, and press <strong>Play</strong>. You play the draft in a separate copy of the game, and nothing you do there reaches your players.</li>
+<li><strong>Try it.</strong> Press <strong>Play This Draft</strong>, press <strong>New Test Character…</strong>, fill in the form, press <strong>Save</strong>, then press <strong>Play</strong>. You play the draft in a separate copy of the game, and nothing you do there reaches your players.</li>
 <li><strong>Publish it.</strong> Press <strong>Publish Preview</strong> to see what goes into the running game at once and what waits for the next restart, then press <strong>Publish</strong>.</li>
 </ol>
 <p>To take a publish back, open <strong>History</strong> from the menu by the world's name, pick the publish, and press <strong>Revert This Publish</strong>. That makes a draft that puts things back, which you publish like any other.</p>
@@ -1485,7 +1522,7 @@ docker compose exec engine node dist/admin/cli.js world status</code></pre>
 <p>Builders are the people who edit your world in the Content editor. You manage them on the editor's <strong>Builders</strong> page: <strong>Add-ons › Builders</strong> in the console's menu. Each has a role: Viewer reads, Builder edits drafts, Reviewer also reviews them, and Publisher also puts them live.</p>
 <p>A builder signs in with their email and a sign-in code. When the console's mail is set up, the code is emailed to them. Without mail, their browser shows the code, and you approve it on the Builders page under <strong>Sign-ins waiting</strong>: ask them to read you the code on their screen, and approve it only if it is the same.</p>
 <p>If someone asks for too many codes, the account is put on hold, and no code is emailed until the hold ends; the Builders page shows when that is. If you know it was the builder, press <strong>Clear hold</strong>, and their next sign-in gets a code at once.</p>
-<p><strong>Sign Out</strong> ends one browser's sign-in. <strong>Remove</strong> ends all of them and closes the account, and the name stays in the world's history.</p>
+<p><strong>Sign out</strong> ends one browser's sign-in. <strong>Remove</strong> ends all of them and closes the account, and the name stays in the world's history.</p>
 </section>
 
 <section id="builders-setup">
@@ -1543,7 +1580,7 @@ docker compose exec engine node dist/admin/cli.js world status</code></pre>
 
 <section id="builder-invites">
 <h3>Inviting a builder</h3>
-<p>On the Builders page, under <strong>Invite a builder</strong>, type their name and email, pick a role, and press <strong>Invite</strong>. For a Builder or a Reviewer, <strong>Can Edit</strong> sets what they may change: the whole world, or only what you tick. The page shows a one-time link that works for 7 days; copy it and send it to them yourself.</p>
+<p>On the Builders page, under <strong>Invite Someone</strong>, type their name and email, pick a role, and press <strong>Invite Someone</strong>. For a Builder or a Reviewer, <strong>Can Edit</strong> sets what they may change: the whole world, or only what you tick. The page shows a one-time link that works for 7 days; copy it and send it to them yourself.</p>
 <p>The link shows only once, so if you lose it, press <strong>Revoke</strong> next to the invite and make a new one.</p>
 </section>
 
@@ -1576,7 +1613,7 @@ docker compose exec engine node dist/admin/cli.js world status</code></pre>
 <pre><code>node deploy/lazarusmud.mjs editor ../myworld</code></pre>
 <p><strong>Send the changes back.</strong> Everything you published in your copy is sent. If the copy also has drafts you have not published, you are asked whether to send one of them along.</p>
 <pre><code>node deploy/lazarusmud.mjs editor --send ../myworld</code></pre>
-<p>It prints the draft's number on the server, and lists anything you changed that somebody changed on the server too. For each of those, open the draft in the server's editor and choose <strong>Keep My Version</strong> or <strong>Use Published Version</strong>. If you send the same folder again, that makes a second draft with everything in it, so discard the older one.</p>
+<p>It prints the draft's number on the server, and lists anything you changed that somebody changed on the server too. For each of those, open the draft in the server's editor and choose <strong>Keep My Change</strong> or <strong>Use Published</strong>. If you send the same folder again, that makes a second draft with everything in it, so discard the older one.</p>
 <p><strong>The key</strong> is kept on the builder's computer, for that address only, so it is asked for once, and if the server stops taking it, you are asked for a new one. To forget it:</p>
 <pre><code>node deploy/lazarusmud.mjs editor --forget-key https://build.mygame.com</code></pre>
 <p>On a Mac or Linux, only your own account can read the file it is kept in. On Windows, it is as private as your user folder. Forgetting a key does not revoke it on the server.</p>
@@ -1586,7 +1623,7 @@ docker compose exec engine node dist/admin/cli.js world status</code></pre>
 <section id="assistant">
 <h3>The Assistant</h3>
 <p>The Assistant is the Content editor's AI helper. A builder asks it for rooms, monsters, items or shops, and it writes them into a new draft that a person reviews and publishes.</p>
-<p>It uses an AI service, Anthropic or OpenRouter, so you need your own account there and a key that you make on the service's website. The service charges your account for what the Assistant uses. Set it up on the Builders page, under <strong>Assistant</strong>: pick the AI service and the model, paste the key, set a monthly limit, and press <strong>Save</strong>. Then press <strong>Test Key</strong>: it asks the service whether the key works, and costs nothing.</p>
+<p>It uses an AI service, Anthropic or OpenRouter, so you need your own account there and a key that you make on the service's website. The service charges your account for what the Assistant uses. Set it up on the Builders page, under <strong>Assistant</strong>: pick the AI service and the model, paste the key, set a monthly limit, and press <strong>Save</strong>. Then press <strong>Test key</strong>: it asks the service whether the key works, and costs nothing.</p>
 <p>With Anthropic, pick Claude Opus 5.5 or Claude Sonnet 5.5. With OpenRouter, type to search OpenRouter's own list of models and pick one. Only models that can work with the editor are listed, each with OpenRouter's price.</p>
 <p>The key never leaves the server and never shows again: the card shows only its last four characters. Each request, and the parts of your world the Assistant reads to answer it, go to the service you picked.</p>
 <p>Once its spending reaches the monthly limit, the Assistant stops until the next month. A builder can use it only after you turn on <strong>May use the Assistant</strong> under their name on the Builders page. Viewers and API keys cannot use it.</p>
@@ -1672,7 +1709,7 @@ For Claude Code, use this command instead, with your own key, address and path i
 <h4>Encrypted by default</h4>
 <p>Off-site copies are encrypted with the age tool. After each backup, the game server writes an encrypted twin into <code>db/backups/offhost/</code>, named like <code>players-&lt;time&gt;Z.db.age</code>, and the script copies that folder. The first encrypted run deletes plain copies an earlier version left in a local destination; clear a remote destination by hand.</p>
 <div class="warn"><p><strong>You keep the backup key, not the server.</strong> Make it on the console: Server › Backups › Backup Key › <b><i>Make the Backup Key</i></b>. It is made in your browser and shown once: save it in your password manager or your Mac's Keychain, then paste it back to confirm. The server keeps only a public half, which locks backups but cannot open them. Until there is a key, no encrypted copy is made, and without the key, no encrypted backup can be read.</p></div>
-<p>An older server has its key in <code>$LAZARUSMUD_DATA/db/keys/backup-age-key.txt</code>, and the Backup Key card says so in amber. <b><i>Move the Key Off This Computer</i></b> makes a new key, re-encrypts every encrypted backup on this computer so that the new key opens it, and deletes the old key file. Off-site copies made before then still need the old key until they are pruned, which takes about five weeks, because the off-site folder keeps the newest copy of each of the last 7 days and of the last 4 Sundays. Keep a copy of the old key until then.</p>
+<p>An older server has its key in <code>$LAZARUSMUD_DATA/db/keys/backup-age-key.txt</code>, and the Backup Key card says so in amber. <b><i>Move the Key Off This Computer</i></b> makes a new key, re-encrypts every encrypted backup on this computer so that the new key opens it, and deletes the old key file. Off-site copies made before then still need the old key until they are pruned, which takes about five weeks, because the off-site folder keeps the newest copy of each of the last 7 days and of the last 4 Sundays. Keep a copy of the old key until then. (On Windows, the off-site folder instead keeps the same backups as the server does.)</p>
 <p><b><i>Restore…</i></b> on an encrypted backup asks for the key and uses it for that restore only. <b><i>Check Latest Backup</i></b> and <b><i>Details</i></b> need no key.</p>
 <p>To decrypt a backup on any computer with the age tool:</p>
 <pre><code>age -d -i backup-key.txt players-&lt;time&gt;Z.db.age &gt; players.db</code></pre>
@@ -1688,18 +1725,18 @@ For Claude Code, use this command instead, with your own key, address and path i
 <p>Restore when the player file is lost or damaged; you lose everything that happened after the backup.</p>
 <p><strong>From the console.</strong> Open Server › Backups, and find the <a href="#backup-list">Backup List</a> card. Press <b><i>Details</i></b> on the backup first: it must say the backup is whole.</p>
 <ol class="steps">
-<li>Press <b><i>Restore</i></b> on that backup, and pick how many minutes the players are warned (0 closes the game at once).</li>
+<li>Press <b><i>Restore</i></b> on that backup, pick how many minutes the players are warned (0 closes the game at once), and press <b><i>Continue</i></b>.</li>
 <li>Type the backup's time, as the list shows it, for example <code>13 Nov 20:56</code>, and press <b><i>Restore</i></b>. The console then:<ul><li>warns the players and closes the game, as <a href="#close-the-game">Close the Game</a> does</li><li>keeps the current player file as a backup marked <em>Before restore</em></li><li>puts the backup in place and starts the game server.</li></ul></li>
-<li>The game stays closed: sign in and look, then press <b><i>Open the Game</i></b> on the card.</li>
+<li>The game stays closed. To look inside first, add your account under <b><i>Accounts Allowed In</i></b> (Game › Live Ops › Close the Game), press <b><i>Save Changes</i></b>, and sign in. Then press <b><i>Open the Game</i></b> on the card. If you don't see that button, reload the page.</li>
 </ol>
-<p>A restore from the console puts back only accounts and characters. It keeps the live world, unless the backup names another world and you choose to take the backup's world in the Restore dialog. Your settings and the console's records stay as they are, whereas a restore by hand puts back the whole file, settings included. To move the game to a new computer, see <a href="#move-computer">Moving to a new computer</a>.</p>
+<p>A restore from the console puts back the whole game as the backup has it: accounts, characters, gangs, bots, monsters, items on the floor, shop stock, and invites. It keeps the live world, unless the backup names another world and you choose to take the backup's world in the Restore dialog. Your settings and the console's records stay as they are, whereas a restore by hand puts back the whole file, settings included. To move the game to a new computer, see <a href="#move-computer">Moving to a new computer</a>.</p>
 <p>If the game server does not start with the backup, the console puts the current player file back. A restore cannot run during an update, and it needs the game server running; if that is not running, restore by hand.</p>
 <p><strong>By hand.</strong> Work through the steps in order.</p>
 <ol class="steps">
-<li><strong>Check the backup.</strong> On the Backups card, press <b><i>Check Latest Backup</i></b>, which should say <em>readable and whole</em>. To check another one, run:
+<li><strong>Check the backup.</strong> On the Backups card, press <b><i>Check Latest Backup</i></b>, which should say <em>readable and whole</em>. To check another one, run this in the <code>deploy</code> folder:
 <pre><code>docker compose exec engine node dist/admin/cli.js backup verify /var/lib/lazarusmud/backups/&lt;file&gt;</code></pre>
 The result should say the integrity is <code>ok</code>. If you start from an off-site copy, or from a backup here that ends in <code>.db.age</code>, read it back first, as described in <a href="#offsite-backups">Off-site backups</a>, and put the <code>.db</code> file in <code>$LAZARUSMUD_DATA/db/backups/</code>.</li>
-<li><strong>Pause the watchdog and stop the game server.</strong> Make an empty file named <code>maintenance</code> in the watchdog folder (<code>$LAZARUSMUD_DATA/watchdog</code>), or use <b><i>Stop Game Server</i></b> in the console, which does it for you. From the command line:
+<li><strong>Pause the watchdog and stop the game server.</strong> Make an empty file named <code>maintenance</code> in the watchdog folder (<code>$LAZARUSMUD_DATA/watchdog</code>), or use <b><i>Stop Game Server</i></b> in the console, which does it for you. From the command line, in the <code>deploy</code> folder:
 <pre><code>docker compose stop engine</code></pre>
 </li>
 <li><strong>Move the old files aside.</strong> In <code>$LAZARUSMUD_DATA/db/</code>, move <code>players.db</code> <em>and every <code>players.db-*</code> file beside it</em> into a dated folder, all together. They end in <code>-journal</code>, <code>-wal</code>, or <code>-shm</code>, and after a clean stop there are none. The <code>-wal</code> file holds saved rows that <code>players.db</code> does not have yet, so keep it with its file.</li>
@@ -1707,7 +1744,7 @@ The result should say the integrity is <code>ok</code>. If you start from an off
 <li><strong>Start the game server.</strong> Run <code>docker compose start engine</code>, or press <b><i>Start Game Server</i></b>. Look for <code>engine_started</code> in the log, then sign in, or run <code>docker compose exec engine node dist/admin/cli.js invite list</code> from the <code>deploy</code> folder, to see that the data is right.</li>
 </ol>
 <div class="warn"><p><strong>Never delete the <code>players.db-*</code> files, and never leave one beside the restored file.</strong> An old <code>players.db-wal</code> file is silently replayed into the backup the next time the database opens, so you would no longer be running the backup. A leftover <code>-journal</code> file may also change the restored file, so move it aside too.</p></div>
-<p>When you delete the watchdog's <code>maintenance</code> file by hand, wait until the watchdog's next check has run (a <code>watchdog_pass</code> line in <code>watchdog.log</code>) before you delete it; <a href="#watchdog">The watchdog</a> explains why.</p>
+<p>Last, delete the watchdog's <code>maintenance</code> file if you made it. Wait first until the watchdog has checked once after the restart (a <code>watchdog_pass</code> line in <code>watchdog.log</code>); <a href="#watchdog">The watchdog</a> explains why. If you used <b><i>Stop Game Server</i></b>, <b><i>Start Game Server</i></b> does this for you.</p>
 </section>
 
 <section id="change-world">
@@ -1727,7 +1764,7 @@ The result should say the integrity is <code>ok</code>. If you start from an off
 <li>Starts the game server on the new world.</li>
 </ol>
 <p>Players then sign in as before and make a new character in the new world.</p>
-<div class="warn"><p><strong>If the reset fails,</strong> the game server stays stopped, with the new game files already in place. Read the installer's message, fix what it names, and run the installer again. The players are not changed until the reset finishes, so to go back to the old world, move the files from the newest folder in <code>old-game-data</code> back into <code>game-data</code> and run the installer again.</p></div>
+<div class="warn"><p><strong>If the reset fails,</strong> the game server stays stopped. Read the installer's message, fix what it names, and run the same command again. The players are not changed until the reset finishes. To stay on the old world instead, run <code>node deploy/install.mjs</code> without <code>--example-world</code>: it puts the old game files back first.</p></div>
 <p>Running the installer again with new game data restarts a running game server, so it loads that data at once, even when the game server is already up to date.</p>
 </section>
 
@@ -1745,7 +1782,7 @@ The result should say the integrity is <code>ok</code>. If you start from an off
 
 <section id="restarts">
 <h3>Restarts</h3>
-<p>To restart the game server while people play, use <a href="#restart">Restart</a> on Game › Live Ops. From the command line:</p>
+<p>To restart the game server while people play, use <a href="#restart">Restart</a> on Game › Live Ops. From the command line, in the <code>deploy</code> folder:</p>
 <pre><code>docker compose exec engine node dist/admin/cli.js restart in 10
 docker compose exec engine node dist/admin/cli.js restart now
 docker compose exec engine node dist/admin/cli.js restart cancel</code></pre>
@@ -1757,7 +1794,7 @@ docker compose exec engine node dist/admin/cli.js restart cancel</code></pre>
 <section id="update">
 <h3>Updating</h3>
 <p>An update puts a new version of the game on your server, and players see a short reconnect.</p>
-<p><strong>From the console.</strong> First, get the release onto this computer: fetch its tag (as in step 1 of <em>By hand</em>, below), and copy its game server image file and web page file next to the game folder. The console checks for a new release every 30 minutes and alerts your devices. Open Server › Updates and press the <b><i>Update to</i></b> button, which names the release, such as <b><i>Update to v0.2.0</i></b>. The console then:</p>
+<p><strong>From the console.</strong> First, get the release onto this computer: fetch its tag (with <code>git fetch --tags</code>), and put its game server image file and web page file next to the game folder. To download them, run the lines in <a href="#install-files">Get the game files</a>, but make the first line <code>V=$(git tag --sort=-v:refname | head -n 1)</code> (on Windows, <code>$v = git tag --sort=-v:refname | Select-Object -First 1</code>). The console checks for a new release every 30 minutes and alerts your devices. Open Server › Updates and press the <b><i>Update to</i></b> button, which names the release, such as <b><i>Update to v0.2.0</i></b>. The console then:</p>
 <ul>
 <li>backs up the players and closes the game after the minutes in <b><i>Close in</i></b>, as <a href="#close-the-game">Close the Game</a> does</li>
 <li>puts in the new version and opens the game.</li>
@@ -1768,21 +1805,19 @@ docker compose exec engine node dist/admin/cli.js restart cancel</code></pre>
 <p>The same steps run in a terminal: <code>node deploy/update.mjs check</code>, then <code>node deploy/update.mjs apply v0.2.0</code>, using the new version. The Updates card works only on a server installed from a release; on any other server, such as a source checkout, update by hand.</p>
 <p><strong>By hand.</strong> Work through these steps in order.</p>
 <ol class="steps">
-<li><strong>Get the new version and check it.</strong> Get the new release with <code>git fetch --tags</code>, or ask the person who sends you releases to push its tag to you. Read what it changes with <code>git tag -l -n99 v0.2.0</code>, using the new release's name. If it says the database changes, the backup in step 5 is how you go back. Check it out with <code>git checkout v0.2.0</code>, run <code>pnpm install --frozen-lockfile</code>, and run <code>scripts/prod-smoke.sh</code>, which must pass. Copy the new release's game server image file next to the game folder, as <a href="#install-files">Get the game files</a> describes.</li>
-<li><strong>Put the new web page in place.</strong> Copy the new release's web page file next to the game folder too, and run the commands in <a href="#install-client">Put the web page in place</a>. The installer in step 6 does this for you.</li>
+<li><strong>Get the new version and check it.</strong> Get the new release with <code>git fetch --tags</code>, or ask the person who sends you releases to push its tag to you. Read what it changes with <code>git tag -l -n99 v0.2.0</code>, using the new release's name. If it says the database changes, the backup in step 5 is how you go back. Check it out with <code>git checkout v0.2.0</code>, and run <code>pnpm install --frozen-lockfile</code>. Copy the new release's game server image file next to the game folder, as <a href="#install-files">Get the game files</a> describes.</li>
+<li><strong>Get the new web page file.</strong> Copy the new release's web page file next to the game folder too. The installer in step 6 puts it in place.</li>
 <li><strong>Warn players, if you like.</strong> Send a <a href="#broadcast">broadcast</a>, or schedule a <a href="#restart">restart</a>. For example: <em>Restarting for an update in 5 minutes.</em></li>
 <li><strong>Pause the watchdog.</strong> Use <b><i>Stop Game Server</i></b>, or make the <code>maintenance</code> file (see <a href="#watchdog">The watchdog</a>).</li>
 <li><strong>Make a backup.</strong> Press <b><i>Back Up Now</i></b>.</li>
-<li><strong>Load and start the new version.</strong> The simple way is to run the installer again, <code>node deploy/install.mjs</code>. By hand, load the new image file and check its image ID as <a href="#install-start">Load and start the game server</a> shows, set the <code>BUILD_ID</code> variable in your terminal to the new release's name, as you did in <a href="#install-client">Put the web page in place</a>, and run this from the <code>deploy</code> folder:
-<pre><code>docker compose up -d engine proxy</code></pre>
-The old game server saves every player and exits, and the new one changes the database to its own layout if that changed.</li>
+<li><strong>Load and start the new version.</strong> Run the installer again, <code>node deploy/install.mjs</code>. The old game server saves every player and exits, and the new one changes the database to its own layout if that changed.</li>
 <li><strong>Keep the previous version</strong> for a rollback. List the versions with <code>docker image ls lazarusmud-engine</code>, and do not remove the old one yet.</li>
 <li><strong>Let the watchdog check again</strong>, the opposite of pausing it. If you paused it with <b><i>Stop Game Server</i></b>, press <b><i>Start Game Server</i></b>; if you made the <code>maintenance</code> file, delete it as <a href="#watchdog">The watchdog</a> explains.</li>
 </ol>
 <p><strong>Resetting the monsters during an update.</strong> Set the reset with the <em>running</em> game server before you load the new one:</p>
 <pre><code>docker compose exec engine node dist/admin/cli.js world reset-monsters</code></pre>
 <p>The new version reads the setting at its first start. Do not use <code>docker compose run</code> with the new version while the old game server is running: the new version would open the database while the old one is still using it, which can damage it. If the running version is too old to have this command, stop it first with <code>docker compose stop engine</code>, then run <code>docker compose run --rm --no-deps engine node dist/admin/cli.js world reset-monsters</code>, and then the load and start step above.</p>
-<p><strong>A web-page-only update.</strong> To check whether a release changes only the web page, run <code>git diff --stat &lt;old version&gt; &lt;new version&gt; -- packages/engine</code> in the game folder: if it prints nothing, the game server's code did not change. Then run the lines in <a href="#install-client">Put the web page in place</a> with the new release's web page file. That is all, with no restart, and open pages show a <em>New version available</em> prompt within 5 minutes.</p>
+<p><strong>A web-page-only update.</strong> <code>node deploy/update.mjs check</code> says <em>web page only</em> when the game server's code did not change. Then <code>node deploy/update.mjs apply</code>, with the release's name, puts in the new web page with no restart, and open pages show a <em>New version available</em> prompt within 5 minutes.</p>
 </section>
 
 <section id="rollback">
@@ -1801,8 +1836,7 @@ The old game server saves every player and exits, and the new one changes the da
 <li>Fix what the Updates card named before you update again.</li>
 </ol>
 <p>If the console shows the new version's number, or the game server does not start, go back by hand with the steps below, then press <b><i>Open the Game</i></b>.</p>
-<p><strong>By hand.</strong> Use these steps when the console cannot go back. If you used the installer, check out the previous release, for example <code>git checkout v0.1.0</code>, and run <code>node deploy/install.mjs</code> again, which goes through every step: steps already done are left alone, the web page files are replaced, and the game server is started on the version you checked out. If you installed by hand, run this from the <code>deploy</code> folder:</p>
-<pre><code>BUILD_ID=&lt;previous-tag&gt; docker compose up -d engine</code></pre>
+<p><strong>By hand.</strong> Use these steps when the console cannot go back. Check out the previous release, for example <code>git checkout v0.1.53</code>, run <code>pnpm install --frozen-lockfile</code>, and run <code>node deploy/install.mjs</code> again. It goes through every step: steps already done are left alone, the web page files are replaced, and the game server is started on the version you checked out. Keep that release's web page file next to the game folder, because the installer needs it.</p>
 <p>An older version refuses a database that a newer version already changed, and the log says <code>db_schema_too_new</code> (the players) or <code>content_schema_too_new</code> (the world). In that case, restore the backup you made before the update, as in <a href="#restore">Restoring a backup</a>, and start the older version again.</p>
 </section>
 
@@ -1842,13 +1876,13 @@ The old game server saves every player and exits, and the new one changes the da
 <p>The installer writes the <code>watchdog.env</code> it needs (see <a href="#settings-watchdog-env">the settings</a>). Run the line for your computer, then check <code>watchdog.log</code> in the watchdog folder (<code>$LAZARUSMUD_DATA/watchdog</code>), which should show a <code>watchdog_pass</code> line every minute. Each line ends with an <code>actions</code> list: what the watchdog did on that check. On a check that finds the game healthy, the list holds <code>ping skipped (no HEALTHCHECK_PING_URL)</code> when the <b><i>Ping URL</i></b> setting is empty, or <code>ping ok</code> when it holds an address. The console saves Ping URL in <code>watchdog.env</code> as the line <code>HEALTHCHECK_PING_URL</code>.</p>
 <dl>
 <dt>Mac</dt>
-<dd>Open <code>deploy/com.lazarusmud.watchdog.plist</code> in a text editor. Change its four lines that start with <code>/path/to/</code>:
+<dd>The installer already did this. To do it again, run the installer. By hand, copy <code>deploy/com.lazarusmud.watchdog.plist</code> to <code>~/Library/LaunchAgents/</code> and open the copy in a text editor (leave the original as it is, so updates stay clean). Change its four lines that start with <code>/path/to/</code>:
 <ul>
 <li><code>/path/to/lazarusmud/deploy/watchdog.sh</code> becomes the <code>deploy</code> folder of your game, for example <code>/Users/jane/lazarusmud/deploy/watchdog.sh</code>.</li>
 <li><code>/path/to/lazarusmud-data/watchdog.env</code> becomes your data folder, for example <code>/Users/jane/lazarusmud-data/watchdog.env</code>.</li>
 <li>The two <code>/path/to/lazarusmud-data/watchdog/watchdog.log</code> lines become <code>/Users/jane/lazarusmud-data/watchdog/watchdog.log</code>.</li>
 </ul>
-Save it, copy it to <code>~/Library/LaunchAgents/</code>, and run <code>launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.lazarusmud.watchdog.plist</code>.</dd>
+Save it, and run <code>launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.lazarusmud.watchdog.plist</code>.</dd>
 <dt>Linux</dt>
 <dd><code>deploy/linux/install-watchdog.sh $LAZARUSMUD_DATA/watchdog.env</code>. It makes a systemd user timer called <code>lazarusmud-watchdog.timer</code>. Run <code>sudo loginctl enable-linger $USER</code> so it keeps running after sign-out and restarts. <code>deploy/linux/install-watchdog.sh --uninstall</code> removes it.</dd>
 <dt>Windows</dt>
@@ -1886,7 +1920,7 @@ Save it, copy it to <code>~/Library/LaunchAgents/</code>, and run <code>launchct
 
 <section id="bug-reports-day">
 <h3>Bug Reports</h3>
-<p>Players send bug reports from the game, which land in the console, and on GitHub too if you filled in the <a href="#settings-github">GitHub</a> card. Open <a href="#bug-reports">Bug Reports</a>, read each one, and <b><i>Close Report</i></b> when handled, with a reply if you like. Each report names the version and the room, and lists the player's last commands. The Bug Reports count in the side menu shows the reports that have not reached GitHub yet; without GitHub, it shows the reports not yet closed.</p>
+<p>Players send bug reports from the game, which land in the console, and on GitHub too if you filled in the <a href="#settings-github">GitHub</a> card. Open <a href="#bug-reports">Bug Reports</a>, read each one, and <b><i>Close Report</i></b> when handled, with a reply if you like. Each report names the version and the room, and lists the player's last commands. The <b><i>Reports</i></b> count in the side menu adds open player requests to bug reports: those that have not reached GitHub yet, or without GitHub, those not yet closed.</p>
 </section>
 
 <section id="end-of-testing">
@@ -1899,9 +1933,9 @@ Save it, copy it to <code>~/Library/LaunchAgents/</code>, and run <code>launchct
 </ul>
 <p>It keeps what something else on the computer may use: other release files, the downloads pnpm and node-gyp share between projects, and Docker's <code>~/.docker</code> folder. It prints a line for each, with the command that clears it. It never removes Docker, Node.js or pnpm. Its last lines print one <code>sudo</code> command, <code>install-prereqs.sh --remove</code>, which removes the tools that the prerequisites script <code>install-prereqs.sh</code> installed (see <a href="#install-prereqs">What you need</a>). <strong>Read <a href="#remove-tools">Removing Docker, Node.js and pnpm</a> before you run it.</strong> Run that <code>sudo</code> command last, after the other steps. Besides it, the steps left are the Cloudflare, healthchecks.io, bug repository and off-site backup steps below.</p>
 <ol class="steps">
-<li>Remove the watchdog first, so it cannot restart the game server or send alerts; on a Mac, run <code>launchctl bootout</code> on its job.</li>
+<li>On a Mac or Windows, remove the background jobs first, so the watchdog cannot restart the game server or send alerts. On a Mac, run <code>launchctl bootout gui/$(id -u)/com.lazarusmud.watchdog</code> and <code>launchctl bootout gui/$(id -u)/com.lazarusmud.admin-console</code>, then delete the two <code>com.lazarusmud</code> files of those names in <code>~/Library/LaunchAgents</code> and the <b><i>LazarusMUD Admin</i></b> app. On Windows, run <code>deploy\windows\install-watchdog.ps1 -Uninstall</code> the way you installed it, stop the console with <code>&amp; "$env:LOCALAPPDATA\LazarusMUD\lazarusmud-admin.cmd" stop</code>, and run <code>Unregister-ScheduledTask -TaskName 'LazarusMUD Admin Console' -Confirm:$false</code>. Stop a daily off-site copy too (<a href="#offsite-backups">Off-site backups</a>).</li>
 <li>Delete the healthchecks.io check, so it does not email you when pings stop.</li>
-<li>Stop the stack: from the <code>deploy</code> folder, run <code>docker compose --profile tunnel down</code>.</li>
+<li>Stop the stack: from the <code>deploy</code> folder, run <code>docker compose --profile tunnel down</code>, then <code>docker rm $(docker ps -aq --filter label=lazarusmud.pin.project=lazarusmud)</code>, which removes the placeholders that keep the game server images.</li>
 <li>Delete your data folder <code>$LAZARUSMUD_DATA</code>, which holds the player file, backups, logs, and the watchdog's notes.</li>
 <li>Remove the game server versions: <code>docker image rm</code> on each <code>lazarusmud-engine</code> tag.</li>
 <li>Delete the game folder and the release files next to it, like <code>lazarusmud-engine-v0.1.0-amd64.tar</code> and <code>lazarusmud-client-v0.1.0.tar.gz</code>. Keep the release files if another LazarusMUD on this computer uses them.</li>

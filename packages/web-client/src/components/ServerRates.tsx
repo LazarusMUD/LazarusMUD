@@ -81,7 +81,7 @@ export function useServerFacts(fetchFacts?: FetchFacts): ServerFacts | null {
 }
 
 /**
- * SYS-platform-beta/rates-line (mmud/docs/ideas/server-rates-line.md): the event text, if the sysop set one, over the rates
+ * SYS-platform-beta/rates-line (mmud/docs/ideas/server-rates-line.md): the sysop's notice and the event text, if set, over the rates
  * line ("Exp ×2 · Coin drops ×1.5 · PvP: level 4+, within 9 levels"). Sign-in, sign-up and the character list.
  */
 export function ServerRates({ facts }: { facts: ServerFacts | null }) {
@@ -89,6 +89,7 @@ export function ServerRates({ facts }: { facts: ServerFacts | null }) {
   const event = boostLabel(facts);
   return (
     <div className="server-rates" aria-label="Server Rates">
+      {facts.notice && <p className="server-rates-event">{facts.notice}</p>}
       {event && <p className="server-rates-event">{event}</p>}
       <p className="server-rates-line">{ratesLine(facts)}</p>
     </div>

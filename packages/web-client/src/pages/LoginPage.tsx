@@ -430,6 +430,7 @@ export function LoginPage() {
     <div className="auth-page">
       <form className="auth-card" onSubmit={handleSubmit}>
         <SysopBanner />
+        <p className="auth-tagline">A multiplayer text RPG in your browser</p>
         <LiveServerRates />
         <div className="auth-mode-toggle">
           <button

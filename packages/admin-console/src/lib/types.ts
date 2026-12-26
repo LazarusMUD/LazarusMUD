@@ -70,11 +70,12 @@ export interface Rates {
   spawnMultiplier?: number;
   regenMultiplier?: number;
   bannerLabel?: string;
+  notice?: string;
   [k: string]: unknown;
 }
 export const isRates: Guard<Rates> = shape({
   expMultiplier: isNum, cashMultiplier: isNum, dropMultiplier: opt(isNum), spawnMultiplier: opt(isNum), regenMultiplier: opt(isNum),
-  bannerLabel: opt(isStr),
+  bannerLabel: opt(isStr), notice: opt(isStr),
 });
 
 /** SYS-platform-beta/map-data-ready-gate: engine platform/readyGate.ts ReadyGateView (the `status` verb's `host.mapData`). */

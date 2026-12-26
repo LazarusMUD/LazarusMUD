@@ -127,12 +127,13 @@ function nameCut(head: HTMLElement): boolean {
   return name.getBoundingClientRect().right > clip.getBoundingClientRect().right + 0.5;
 }
 
-/** The running event's badge from the server's options: the operator's name on the chip, the rates in its full text. */
-export function EventBadge({ options }: { options: Parameters<typeof boostLabel>[0] }) {
-  return <ServerBadge label={options.bannerLabel || null} full={boostLabel(options)} />;
+/** The badge from the server's options: the event's name on the chip, or the sysop's notice without one; its full text holds both, with the event's rates. */
+export function EventBadge({ options }: { options: Parameters<typeof boostLabel>[0] & { notice?: string } }) {
+  const full = [options.notice, boostLabel(options)].filter(Boolean).join(" · ");
+  return <ServerBadge label={options.bannerLabel || options.notice || null} full={full || null} />;
 }
 
-/** Whether the server has an event to show (the badge renders nothing otherwise). */
-export function hasEvent(options: { bannerLabel?: string }): boolean {
-  return !!options.bannerLabel;
+/** Whether the server has an event or a notice to show (the badge renders nothing otherwise). */
+export function hasEvent(options: { bannerLabel?: string; notice?: string }): boolean {
+  return !!(options.bannerLabel || options.notice);
 }

@@ -90,7 +90,7 @@ export const STARTING_VALUES: Readonly<Record<string, unknown>> = {
   "shops.items[].restockAmount": 1,
   "shops.items[].restockChance": 100,
 
-  ...each("messages.", "line2 line3", ""),
+  ...each("messages.", "line1 line2 line3", ""), // a death message has only its third line
   "textblocks.linkTo": 0,
   "textblocks.parts": 1, // shipped 98%
 
@@ -126,7 +126,6 @@ export const ASKED_FIELDS: Readonly<Record<string, string>> = {
   "rooms.roomNumber": "its number",
   "shops.items[].itemId": REF,
   "shops.items[].maxQuantity": "how many it stocks",
-  "messages.line1": "its text",
   "textblocks.text": "its text",
   "maps.content": "its text",
   "config.key": "its name",

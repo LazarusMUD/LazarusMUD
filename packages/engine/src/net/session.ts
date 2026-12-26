@@ -396,7 +396,7 @@ export class Session {
   syncServerOptions(): void {
     if (!this.player || !this.operatorOptionsOf) return;
     // SYS-platform-beta/everyday-rates (ADR-0014 §7): the drop, spawn and regen rates ride along (the everyday rate times any event).
-    const { expMultiplier, cashMultiplier, dropMultiplier, spawnMultiplier, regenMultiplier, bannerLabel } = this.operatorOptionsOf();
+    const { expMultiplier, cashMultiplier, dropMultiplier, spawnMultiplier, regenMultiplier, bannerLabel, notice } = this.operatorOptionsOf();
     const automation = sysopOptions.AUTOMATION as boolean; // console-settings: option AUTOMATION (was CLIENT_AUTOMATION)
     const currencyName = runicName();
     const loopDrops = LOOP_DROPS[sysopOptions.LOOPDROPS - 1] ?? "seen";
@@ -408,11 +408,11 @@ export class Session {
     const kindNames = kindNamesOf(currentFactTables()?.names); // SYS-platform-beta/world-stat-names
     const deathHp = deathHpInForce(); // the HP a character dies at (SYS-platform-beta/lethal-warning-ignores-death-hp: Travel's Deadly Rooms, never shown)
     const inactiveSeconds = inactiveInForce(); // the inactivity sign-out's cycle (SYS-platform-beta/long-wait-hung-up-inactive)
-    const key = JSON.stringify([expMultiplier, cashMultiplier, dropMultiplier, spawnMultiplier, regenMultiplier, automation, currencyName, bannerLabel, loopDrops, levelBank, gameSpeed, avatars, offline, dataTags, deathHp, inactiveSeconds]);
+    const key = JSON.stringify([expMultiplier, cashMultiplier, dropMultiplier, spawnMultiplier, regenMultiplier, automation, currencyName, bannerLabel, notice, loopDrops, levelBank, gameSpeed, avatars, offline, dataTags, deathHp, inactiveSeconds]);
     if (key === this.sentServerOptions && kindNames === this.sentKindNames) return;
     this.sentServerOptions = key;
     this.sentKindNames = kindNames;
-    this.send({ type: "serverOptions", expMultiplier, cashMultiplier, dropMultiplier, spawnMultiplier, regenMultiplier, automation, currencyName, bannerLabel, loopDrops, levelBank, gameSpeed, avatars, offline, dataTags, kindNames, deathHp, inactiveSeconds });
+    this.send({ type: "serverOptions", expMultiplier, cashMultiplier, dropMultiplier, spawnMultiplier, regenMultiplier, automation, currencyName, bannerLabel, notice, loopDrops, levelBank, gameSpeed, avatars, offline, dataTags, kindNames, deathHp, inactiveSeconds });
   }
 
   /** The running world's client text set (originals/clientSet.ts); null on a session that never sends it (tests, telnet). */

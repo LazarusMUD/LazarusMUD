@@ -50,10 +50,10 @@ export function actionName(verb: string, arg = ""): string {
     case "reset-world": return "Reset the world"; // the boot's own row: how it went
     case "rates": {
       const name: Record<string, string> = {
-        expMultiplier: "experience", cashMultiplier: "coins", bannerLabel: "banner text",
+        expMultiplier: "experience", cashMultiplier: "coins", bannerLabel: "banner text", notice: "server notice",
         dropMultiplier: "item drops", spawnMultiplier: "monster spawns", regenMultiplier: "health and mana regeneration",
       };
-      const parts = Object.entries(j).map(([k, v]) => (v === null ? `${name[k] ?? k} back to default` : k === "bannerLabel" ? `banner text "${v}"` : `${name[k] ?? k} ×${v}`));
+      const parts = Object.entries(j).map(([k, v]) => (v === null ? `${name[k] ?? k} back to default` : k === "bannerLabel" || k === "notice" ? `${name[k]} "${v}"` : `${name[k] ?? k} ×${v}`));
       return `Change rates: ${parts.join(", ")}`;
     }
     case "events": {
@@ -342,7 +342,7 @@ export function resultText(verb: string, result: string | null | undefined): str
   const j = (result.startsWith("{") ? pj(result) : null) as Record<string, any> | null;
   if (j && verb === "rates") {
     const boosts = BOOSTS.filter((b) => typeof j[b.key] === "number" && j[b.key] !== 1).map((b) => `, ${b.words} ${fmtMult(j[b.key])}`).join("");
-    return `Now experience ×${j.expMultiplier}, coins ×${j.cashMultiplier}${boosts}${j.bannerLabel ? `, banner text "${j.bannerLabel}"` : ""}`;
+    return `Now experience ×${j.expMultiplier}, coins ×${j.cashMultiplier}${boosts}${j.bannerLabel ? `, banner text "${j.bannerLabel}"` : ""}${j.notice ? `, server notice "${j.notice}"` : ""}`;
   }
   if (j && verb === "events") return "Done";
   if (j && verb === "coin-sweep") {
