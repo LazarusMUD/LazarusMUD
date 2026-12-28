@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- SYS-platform-beta/observability: the beta host's watchdog, one pass every 60 s. Install (deploy/guide/index.html#watchdog):
+     edit the two paths, copy to ~/Library/LaunchAgents/, then `launchctl bootstrap gui/$(id -u) <that file>`. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.lazarusmud.watchdog</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/path/to/lazarusmud/deploy/watchdog.sh</string>
+    <string>/path/to/lazarusmud-data/watchdog.env</string>
+  </array>
+  <key>StartInterval</key><integer>60</integer>
+  <key>RunAtLoad</key><true/>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>StandardOutPath</key><string>/path/to/lazarusmud-data/watchdog/watchdog.log</string>
+  <key>StandardErrorPath</key><string>/path/to/lazarusmud-data/watchdog/watchdog.log</string>
+</dict>
+</plist>

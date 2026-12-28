@@ -1,0 +1,11 @@
+# SYS-platform-beta/backup-pull-linux-install: the backup pull every day at 05:30 (after the 05:00 copy, as on a Mac), or at the
+# next start if the computer was off then (Persistent). Installed by deploy/backup-offhost.sh --install --pull.
+[Unit]
+Description=LazarusMUD backup pull, daily at 05:30
+
+[Timer]
+OnCalendar=*-*-* 05:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

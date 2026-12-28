@@ -1,0 +1,40 @@
+/*
+ * The page's base: no default margins, the root filling the window, black behind it. A stylesheet, not a <style> in index.html:
+ * the sandbox play page's CSP (style-src 'self') refuses inline styles (SYS-platform-beta/play-page-opaque-origin-fetches).
+ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body, #root { width: 100%; height: 100%; overflow: hidden; background: #000; }
+
+/*
+ * Every scroll area shows that it has more (owner s803; layout/scrollMore.ts marks the edges): the edge with more beyond it fades,
+ * so the next row shows through, and the fade goes at the end. Never a scrollbar alone (iPadOS hides them). Up and down first; a
+ * strip that only scrolls sideways fades its left and right.
+ */
+:root { --scroll-fade: 28px; }
+[data-more-below]:not([data-more-above]) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--scroll-fade)), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--scroll-fade)), transparent);
+}
+[data-more-above]:not([data-more-below]) {
+  -webkit-mask-image: linear-gradient(to top, #000 calc(100% - var(--scroll-fade)), transparent);
+  mask-image: linear-gradient(to top, #000 calc(100% - var(--scroll-fade)), transparent);
+}
+[data-more-above][data-more-below] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--scroll-fade), #000 calc(100% - var(--scroll-fade)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--scroll-fade), #000 calc(100% - var(--scroll-fade)), transparent);
+}
+[data-more-right]:not([data-more-left]):not([data-more-above]):not([data-more-below]) {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--scroll-fade)), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--scroll-fade)), transparent);
+}
+[data-more-left]:not([data-more-right]):not([data-more-above]):not([data-more-below]) {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - var(--scroll-fade)), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - var(--scroll-fade)), transparent);
+}
+[data-more-left][data-more-right]:not([data-more-above]):not([data-more-below]) {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--scroll-fade), #000 calc(100% - var(--scroll-fade)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--scroll-fade), #000 calc(100% - var(--scroll-fade)), transparent);
+}
+
+/* A dialog takes focus as it opens so Esc and keys reach it (components/escapeLayer.ts); the dialog itself shows no ring. */
+[data-esc-focus]:focus { outline: none; }

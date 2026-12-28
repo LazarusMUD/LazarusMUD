@@ -1,0 +1,37 @@
+{
+  "version": "v0.1.58",
+  "name": "lazarusmud-engine",
+  "platforms": {
+    "amd64": {
+      "digest": "sha256:a69412ae56df6427129e567df968f21a24efaee61a1a153f172d5a090690633e",
+      "file": "lazarusmud-engine-v0.1.58-amd64.tar",
+      "sha256": "114c6b7f9d808b76947ba438d8d6d1b3fa854a53bb0537d53c2ee1ac579274c6"
+    },
+    "arm64": {
+      "digest": "sha256:e273a7cc9b444ccea82320654349e6713295457cbe8d5249e7c078247178babe",
+      "file": "lazarusmud-engine-v0.1.58-arm64.tar",
+      "sha256": "18eaeeb33ea906384380ff251edcafbd234720dd138df9901964d0b86f3f65e1"
+    }
+  },
+  "client": {
+    "file": "lazarusmud-client-v0.1.58.tar.gz",
+    "sha256": "f0ff27900e18a4193d3836812492f81f205e68b49c3617a3fee6075aa3817410"
+  },
+  "engineInput": "c5998bc5aabfb14880889c74352f6c899da12cf5911ed5db8b32e54f7ec29884",
+  "edgeHash": "5b667421b592ef4bbc088fb98a36cce6f4a1200febe57e27a7d329c4b1f9d3a6",
+  "linkVersion": 5,
+  "sbom": {
+    "amd64": {
+      "file": "lazarusmud-engine-v0.1.58-amd64.cdx.json",
+      "sha256": "9cd0fa2089f50b891690369f8f0ad2b3f6b07c9642707332617e5199659dccd3"
+    },
+    "arm64": {
+      "file": "lazarusmud-engine-v0.1.58-arm64.cdx.json",
+      "sha256": "941b6b1c4bf23ad8c259b65afe6a93f1d6299e530c6d05d05173f90aad66f4a9"
+    },
+    "client": {
+      "file": "lazarusmud-client-v0.1.58.cdx.json",
+      "sha256": "f6d5cc0d9bcde1a6f42b88e36b3437db211857f76953611c450e302f14135b54"
+    }
+  }
+}

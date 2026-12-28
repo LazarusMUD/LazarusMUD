@@ -1,0 +1,55 @@
+/*
+ * SYS-platform-beta/v15-pack-item-numbers-screen: an item's numbers on the Pack screen (PackNumbers.tsx). Theme tokens only
+ * (style guide §7), so every theme draws it; the game's refusal line keeps the terminal's face, as the game printed it.
+ */
+.lz-pn {
+  display: grid;
+  gap: 2px;
+  font-size: 0.92em;
+  color: var(--text-mute);
+}
+.lz-pn-w,
+.lz-pn-st > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lz-pn-st {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+.lz-pn-st dt {
+  color: var(--text-mute);
+}
+.lz-pn-st dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.lz-pn-st .up dd {
+  color: var(--ok);
+}
+.lz-pn-st .down dd {
+  color: var(--danger);
+}
+.lz-pn-w .v {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.lz-pn-no {
+  font-family: var(--font-mono);
+  color: var(--text);
+}
+.lz-pn-list > li {
+  display: grid;
+  gap: 2px;
+}
+.lz-pn {
+  display: grid;
+  gap: 8px;
+}
+.lz-pn-toggle {
+  justify-self: start;
+}

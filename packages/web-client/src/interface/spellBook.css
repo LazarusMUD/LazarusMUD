@@ -1,0 +1,22 @@
+/*
+ * SYS-platform-beta/v15-spellbook-screen: the Spell Book (SpellBook.tsx): the rows `spells` / `powers` printed, each with Cast.
+ * Theme tokens only (style guide §7), so every theme draws it. Steady: no animation (noFlashing.test.ts). Buttons keep 44 px
+ * tap targets on the phone.
+ */
+.lz-sb { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; padding: 4px 0; min-height: 0; }
+.lz-sb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lz-sb-count { color: var(--text-mute); }
+.lz-sb-body { overflow-y: auto; min-height: 0; }
+.lz-sb-table { width: 100%; border-collapse: collapse; }
+.lz-sb-table th { text-align: left; font-weight: 600; color: var(--text-mute); padding: 4px 6px; border-bottom: 1px solid var(--border); }
+.lz-sb-table td { padding: 4px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.lz-sb-table td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lz-sb-table td.sh { font-family: var(--font-mono); white-space: nowrap; }
+.lz-sb-table td:last-child { text-align: right; }
+.lz-sb-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.lz-sb-list > li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.lz-sb-cell { display: grid; gap: 2px; min-width: 0; }
+.lz-sb-cell .nm { overflow-wrap: anywhere; }
+.lz-sb-cell small { color: var(--text-mute); font-variant-numeric: tabular-nums; }
+.lz-sb .tbtn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.ph .lz-sb .tbtn { min-height: 44px; }

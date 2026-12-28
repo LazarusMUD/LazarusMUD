@@ -1,0 +1,12 @@
+# SYS-platform-beta/host-maintenance-restart: run lazarusmud-host-restart.service once a minute (a pass still running is not
+# started again). After a boot it runs 30 s in, and that pass opens the game again. Installed by deploy/linux/install-host-restart.sh.
+[Unit]
+Description=LazarusMUD restart for system updates, once a minute
+
+[Timer]
+OnActiveSec=30s
+OnUnitInactiveSec=60s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

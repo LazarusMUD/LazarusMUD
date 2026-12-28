@@ -1,0 +1,44 @@
+{
+ "startRoom": "1:1",
+ "recallRoom": "1:3",
+ "evilRecallRoom": "1:14",
+ "deathDropRoom": "1:14",
+ "tournamentStartRoom": "1:1",
+ "maxMap": 1,
+ "disabledMaps": [],
+ "hairLengths": [
+  "none",
+  "cropped",
+  "chin-length",
+  "braided",
+  "flowing",
+  "knee-long",
+  "matted"
+ ],
+ "hairColors": [
+  "ash",
+  "soot",
+  "copper",
+  "straw",
+  "chestnut",
+  "rust",
+  "snow",
+  "slate",
+  "honey"
+ ],
+ "eyeColors": [
+  "amber",
+  "flint",
+  "moss",
+  "storm-blue",
+  "coal",
+  "hazel-gold",
+  "copper-flecked",
+  "ice-pale",
+  "dusk-violet",
+  "sea-green",
+  "ember",
+  "smoke-grey"
+ ],
+ "critWord": "savagely"
+}

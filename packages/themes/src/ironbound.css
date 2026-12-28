@@ -1,0 +1,42 @@
+/* @lazarus/themes: the ironbound theme's tokens (client-ui-spec §5.3), moved verbatim from web-client skins/ironbound/skin.css (O49).
+ * The client and the editor both read them; the client's skin.css keeps its component styles. */
+:root[data-skin="ironbound"] {
+  /* client-themed-controls: a dark skin, so native menus, checkboxes and scrollbars draw dark */
+  color-scheme: dark;
+  --bg: #120f0c;
+  --surface: #1c1814;
+  --surface-2: #241e18;
+  --border: #3a2f22;
+  --border-strong: #6b5536;
+  --text: #e7dcc2;
+  --text-mute: #a2937a;
+  --accent: #c9a35a;
+  --fx1: #c9a35a;
+  --fx2: #b8362e;
+  --accent-text: #1a140e;
+  --hp: #b8362e;
+  --hp-track: #0b0907;
+  --pool: #4f7fbf;
+  --xp: #c9a35a;
+  --danger: #d2483d;
+  --warn: #e3c33b;
+  --ok: #7fae95;
+  --exit: #7fae95;
+  --npc: #e9a0d6;
+  --heal-line: #f7a8e6;
+  /* v15-spell-icons (owner pick M): the Action Bar tiles' effect colours */
+  --fx-heal: #6fbf7e;
+  --fx-guard: #d9b25a;
+  --fx-harm: #d8634f;
+  --fx-cold: #6fa3d6;
+  --fx-cure: #5fb7a8;
+  --fx-bind: #a586cf;
+  --fx-song: #d987ab;
+  --fx-kai: #dc8a4a;
+  --fx-sight: #aec4e0;
+  --fx-act: #a99d8c;
+  --focus: #e2c27a;
+  --font-display: "IM Fell English SC", Georgia, serif;
+  --font-ui: "Alegreya Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}

@@ -1,0 +1,6 @@
+{
+  // Data-free CI typecheck (CI_NO_DATA lane): the same program as tsconfig.json minus the one test that imports a gitignored
+  // fixture by a literal path, which tsc cannot resolve on a checkout without BYO data.
+  "extends": "./tsconfig.json",
+  "exclude": ["src/commands/topten-gangs.test.ts"]
+}

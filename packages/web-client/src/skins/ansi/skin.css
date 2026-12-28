@@ -1,0 +1,517 @@
+/*
+ * SKIN · ANSI REVIVAL — VGA text mode, as the BBS saw it. From mockup v2 (owner sign-off
+ * 2026-10-11). Visual properties only (client-ui-spec §5.2): no position, size, display,
+ * grid/flex or gaps on zones, frames or fixed regions. The DOS menu-bar look is applied to the
+ * shared top bar; there is no extra menu bar or F-key bar (§5.2).
+ */
+/* The :root[data-skin="ansi"] tokens live in @lazarus/themes (src/ansi.css), shared with the editor (O49). */
+
+[data-skin="ansi"] .game-screen { font-size: 19px; line-height: 1.05; }
+[data-skin="ansi"] .game-screen button:focus-visible,
+[data-skin="ansi"] .game-screen input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+/* top bar: the DOS menu bar */
+[data-skin="ansi"] .topbar { background: #a8a8a8; color: #000; }
+[data-skin="ansi"] .brand { font: 400 22px/1 var(--font-display); color: #a80000; }
+/* The name sits on a black key cell, like the hotkeys: dark red on grey or cyan was 2.7-3.3:1 (style audit s634 item 2). */
+[data-skin="ansi"] .brand .system-name { color: #fc5454; background: #000; padding: 0 6px; }
+[data-skin="ansi"] .loc { font: 400 21px/1 var(--font-display); }
+[data-skin="ansi"] .tbtn { font: 400 20px/1 var(--font-ui); background: none; border: 0; color: #000; padding: 4px 8px; cursor: pointer; }
+/* ux-ansi-hot-letter-contrast (owner pick D, s558): every hot letter is bright red on a black key cell (6.5:1 on any
+   button); selected/open/current states keep a white letter on navy with no cell. */
+[data-skin="ansi"] .tbtn::first-letter { color: #fc5454; background: #000; }
+[data-skin="ansi"] .tbtn:hover,
+[data-skin="ansi"] .tbtn[aria-expanded="true"] { background: #00a8a8; }
+[data-skin="ansi"] .tbtn.primary { background: #000; color: #fcfc54; }
+/* ansi-plain-button-contrast (owner pick A, s719): the base button above is the grey menu bar's (black words, no fill); on the
+   blue Lazarus surfaces (and the Help sheet's Show Tour, style audit s747 item 1) that was black on blue, 1.57:1. There a plain button is the grey key Travel, Automation and the dialogs
+   use (black on grey, 8.8:1), white when hovered or open; the chosen (primary) one keeps yellow on black. */
+[data-skin="ansi"] :is(.lz-screen, .lz-vr-sheet, .lz-vr-items, .game-help-tour, .lost-ask) .tbtn:not(.primary),
+[data-skin="ansi"] .tbtn.lz-pack-open { background: #a8a8a8; color: #000; box-shadow: 4px 4px 0 #000; padding: 4px 12px; }
+[data-skin="ansi"] :is(.lz-screen, .lz-vr-sheet, .lz-vr-items, .game-help-tour, .lost-ask) .tbtn:not(.primary):is(:hover, [aria-expanded="true"]),
+[data-skin="ansi"] .tbtn.lz-pack-open:hover { background: #fcfcfc; }
+/* The desktop ring's verbs are grey keys too (owner s719: no disc behind them, each sits on its own key over the text); hovered or
+   open (Give listing) white, as above. Was white on cyan when open, 2.9:1. */
+[data-skin="ansi"] .lz-vr .tbtn.lz-vr-verb { background: #a8a8a8; color: #000; border: 0; border-radius: 0; box-shadow: 4px 4px 0 #000; }
+[data-skin="ansi"] .lz-vr .tbtn.lz-vr-verb:is(:hover, :focus-visible, [aria-expanded="true"]) { background: #fcfcfc; }
+/* ux-themes-full-restyle A1 (guide §8): word menus. The Help and Menu icon buttons show their own name (the static title)
+   as a word, hot letter red; the phone bar keeps its icons. Leave the Realm is the bar's one black button. */
+[data-skin="ansi"] .game-screen:not(.ph) .tbtn.tb-icon .tb-glyph { display: none; }
+/* ::first-letter needs a block container; inline-flex has none (a top-bar button, not a zone or frame: §5.2 allows it) */
+[data-skin="ansi"] .game-screen:not(.ph) .tbtn.tb-icon { display: inline-block; }
+[data-skin="ansi"] .game-screen:not(.ph) .tbtn.tb-icon::before { content: attr(title); pointer-events: none; }
+[data-skin="ansi"] .tbtn.tb-leave { background: #000; color: var(--accent); }
+[data-skin="ansi"] .tbtn.tb-leave::first-letter { color: #fc5454; }
+[data-skin="ansi"] .tbtn.tb-leave:hover:not(:disabled) { background: #000; color: #fcfcfc; }
+/* Phone tab bar sits on the blue desktop: light labels (black was 1.57:1, style audit s634 item 1); the open tab keeps black on cyan. */
+[data-skin="ansi"] .ph .ph-tabs .tbtn:not([aria-expanded="true"]) { color: #fcfcfc; }
+[data-skin="ansi"] .tb-sep { background: transparent; }
+[data-skin="ansi"] .tb-dot { border-radius: 0; background: #a80000; border-color: #a8a8a8; }
+[data-skin="ansi"] .notices-count { border: 0; border-radius: 0; background: #a80000; color: #fcfcfc; }
+
+/* the Menu drop-down: a grey pull-down with a black inner line and a flat shadow; the chosen row is cyan */
+[data-skin="ansi"] .game-menu > .settings.sv:has(> .gm-list) { background: #a8a8a8; color: #000; border: 0; border-radius: 0; padding: 5px 6px; box-shadow: 8px 8px 0 #000a; }
+[data-skin="ansi"] .game-menu > .settings.sv > .gm-list { border: 2px solid #000; padding: 4px 0; gap: 0; }
+[data-skin="ansi"] .gm-list .sv-row { font: 400 20px/1 var(--font-ui); color: #000; border-radius: 0; }
+[data-skin="ansi"] .gm-list .sv-row .sv-label::first-letter { color: #fc5454; background: #000; }
+[data-skin="ansi"] .gm-list .sv-row:hover,
+[data-skin="ansi"] .gm-list .sv-row:focus-visible { background: #00a8a8; outline: none; }
+[data-skin="ansi"] .gm-list .sv-row .hint { color: #00007a; font-size: 17px; opacity: 1; }
+[data-skin="ansi"] .gm-list .sv-row span.sv-end { opacity: 1; }
+[data-skin="ansi"] .gm-list .gm-bank { color: #00007a; }
+
+/* module frames: double-line boxes with a drop shadow */
+[data-skin="ansi"] .mod { background: var(--surface); border: 4px double var(--border); box-shadow: 8px 8px 0 #000a; }
+[data-skin="ansi"] .mod-h { justify-content: center; color: var(--accent); font-size: 20px; }
+[data-skin="ansi"] .mod-h .t { flex: 0 1 auto; }
+[data-skin="ansi"] .mod-h .t::before { content: "[ "; color: var(--text); pointer-events: none; }
+[data-skin="ansi"] .mod-h .t::after { content: " ]"; color: var(--text); pointer-events: none; }
+/* the Chat window's title as a panel title (style audit s634 item 12) */
+[data-skin="ansi"] :is(.chat-title, .chat-dhead) .t { font-size: 20px; letter-spacing: 0; }
+[data-skin="ansi"] :is(.chat-title, .chat-dhead) .t::before { content: "[ "; color: var(--text); }
+[data-skin="ansi"] :is(.chat-title, .chat-dhead) .t::after { content: " ]"; color: var(--text); }
+
+/* terminal and command line */
+[data-skin="ansi"] .term { background: #000; border: 4px double #a8a8a8; box-shadow: 8px 8px 0 #000a; }
+[data-skin="ansi"] .game-screen[data-combat="1"] .term { border-color: #fc5454; }
+[data-skin="ansi"] .cmd { background: #000; border: 1px solid #a8a8a8; font: 400 21px var(--font-mono); }
+[data-skin="ansi"] .cmd:focus-within { border-color: #fcfcfc; }
+[data-skin="ansi"] .cmd input:focus-visible { outline: none; }
+[data-skin="ansi"] .cmd .p { color: #54fc54; }
+[data-skin="ansi"] .cmd input::placeholder { color: #a8a8a8; opacity: .8; }
+
+/* module internals */
+[data-skin="ansi"] .sigil { border-radius: 0; background: #00a8a8; color: #000; }
+[data-skin="ansi"] .c-name { font-size: 22px; color: var(--accent); }
+/* 15px, not the mockup's 18px: "Level 27 Half-Ogre Missionary" must fit on one line (VT323 is 0.4em a glyph). */
+[data-skin="ansi"] .c-sub { font-size: 15px; color: #54fcfc; }
+[data-skin="ansi"] .bar-l { font-size: 17px; letter-spacing: 0; color: #54fcfc; }
+[data-skin="ansi"] .bar-l b { color: var(--text); }
+/* party-panel look E: buff tags a size down from the 17px label, so a few fit beside the name on the name row. */
+[data-skin="ansi"] .party-buffs { font-size: 14px; }
+[data-skin="ansi"] .party-fig { font-size: 17px; font-weight: 400; color: var(--text); }
+[data-skin="ansi"] .panel-tabs button { font-size: 17px; line-height: 17px; color: #54fcfc; }
+[data-skin="ansi"] .panel-tabs button[aria-selected="true"] { color: var(--accent); }
+[data-skin="ansi"] .bars { gap: 5px; margin-top: 8px; }
+[data-skin="ansi"] .track { background: var(--hp-track); }
+[data-skin="ansi"] .fill.hp { background: repeating-linear-gradient(90deg, var(--hp) 0 9px, #a80000 9px 10px); }
+[data-skin="ansi"] .fill.pool { background: repeating-linear-gradient(90deg, var(--pool) 0 9px, #0000a8 9px 10px); }
+[data-skin="ansi"] .fill.xp { background: var(--xp); }
+[data-skin="ansi"] .kv,
+[data-skin="ansi"] .list,
+[data-skin="ansi"] .empty,
+[data-skin="ansi"] .pack-top,
+[data-skin="ansi"] .tgt-name { font-size: 18px; line-height: 1; }
+[data-skin="ansi"] .kv dt,
+[data-skin="ansi"] .list i { color: #54fcfc; font-style: normal; }
+[data-skin="ansi"] .empty { color: var(--text-mute); font-style: normal; }
+[data-skin="ansi"] .tgt-cond { font-size: 17px; color: #fc5454; }
+[data-skin="ansi"] .chip { font: 400 19px/1 var(--font-ui); background: #00a800; color: #000; border: 0; box-shadow: 3px 3px 0 #000; }
+[data-skin="ansi"] .chip:hover { background: #54fc54; }
+[data-skin="ansi"] .mod[data-module="exits"] .mod-b { padding-block: 2px; }
+[data-skin="ansi"] .mod[data-module="exits"] .chips { gap: 4px 6px; }
+[data-skin="ansi"] .mod[data-module="exits"] .chip { font-size: 16px; padding: 1px 0 2px; }
+[data-skin="ansi"] .npc { color: var(--npc); }
+[data-skin="ansi"] .list .player { color: var(--text); }
+
+/* map: cyan lines on black */
+[data-skin="ansi"] .mapbox { background: #000; }
+/* A2: the area name sits on the map as a cyan tag */
+[data-skin="ansi"] .minimap-area { font: 400 17px/1.1 var(--font-ui); color: #000; background: #00a8a8; border: 0; border-radius: 0; }
+[data-skin="ansi"] .mapbox .panel-placeholder { color: #a8a8a8; font-size: 18px; }
+[data-skin="ansi"] .minimap-edge { stroke: #00a8a8; stroke-width: 1.6; }
+[data-skin="ansi"] .mapbox .minimap-zoom .tbtn { color: #fcfcfc; background: #0000a8; font-size: var(--zoom-glyph, 20px); }
+[data-skin="ansi"] .mapbox .minimap-zoom .tbtn::first-letter { color: inherit; background: none; }
+[data-skin="ansi"] .mapbox .minimap-zoom .tbtn:hover:not(:disabled) { color: #000; background: #00a8a8; }
+[data-skin="ansi"] .minimap-edge-door { stroke-dasharray: 3 2; }
+[data-skin="ansi"] .minimap-edge-locked { stroke: #fc5454; }
+[data-skin="ansi"] .minimap-edge-hidden { stroke-dasharray: 1 2; opacity: .7; }
+/* ansi-map-passages-unseen: the large map stands on the cyan card, so its passages are black there (locked: dark red), full strength */
+[data-skin="ansi"] .map-view .minimap-edge { stroke: #000; }
+[data-skin="ansi"] .map-view .minimap-edge-locked { stroke: #a80000; }
+[data-skin="ansi"] .map-view .minimap-edge-route { stroke: #fcfc54; }
+[data-skin="ansi"] .minimap-room { fill: #0000a8; stroke: #54fcfc; stroke-width: 1.2; }
+[data-skin="ansi"] .minimap-room-current { fill: #fcfc54; stroke: #fcfc54; }
+[data-skin="ansi"] .minimap-trail { stroke: #fcfc54; }
+[data-skin="ansi"] .minimap-edge-stub { opacity: .6; }
+[data-skin="ansi"] .minimap-way { fill: #54fcfc; }
+[data-skin="ansi"] .mapbox .minimap-north { font: 400 17px/1.1 var(--font-ui); color: #000; background: #00a8a8; border-radius: 0; }
+[data-skin="ansi"] .minimap-mark { fill: #fcfc54; font: bold 8px monospace; pointer-events: none; }
+[data-skin="ansi"] .minimap-room-current + .minimap-mark { fill: #0000a8; }
+[data-skin="ansi"] .minimap-edge-route { stroke: #fcfc54; }
+[data-skin="ansi"] .minimap-room-selected { stroke: #fc54fc; }
+
+/* movement pad */
+/* unlit pad labels: grey on dark grey was 3.18:1 (style audit s749); the dark-grey cell still marks them unlit */
+[data-skin="ansi"] .pad button { font: 400 19px/1 var(--font-ui); background: #545454; color: #fcfcfc; border: 0; box-shadow: 3px 3px 0 #000; }
+[data-skin="ansi"] .pad button.ok { background: #00a8a8; color: #000; }
+[data-skin="ansi"] .pad button:hover { background: #54fcfc; color: #000; }
+[data-skin="ansi"] .pad .hub { background: transparent; box-shadow: none; color: #fcfc54; }
+/* A2: the hub is the map's you-are-here mark, a yellow square (the dot is text, hidden here) */
+[data-skin="ansi"] .pad .hub { font-size: 0; }
+[data-skin="ansi"] .pad .hub::before { content: ""; width: 10px; height: 10px; background: #fcfc54; pointer-events: none; }
+
+/* actions: no icons; the label is the button */
+[data-skin="ansi"] .act { font: 400 20px/1 var(--font-ui); background: #00a8a8; color: #000; border: 0; box-shadow: 3px 3px 0 #000; padding: 5px 10px; }
+[data-skin="ansi"] .act svg { display: none; }
+[data-skin="ansi"] .act.gear svg { display: block; width: 20px; height: 20px; }  /* the gear has no label: its icon is the button */
+[data-skin="ansi"] .act:hover { background: #54fcfc; }
+[data-skin="ansi"] .act[data-group="combat"] { background: #a80000; color: #fcfcfc; }
+[data-skin="ansi"] .act[data-group="stealth"] { background: #545454; color: #fcfcfc; }
+[data-skin="ansi"] .act[data-group="loot"] { background: #a85400; color: #fcfc54; }
+[data-skin="ansi"] .act.hot { background: #fc5454; color: #000; }
+[data-skin="ansi"] .gsep { background: transparent; }
+/* A2: each label's hot letter (::first-letter needs a block box, so the label span is inline-block) */
+[data-skin="ansi"] .act > span { display: inline-block; }
+[data-skin="ansi"] .act > span::first-letter { color: #fc5454; background: #000; }
+[data-skin="ansi"] .act[data-group="combat"] > span::first-letter { color: #fc5454; background: #000; }
+[data-skin="ansi"] .act[data-group="stealth"] > span::first-letter { color: #fc5454; background: #000; }
+[data-skin="ansi"] .act[data-group="loot"] > span::first-letter { color: #fc5454; background: #000; }
+[data-skin="ansi"] .act.hot > span::first-letter { color: #fc5454; background: #000; }
+
+/* overlays and settings: dialog boxes */
+[data-skin="ansi"] .term-overlay { background: #000c; }
+/* settings-visual-hierarchy: on the cyan card the kit mark (section capitals, band rule) is dark blue (the accent yellow is
+   unreadable on cyan) and quiet text stays at 4.5:1 (travel.spec "readable on the ansi skin") */
+[data-skin="ansi"] .term-overlay .card { --kit-mark: #00007a; --kit-quiet: .85; --kit-note-quiet: .75; background: #00a8a8; color: #000; border: 4px double #fcfcfc; box-shadow: 8px 8px 0 #000a; font: 400 20px/1.1 var(--font-ui); }
+/* travel look D: navy marks sit on a lightened band, and the dim label/count text stays full strength on the cyan card (travel.spec.ts contrast) */
+[data-skin="ansi"] .term-overlay .card { --kit-band: color-mix(in srgb, #fff 24%, transparent); }
+[data-skin="ansi"] .travel-group .count { opacity: 1; }
+[data-skin="ansi"] .travel-row .area, [data-skin="ansi"] .travel-row .mons { opacity: .8; }
+[data-skin="ansi"] .settings-list dt { opacity: .9; }
+[data-skin="ansi"] .term-overlay .card p { margin: 0; }
+[data-skin="ansi"] .term-overlay .card .error { color: #fcfcfc; background: #a80000; padding: 0 4px; }  /* red on the cyan card is 2.7:1 */
+[data-skin="ansi"] .term-overlay .card .manual-link { color: #00007a; }  /* the yellow accent on the cyan card is 2.7:1 */
+[data-skin="ansi"] .term-overlay .card .travel-row .loop-badge { color: #fcfcfc; }  /* white on the card's blue mark (nav-loop-list-outline-current) */
+
+[data-skin="ansi"] .settings { background: #00a8a8; color: #000; border: 4px double #fcfcfc; box-shadow: 8px 8px 0 #000a; font-size: 19px; }
+[data-skin="ansi"] .settings h4 { color: #0000a8; font-size: 17px; letter-spacing: .05em; }
+[data-skin="ansi"] .settings .hint { color: #00007a; font-size: 17px; }
+[data-skin="ansi"] .settings input { accent-color: #0000a8; }
+[data-skin="ansi"] .settings .opt[aria-checked="true"] { background: #0000a8; color: #fcfc54; }
+/* A3 Settings (canvas Ansi-Settings): each group is a group box with its title in the frame, rows split by a dashed rule,
+   red hot letters, navy notes, a black pop-up with a green arrow cap and [X] check boxes. */
+[data-skin="ansi"] .settings.sv:not(:has(> .gm-list)) .sv-group { border: 2px solid #000; margin: 14px 0 0; padding: 0 0 2px; gap: 0; }
+[data-skin="ansi"] .settings.sv:not(:has(> .gm-list)) .sv-group:first-child { margin-top: 4px; }
+[data-skin="ansi"] .settings.sv:not(:has(> .gm-list)) .sv-group:has(> .gm-back) { border: 0; }
+[data-skin="ansi"] .settings.sv .sv-group > h4 { justify-self: start; margin: -.6em 0 2px 10px; padding: 0 6px; background: #00a8a8; color: #00007a; opacity: 1; letter-spacing: .05em; }
+[data-skin="ansi"] .settings.sv .sv-group > .sv-row + .sv-row { border-top: 1px dashed #0008; }
+[data-skin="ansi"] .settings.sv .sv-row { border-radius: 0; }
+[data-skin="ansi"] .settings.sv .sv-row:hover { background: #54fcfc; }
+[data-skin="ansi"] .settings.sv .sv-label { display: inline-block; }
+[data-skin="ansi"] .settings.sv .sv-label::first-letter { color: #fc5454; background: #000; }
+[data-skin="ansi"] .settings.sv .sv-row .hint { color: #00007a; opacity: 1; font-size: 17px; }
+[data-skin="ansi"] .settings.sv .sv-foot { color: #00007a; border-top-color: #0008; }
+[data-skin="ansi"] .settings.sv .sv-foot .powered-by { font-size: 16px; color: #000; } /* grey on cyan was 1.23:1 (style audit s634 item 2) */
+/* the yellow focus ring is 1.3:1 on the cyan card; navy is 6:1 */
+[data-skin="ansi"] .settings :is(button, select, input):focus-visible { outline-color: #00007a; }
+[data-skin="ansi"] .settings.sv .sv-row select.sv-end { appearance: none; font: 400 19px/1 var(--font-ui); color: #fcfcfc; border: 0; border-radius: 0; padding: 3px 26px 3px 8px; max-width: 170px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E") right 3px center / 12px no-repeat, linear-gradient(#00a800, #00a800) right / 18px 100% no-repeat, #000; }
+[data-skin="ansi"] .settings.sv .sv-icon { border-radius: 0; }
+[data-skin="ansi"] .settings.sv .sv-icon img { border-radius: 0; }
+[data-skin="ansi"] .settings.sv .sv-icon[aria-checked="true"] { border-color: transparent; outline: 2px solid #fcfcfc; outline-offset: 1px; }
+/* [X] check boxes: the real checkbox keeps focus, keyboard and its checked state; only its face is drawn. Forced colours and
+   high contrast get the native box back. */
+[data-skin="ansi"] .settings.sv .sv-row input[type="checkbox"].sv-end { appearance: none; width: 34px; height: 20px; border: 0; border-radius: 0; cursor: pointer;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='20'%3E%3Cpath d='M7 2H2v16h5M27 2h5v16h-5' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E") center / 34px 20px no-repeat; }
+[data-skin="ansi"] .settings.sv .sv-row input[type="checkbox"].sv-end:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='20'%3E%3Cpath d='M7 2H2v16h5M27 2h5v16h-5' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3Cpath d='M11 4l12 12M23 4L11 16' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+[data-skin="ansi"] .settings.sv .sv-row:has(input[type="checkbox"]:focus-visible) { outline: 2px solid #00007a; outline-offset: -2px; }
+[data-skin="ansi"] .settings.sv .sv-row input[type="checkbox"]:focus-visible { outline: 2px solid #00007a; outline-offset: 1px; }
+@media (forced-colors: active), (prefers-contrast: more) {
+  [data-skin="ansi"] .settings.sv .sv-row input[type="checkbox"].sv-end { appearance: auto; width: 16px; height: 16px; background: none; }
+}
+
+/* A4 Travel (canvas Ansi-Travel): the title and an [x] close sit in the double frame, a black search field, tabs as one
+   boxed strip (the chosen tab navy with an accent word), plain navy group heads with a "(n)" count, boxed lists with dashed
+   row rules, a row under the pointer or focus goes navy, [X] check boxes, grey buttons with a flat shadow (the default green).
+   Automation… and Make a loop… sit on the tab bar, and a desktop's [X] close rides the frame's top-left corner
+   (ux-travel-automation-button); the confirmation's back is an ordinary button under it, as on Ansi-LoopConfirm. */
+/* the frame title rides on the border, outside the card's clip; the lists scroll in .travel-body, so nothing else spills */
+[data-skin="ansi"] .term-overlay .travel { overflow: visible; position: relative; }
+/* black, not the canvas's white: white on the cyan card is 2.9:1 (travel.spec contrast) */
+[data-skin="ansi"] .travel .travel-head > p { margin: -34px auto 0; padding: 0 10px; background: #00a8a8; color: #000; font: 400 24px/1 var(--font-display); }
+[data-skin="ansi"] .travel .travel-head > .travel-close { margin-top: -34px; padding: 0 4px; background: #00a8a8; color: #000; box-shadow: none; }
+@media (min-width: 641px) { [data-skin="ansi"] .travel .travel-head > .travel-close { position: absolute; top: -7px; left: 18px; margin: 0; } }
+/* Ansi-Travel: the bar's buttons are words with the red first letter, no icon (a flex box takes no ::first-letter) */
+[data-skin="ansi"] .travel .travel-bar-btn { display: inline-block; }
+[data-skin="ansi"] .travel .travel-bar-btn .icon { display: none; }
+/* a phone's full-window sheet has no frame above it: the title and close stay inside, the close on the right */
+@media (max-width: 640px) { [data-skin="ansi"] .travel .travel-head > :is(p, .travel-close) { margin-top: 0; } }
+[data-skin="ansi"] .travel .travel-head > .travel-close::before { content: "["; pointer-events: none; }
+[data-skin="ansi"] .travel .travel-head > .travel-close::after { content: "]"; pointer-events: none; }
+[data-skin="ansi"] .travel .travel-head > .travel-close .icon { color: #00007a; margin: 0 2px; }
+[data-skin="ansi"] .travel .travel-search { background: #000; color: #fcfcfc; border: 0; border-radius: 0; font: 400 21px/1.1 var(--font-ui); padding: 5px 10px; }
+[data-skin="ansi"] .travel .travel-search::placeholder { color: #a8a8a8; opacity: 1; }
+[data-skin="ansi"] .travel .travel-tabs { gap: 0; }
+[data-skin="ansi"] .travel .travel-tabs > .tbtn { border: 2px solid #000; margin-left: -2px; padding: 3px 14px; font-size: 21px; background: none; color: #000; box-shadow: none; }
+[data-skin="ansi"] .travel .travel-tabs > .tbtn:first-child { margin-left: 0; }
+[data-skin="ansi"] .travel .travel-tabs > .tbtn:hover { background: #54fcfc; }
+[data-skin="ansi"] .travel .travel-tabs > .tbtn.primary { background: #00007a; color: var(--accent); }
+[data-skin="ansi"] .travel .travel-tabs > .tbtn.primary::first-letter { color: #fcfcfc; background: none; }
+[data-skin="ansi"] .travel .tbtn:not(.travel-tabs > .tbtn, .travel-head > .travel-close) { background: #a8a8a8; color: #000; box-shadow: 4px 4px 0 #000; padding: 4px 12px; font-size: 20px; }
+[data-skin="ansi"] .travel .tbtn:not(.travel-tabs > .tbtn, .travel-head > .travel-close):hover { background: #fcfcfc; }
+/* the default button is green with black words: the canvas's white on #00a800 is 3.1:1 */
+[data-skin="ansi"] :is(.travel, .automation-settings) .tbtn.primary:not(.travel-tabs > .tbtn) { background: #00a800; color: #000; }
+[data-skin="ansi"] :is(.travel, .automation-settings) .tbtn.primary:not(.travel-tabs > .tbtn)::first-letter { color: #fc5454; background: #000; }
+[data-skin="ansi"] .travel .tbtn:disabled { box-shadow: none; }
+[data-skin="ansi"] .travel :is(button, input, select):focus-visible { outline: 2px solid #00007a; outline-offset: 1px; }
+[data-skin="ansi"] .travel-body h4 { background: none; border-bottom: 0; padding: 0 2px; margin: 14px 0 4px; font: 400 19px/1.1 var(--font-ui); color: #00007a; opacity: 1; }
+[data-skin="ansi"] .travel-group { font: 400 21px/1.1 var(--font-ui); letter-spacing: .04em; color: #00007a; }
+[data-skin="ansi"] .travel-group .count { border: 0; padding: 0; font-size: 21px; color: #000; }
+[data-skin="ansi"] .travel-group .count::before { content: "("; pointer-events: none; }
+[data-skin="ansi"] .travel-group .count::after { content: ")"; pointer-events: none; }
+[data-skin="ansi"] .travel-list { border: 2px solid #000; gap: 0; }
+[data-skin="ansi"] .travel-part h3 { font: 400 25px/1.1 var(--font-ui); color: #000; }
+[data-skin="ansi"] .own-row:is(:hover, :focus-within) .own-broken { color: #fcfcfc; }
+[data-skin="ansi"] .travel-list > li + li { border-top: 1px dashed #0008; }
+[data-skin="ansi"] .travel-row { border: 0; padding: 7px 12px; }
+[data-skin="ansi"] .travel-row .name { font-size: 21px; font-weight: 400; }
+[data-skin="ansi"] .travel-row :is(.lvl, .ico) { color: #00007a; font-weight: 400; font-size: 19px; }
+[data-skin="ansi"] .travel-row :is(.area, .mons, .yield) { color: #00007a; opacity: 1; font-size: 18px; }
+[data-skin="ansi"] .travel-row :is(.steps, .no-route) { opacity: 1; font-size: 19px; }
+[data-skin="ansi"] .travel-row .steps small { font-size: 15px; }  /* "60-step lap" under the walk (ux-loop-row-two-line-steps) */
+[data-skin="ansi"] .travel-pin { border: 0; color: #00007a; opacity: 1; }
+[data-skin="ansi"] .travel-list > li:is(:hover, :focus-within) { background: #00007a; color: #fcfcfc; }
+[data-skin="ansi"] .travel-list > li:is(:hover, :focus-within) :is(.lvl, .ico, .travel-pin.on) { color: var(--accent); }
+[data-skin="ansi"] .travel-list > li:is(:hover, :focus-within) :is(.area, .mons, .yield, .travel-pin) { color: #54fcfc; }
+[data-skin="ansi"] .travel-list > li :is(.travel-row, .travel-pin):focus-visible { outline-color: var(--accent); outline-offset: -3px; }
+[data-skin="ansi"] .travel-check { font-size: 20px; }
+[data-skin="ansi"] .travel-check input[type="checkbox"] { appearance: none; width: 34px; height: 20px; margin: 0; border: 0; border-radius: 0; cursor: pointer;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='20'%3E%3Cpath d='M7 2H2v16h5M27 2h5v16h-5' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E") center / 34px 20px no-repeat; }
+[data-skin="ansi"] .travel-check input[type="checkbox"]:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='20'%3E%3Cpath d='M7 2H2v16h5M27 2h5v16h-5' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3Cpath d='M11 4l12 12M23 4L11 16' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='square'/%3E%3C/svg%3E"); }
+@media (forced-colors: active), (prefers-contrast: more) {
+  [data-skin="ansi"] .travel-check input[type="checkbox"] { appearance: auto; width: 16px; height: 16px; background: none; }
+}
+[data-skin="ansi"] .travel .hint { color: #00007a; opacity: 1; }
+[data-skin="ansi"] .loops-note { font-size: 17px; }  /* the Loops tab note (P16): the size of ANSI's other hints */
+
+/* A5 Loop Confirm (canvas Ansi-LoopConfirm): the loop's name over a black rule, navy tiles with yellow figures, sections as
+   group boxes with navy heads, black monster chips, the plan with dashed rows, a black map in a double grey frame. */
+[data-skin="ansi"] .travel-confirm h3 { background: none; border-bottom: 2px solid #000; padding: 2px 0 6px; font: 400 26px/1.1 var(--font-display); color: #000; }
+[data-skin="ansi"] .travel-confirm .meta { margin: 0; font: 400 19px/1.1 var(--font-ui); color: #00007a; letter-spacing: .04em; }
+[data-skin="ansi"] .confirm-tiles li { border: 2px solid #000; border-radius: 0; background: #00007a; box-shadow: none; padding: 8px 14px 10px; }
+[data-skin="ansi"] .confirm-tiles b { font: 400 27px/1 var(--font-ui); color: var(--accent); }
+[data-skin="ansi"] .confirm-tiles span { font-size: 19px; color: #54fcfc; }
+[data-skin="ansi"] .travel-confirm section { border: 2px solid #000; padding: 8px 14px 12px; }
+[data-skin="ansi"] .travel-confirm section h4 { font: 400 21px/1.1 var(--font-ui); letter-spacing: .04em; color: #00007a; }
+[data-skin="ansi"] .confirm-chips li { border: 0; border-radius: 0; background: #000; color: var(--npc); font-size: 20px; min-height: 0; padding: 2px 8px; box-shadow: 3px 3px 0 #0008; }
+[data-skin="ansi"] .confirm-otw { font-size: 20px; }
+/* The One Way banner sits on its own dark warn tint, not the cyan card: its text is bright white, not the card's black (s587), at 19px (owner pick s589, candidate A). */
+[data-skin="ansi"] :is(.confirm-oneway, .map-pick-warn) { color: #fcfcfc; font-size: 19px; }
+@media (max-width: 640px) { [data-skin="ansi"] .confirm-tiles b { font-size: 22px; } [data-skin="ansi"] .confirm-tiles span { font-size: 17px; } }
+[data-skin="ansi"] .confirm-otw li::before { background: #00007a; }
+[data-skin="ansi"] .confirm-plays .settings-list { border: 0; border-radius: 0; background: none; padding: 0; }
+[data-skin="ansi"] .loop-map { --loop-map-bg: #000; --loop-map-edge: #a8a8a8; --loop-map-lap: #fcfc54; --loop-map-walk: #00a8a8; --loop-map-room: #0000a8;
+  --loop-map-room-edge: #54fcfc; --loop-map-start: #fcfc54; --loop-map-me: #fc54fc; --loop-map-tag-bg: #00a8a8; --loop-map-tag: #000; --loop-map-me-turn: 0deg; }
+[data-skin="ansi"] .loop-map-box { border: 4px double #a8a8a8; border-radius: 0; box-shadow: none; }
+[data-skin="ansi"] .loop-map-area { border-radius: 0; font: 400 18px/1.1 var(--font-ui); padding: 0 6px; top: 8px; }
+[data-skin="ansi"] .loop-map-legend { color: #00007a; font-size: 19px; }
+[data-skin="ansi"] .loop-map-legend .key-me { outline: 1px solid #000; }
+[data-skin="ansi"] .loop-map-legend .key-lap { border-top-color: #000; }
+[data-skin="ansi"] .loop-map-legend .key-walk { border-top-color: #000; }
+[data-skin="ansi"] .confirm-foot { border-top: 2px solid #000; }
+[data-skin="ansi"] .travel-confirm .confirm-note { font-size: 19px; }
+[data-skin="ansi"] .travel-confirm .loop-why { border-top: 1px dashed #0008; }
+[data-skin="ansi"] .settings-list { font-size: 19px; }
+[data-skin="ansi"] .settings-list > div { border-bottom: 1px dashed #0008; }
+[data-skin="ansi"] .settings-list dt { color: #00007a; opacity: 1; font: 400 18px/1.2 var(--font-ui); }
+/* focus lands on the heading when the confirmation opens: the navy ring, not the browser's */
+[data-skin="ansi"] .travel-confirm h3:focus-visible { outline: 2px solid #00007a; outline-offset: 2px; }
+
+/* A5 Automation (canvas Ansi-Automation): the title rides the frame, Start From is a group box of black chips (the chosen
+   one navy), each section a square box whose head has a red hot letter and goes navy when open, black fields, block-segment
+   marker rails, navy notes. The canvas's sidebar is layout: the build keeps its stacked sections. */
+[data-skin="ansi"] .card.automation-settings > p:first-child { margin: -34px auto 0; padding: 0 10px; background: #00a8a8; color: #000; font: 400 24px/1 var(--font-display); }
+/* the phone sheet fills the window (style audit s634 item 13): its title stays inside, as the report form's does */
+@media (max-width: 640px) { [data-skin="ansi"] .card.automation-settings > p:first-child { margin-top: 0; } }
+[data-skin="ansi"] .card.automation-settings .hint,
+[data-skin="ansi"] .automation-settings :is(small, .settings-note, .settings-hidden, .settings-group-sum, .settings-presets-state, .marker-legend, .marker-refuse, .line-mean, .line-hp) { color: #00007a; opacity: 1; font-size: 18px; }
+[data-skin="ansi"] .settings-presets { border: 2px solid #000; border-radius: 0; }
+[data-skin="ansi"] .settings-presets-label { font: 400 19px/1 var(--font-ui); letter-spacing: .04em; color: #00007a; opacity: 1; }
+[data-skin="ansi"] .settings-chip { border: 0; border-radius: 0; background: #000; color: #fcfcfc; padding: 3px 10px; font-size: 19px; box-shadow: 3px 3px 0 #0008; }
+[data-skin="ansi"] .settings-chip:hover { background: #00007a; }
+[data-skin="ansi"] .settings-chip[aria-pressed="true"] { background: #00007a; color: var(--accent); box-shadow: 3px 3px 0 #0008; font-weight: 400; }
+[data-skin="ansi"] .settings-card { border: 2px solid #000; border-radius: 0; }
+[data-skin="ansi"] .settings-card[data-open="1"] { border-color: #000; }
+[data-skin="ansi"] .settings-card-title { display: inline-block; font: 400 22px/1.1 var(--font-display); }
+[data-skin="ansi"] .settings-card-title::first-letter { color: #fc5454; background: #000; }
+[data-skin="ansi"] .settings-card-sum { color: #00007a; opacity: 1; font-size: 18px; }
+[data-skin="ansi"] .settings-card-head:hover { background: #54fcfc; }
+[data-skin="ansi"] .settings-card[data-open="1"] .settings-card-head { background: #00007a; color: var(--accent); border-bottom: 0; }
+[data-skin="ansi"] .settings-card[data-open="1"] .settings-card-title::first-letter { color: #fcfcfc; background: none; }
+[data-skin="ansi"] .settings-card[data-open="1"] .settings-card-sum { color: #54fcfc; }
+[data-skin="ansi"] .settings-card-head:focus-visible { outline: 2px solid #00007a; outline-offset: 2px; }
+[data-skin="ansi"] .settings-card-body h5,
+[data-skin="ansi"] .settings-group h5 { font: 400 20px/1.1 var(--font-ui); letter-spacing: .04em; color: #00007a; }
+[data-skin="ansi"] .settings-group { border-top: 1px dashed #0008; }
+[data-skin="ansi"] .automation-settings :is(label, label.travel-check) { font-size: 19px; }
+[data-skin="ansi"] .automation-settings :is(input:not([type="checkbox"]):not([type="radio"]), select) { background: #000; color: #fcfcfc; border: 0; border-radius: 0; font: 400 20px/1.1 var(--font-ui); padding: 3px 8px; }
+[data-skin="ansi"] .automation-settings select { appearance: none; padding-right: 26px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='square'/%3E%3C/svg%3E") right 3px center / 12px no-repeat, linear-gradient(#00a800, #00a800) right / 18px 100% no-repeat, #000; }
+[data-skin="ansi"] .automation-settings :is(input, select, button):focus-visible { outline: 2px solid #00007a; outline-offset: 1px; }
+[data-skin="ansi"] .automation-settings .tbtn:not(.primary) { background: #a8a8a8; color: #000; box-shadow: 4px 4px 0 #000; }
+[data-skin="ansi"] .automation-settings .tbtn:not(.primary):hover { background: #fcfcfc; }
+[data-skin="ansi"] .automation-settings .tbtn:disabled { box-shadow: none; }
+[data-skin="ansi"] .automation-settings :is(.attack-spells, .party-fields) { border: 2px solid #000; border-radius: 0; }
+[data-skin="ansi"] .automation-settings .party-fields legend { color: #00007a; opacity: 1; font-size: 19px; }
+/* The ANSI face reads small: the sub-heading and the card's own text (the Main Spells list) take the labels' size (P20e). */
+[data-skin="ansi"] .settings-sub { color: #00007a; font: 400 20px/1.1 var(--font-ui); letter-spacing: .04em; }
+[data-skin="ansi"] .automation-settings .attack-spells { font-size: 19px; }
+[data-skin="ansi"] .marker-rail { border-radius: 0; border: 0; background: #000; }
+[data-skin="ansi"] .marker-zone { border-radius: 0; opacity: 1; -webkit-mask: repeating-linear-gradient(90deg, #000 0 9px, transparent 9px 10px); mask: repeating-linear-gradient(90deg, #000 0 9px, transparent 9px 10px); }
+[data-skin="ansi"] .zone-run { background: #a80000; }
+[data-skin="ansi"] .zone-fight { background: #a800a8; }
+[data-skin="ansi"] .zone-rest { background: #a85400; }
+[data-skin="ansi"] .zone-pool { background: #0000a8; }
+[data-skin="ansi"] .marker-thumb { border-radius: 0; background: #000; color: #fcfcfc; font: 400 18px/20px var(--font-ui); }
+/* --heal-line is the dark magenta (it sits on the cyan card); on a black thumb the bright one reads. */
+[data-skin="ansi"] .marker-thumb.tone-fight { border-color: #fc54fc; box-shadow: inset 0 -3px 0 #fc54fc; }
+[data-skin="ansi"] .marker-lines .line-name { font-size: inherit; }
+[data-skin="ansi"] .marker-thumb:focus-visible { outline-color: #00007a; }
+[data-skin="ansi"] .marker-legend i { border-radius: 0; }
+
+/* A6 other dialogs: the same parts as Travel and Automation on every overlay card. The title rides the frame where the card
+   doesn't scroll itself (bug report, contact the sysop, the Controls and Actions editors); the Characters panel scrolls as a
+   whole, so its title sits over a black rule instead. Grey buttons with a flat shadow, the default green with black words,
+   black fields, navy notes, [X] faces on the switches. */
+[data-skin="ansi"] .term-overlay .card:is(.bugreport, .controls:not(.automation-settings)) > p:first-child { margin: -34px auto 0; padding: 0 10px; background: #00a8a8; color: #000; font: 400 24px/1 var(--font-display); }
+/* a phone's report form scrolls itself (its own clip): the title stays inside */
+@media (max-width: 640px) { [data-skin="ansi"] .term-overlay .card.bugreport:is(.bugreport, .controls:not(.automation-settings)) > p:first-child { margin-top: 0; } }
+[data-skin="ansi"] .term-overlay .card.bugreport label { font-size: 19px; }
+[data-skin="ansi"] .characters-head { border-bottom: 2px solid #000; padding-bottom: 6px; }
+[data-skin="ansi"] .characters-head h2 { font: 400 24px/1.1 var(--font-display); color: #000; }
+[data-skin="ansi"] .term-overlay .card .tbtn:not(.travel-tabs > .tbtn, .travel-head > .travel-close) { background: #a8a8a8; color: #000; box-shadow: 4px 4px 0 #000; padding: 4px 12px; }
+[data-skin="ansi"] .term-overlay .card .tbtn:not(.travel-tabs > .tbtn, .travel-head > .travel-close):hover { background: #fcfcfc; }
+[data-skin="ansi"] .term-overlay .card .tbtn.primary:not(.travel-tabs > .tbtn) { background: #00a800; color: #000; }
+[data-skin="ansi"] .term-overlay .card .tbtn.primary:not(.travel-tabs > .tbtn)::first-letter { color: #fc5454; background: #000; }
+/* disabled: no shadow, navy words on the card with a dashed edge (the shared half opacity is under 3:1 here) */
+[data-skin="ansi"] .term-overlay .card .tbtn.tbtn:not(.travel-tabs > .tbtn):disabled { opacity: 1; background: none; color: #00007a; box-shadow: none; outline: 1px dashed #00007a; outline-offset: -1px; }
+[data-skin="ansi"] .term-overlay .card .tbtn.tbtn:not(.travel-tabs > .tbtn):disabled::first-letter { color: inherit; background: none; }
+[data-skin="ansi"] .term-overlay .card :is(.characters-cap, .lobby-slot-note) { color: #00007a; opacity: 1; }
+/* ansi-suicide-command (owner pick C, s748): the command in the delete warning keeps the line's lettering, in white. */
+[data-skin="ansi"] .lobby-slot-note code { font: inherit; color: #fcfcfc; }
+/* each character keeps its own colour (inline, made for a dark ground): its row is a black plate */
+[data-skin="ansi"] .characters-row { background: #000; color: #fcfcfc; border-radius: 0; }
+[data-skin="ansi"] .characters-row :is(.characters-detail, .characters-status) { color: #a8a8a8; opacity: 1; }
+[data-skin="ansi"] .term-overlay .card :is(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select) { background: #000; color: #fcfcfc; border: 0; border-radius: 0; font: 400 20px/1.15 var(--font-ui); }
+[data-skin="ansi"] .term-overlay .card :is(textarea, input)::placeholder { color: #a8a8a8; opacity: 1; }
+[data-skin="ansi"] .term-overlay .card :is(button, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #00007a; outline-offset: 1px; }
+[data-skin="ansi"] .term-overlay .card .hint { color: #00007a; opacity: 1; }
+[data-skin="ansi"] .controls .rows h4 { font: 400 20px/1.1 var(--font-ui); letter-spacing: .04em; color: #00007a; }
+/* ansi-skin-settings-text-size (owner pick B, s630): the Key Bindings and Actions panes' notes, column heads and key names were
+   11-12px (layout.css .controls) and the key name a Courier fallback; VT323 16px like the rest of the skin, inputs 18. */
+[data-skin="ansi"] .controls:not(.automation-settings) :is(.hint, p:not(:first-child)) { font-size: 16px; }
+[data-skin="ansi"] .controls:not(.automation-settings) th { font-size: 16px; }
+[data-skin="ansi"] .controls:not(.automation-settings) code { font: inherit; font-size: 16px; }
+[data-skin="ansi"] .controls:not(.automation-settings) input:not([type="checkbox"]):not([type="radio"]) { font-size: 18px; }
+[data-skin="ansi"] .controls .sw i { border: 0; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='18'%3E%3Cpath d='M6 2H2v14h4M24 2h4v14h-4' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E") center / 30px 18px no-repeat; transition: none; }
+[data-skin="ansi"] .controls .sw i::after { display: none; }
+[data-skin="ansi"] .controls .sw input:checked + i { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='18'%3E%3Cpath d='M6 2H2v14h4M24 2h4v14h-4' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3Cpath d='M10 4l10 10M20 4L10 14' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='square'/%3E%3C/svg%3E") center / 30px 18px no-repeat; }
+[data-skin="ansi"] .controls .sw input:focus-visible + i { outline-color: #00007a; }
+@media (forced-colors: active), (prefers-contrast: more) {
+  [data-skin="ansi"] .controls .sw i { background: none; border: 1px solid CanvasText; }
+  [data-skin="ansi"] .controls .sw i::after { display: block; }
+}
+
+/* Stream Tap */
+[data-skin="ansi"] .debug-panel-clear { font: 400 17px/1 var(--font-ui); color: #000; background: #a8a8a8; border: 0; cursor: pointer; }
+[data-skin="ansi"] .debug-panel-count { color: #54fcfc; }
+
+/* scrollbars on every screen (client-themed-controls, owner s362) */
+[data-skin="ansi"] * { scrollbar-color: #54fcfc #00007a; }
+
+/* screens outside the game (login, wizard, stat editor, character form; client-ui-spec §5.5.6) */
+[data-skin="ansi"] :is(.auth-page, .connection-status, .creation-wizard, .stat-editor-overlay, .char-form-overlay) { font-size: 19px; line-height: 1.1; }
+[data-skin="ansi"] :is(.auth-card, .stat-editor, .char-form) { background: var(--surface); border: 4px double var(--border); border-radius: 0; box-shadow: 8px 8px 0 #000a; }
+[data-skin="ansi"] :is(.race-card, .class-card, .race-detail, .class-detail) { background: var(--surface); border: 2px solid #54fcfc; border-radius: 0; }
+[data-skin="ansi"] :is(.race-card, .class-card).selected { background: #00007a; border-color: var(--accent); box-shadow: 6px 6px 0 #000a; }
+[data-skin="ansi"] .creation-wizard-header { background: #a8a8a8; color: #000; border-bottom: 0; }
+[data-skin="ansi"] .creation-wizard-header h1 { color: #a80000; }
+[data-skin="ansi"] .creation-step,
+[data-skin="ansi"] .creation-step.completed { color: #000; opacity: 1; }
+[data-skin="ansi"] .creation-step-num { border-color: #000; border-radius: 0; }
+[data-skin="ansi"] .creation-step.active { background: #00a8a8; }
+[data-skin="ansi"] .creation-step.active .creation-step-num { background: #000; border-color: #000; color: var(--accent); }
+[data-skin="ansi"] .creation-step.completed .creation-step-num { border-color: #00a800; color: #00a800; }
+[data-skin="ansi"] .btn { background: #00a8a8; color: #000; border: 0; border-radius: 0; box-shadow: 3px 3px 0 #000; font-weight: 400; }
+[data-skin="ansi"] .btn::first-letter { color: #fc5454; background: #000; }
+[data-skin="ansi"] .btn:hover:not(:disabled) { background: #54fcfc; filter: none; }
+[data-skin="ansi"] :is(.btn-secondary, .lawful-btn-no) { background: #a8a8a8; color: #000; }
+[data-skin="ansi"] :is(.auth-mode-toggle, .form-field input, .stat-editor-field input, .stat-editor-field select, .toggle-btn, .stat-btn, .stat-val-input, .char-form-field input[type="text"], .char-form-field select, .char-form-stat-btn, .char-form-stat-input, .stat-editor-cp-bar, .btn-scroll-top) { border-radius: 0; }
+[data-skin="ansi"] :is(.form-field input, .stat-editor-field input, .stat-editor-field select, .stat-val-input, .char-form-field input[type="text"], .char-form-field select, .char-form-stat-input) { background: #000; }
+[data-skin="ansi"] .auth-mode-btn.active,
+[data-skin="ansi"] .toggle-btn.active { background: #00a8a8; color: #000; }
+[data-skin="ansi"] .spinner { border-radius: 0; border-color: #54fcfc; border-top-color: var(--accent); }
+[data-skin="ansi"] :is(.stat-editor-section h3, .char-form-section h3, .char-form-cp-label) { letter-spacing: 0; color: #54fcfc; }
+
+/* layout editor (mockup v2) */
+[data-skin="ansi"] .editbar { background: #fcfc54; color: #000; font-size: 20px; }
+[data-skin="ansi"] .mod-h .ctl-b { color: var(--text); }
+/* ansi-screen-close-key (owner pick B, s748): a Lazarus screen closes from a grey key with the word on it, like every other ANSI
+   window; the cross stays for the other themes. The phone keeps its 44 px height (interface/screen.css). */
+[data-skin="ansi"] .lz-screen .mod-h .lz-screen-close { width: auto; height: auto; min-height: 28px; margin-right: 4px; padding: 4px 12px; border-radius: 0; background: #a8a8a8; color: #000; box-shadow: 4px 4px 0 #000; font: 400 20px/1 var(--font-ui); }
+[data-skin="ansi"] .lz-screen .mod-h .lz-screen-close > svg { display: none; }
+[data-skin="ansi"] .lz-screen .mod-h .lz-screen-close-word { display: inline; }
+@media (pointer: coarse), (max-width: 767px), (max-height: 499px) { [data-skin="ansi"] .lz-screen .mod-h .lz-screen-close { min-height: 44px; } }
+[data-skin="ansi"] .dchip { font: 400 19px/1 var(--font-ui); padding: 2px 8px; background: #000; color: #fcfc54; border: 0; cursor: pointer; white-space: nowrap; }
+[data-skin="ansi"] .mod.lifted { border-color: #fcfc54; }
+/* Automation, wider than a phone (ux-automation-sidebar; canvas Ansi-Automation): the title on the top border, a
+   black pop-up button with a green chevron cell, navy selected section with the accent title, fieldset-style groups */
+[data-skin="ansi"] .automation-head { border-bottom: 2px solid #000; padding: 22px 26px 14px; gap: 16px; }
+[data-skin="ansi"] .automation-head h2 { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); margin: 0; padding: 0 10px; background: #00a8a8; color: #000; font: 400 24px/1 var(--font-display); white-space: nowrap; }
+[data-skin="ansi"] .automation-head .hint { margin: 0; font-size: 20px; }
+[data-skin="ansi"] .term-overlay .card.automation-panes .tbtn.settings-menu-btn { background: #000; color: #fcfcfc; box-shadow: none; padding: 0 0 0 10px; height: 28px; gap: 10px; }
+[data-skin="ansi"] .term-overlay .card.automation-panes .tbtn.settings-menu-btn::first-letter { color: inherit; background: none; }
+[data-skin="ansi"] .term-overlay .card.automation-panes .tbtn.settings-menu-btn:hover { background: #00007a; }
+[data-skin="ansi"] .settings-menu-btn svg { box-sizing: content-box; align-self: stretch; height: auto; padding: 0 4px; background: #00a800; color: #000; }
+[data-skin="ansi"] .settings-menu-list { background: #000; color: #fcfcfc; border: 2px solid #fcfcfc; border-radius: 0; box-shadow: 6px 6px 0 #000a; padding: 2px; }
+[data-skin="ansi"] .settings-menu-item { border-radius: 0; font: 400 20px/1.1 var(--font-ui); }
+[data-skin="ansi"] .settings-menu-item:is(:hover, :focus-visible) { background: #00007a; color: var(--accent); box-shadow: none; }
+[data-skin="ansi"] .settings-nav { border-right: 2px solid #000; gap: 6px; }
+[data-skin="ansi"] .settings-nav-item { border-radius: 0; padding: 8px 12px; gap: 1px; }
+[data-skin="ansi"] .settings-nav-item:hover { background: #54fcfc; }
+[data-skin="ansi"] .settings-nav-item[aria-current="true"] { background: #00007a; box-shadow: none; }
+[data-skin="ansi"] .settings-nav-item:focus-visible { outline: 2px solid #00007a; outline-offset: 2px; }
+[data-skin="ansi"] .settings-nav-title { display: inline-block; justify-self: start; font: 400 21px/1.1 var(--font-display); }
+[data-skin="ansi"] .settings-nav-title::first-letter { color: #fc5454; background: #000; }
+[data-skin="ansi"] .settings-nav-sum { color: #00007a; font-size: 18px; }
+[data-skin="ansi"] .settings-nav-item[aria-current="true"] .settings-nav-title { color: var(--accent); }
+[data-skin="ansi"] .settings-nav-item[aria-current="true"] .settings-nav-title::first-letter { color: #fcfcfc; background: none; }
+[data-skin="ansi"] .settings-nav-item[aria-current="true"] .settings-nav-sum { color: #54fcfc; }
+[data-skin="ansi"] .settings-nav .settings-presets-state { padding: 0 12px; font-size: 18px; line-height: 19px; }
+[data-skin="ansi"] .settings-nav .settings-link { color: #fcfcfc; font-weight: 400; }
+[data-skin="ansi"] .settings-pane { padding: 20px 28px; gap: 26px; }
+[data-skin="ansi"] .settings-pane-group { border: 2px solid #000; padding: 10px 18px 14px; gap: 8px; }
+[data-skin="ansi"] .settings-pane-group h3 { margin: -24px 0 0; padding: 0 8px; justify-self: start; background: #00a8a8; color: #00007a; font: 400 21px/1.1 var(--font-ui); letter-spacing: normal; text-transform: none; }
+[data-skin="ansi"] .settings-pane-box { border: 0; border-radius: 0; background: none; padding: 0; }
+/* The bars editor in Settings' Action Bars place (style audit s747 item 2): its labels, note and slot digits were 10-12 px
+   muted teal on the teal window. Navy at the window's hint size (.settings .hint); a slot digit takes its slot's colour. */
+[data-skin="ansi"] .lz-bars-editor :is(.lz-sets-label, .lz-sets-note:not(.warn), .lz-bars-what, .lz-bar-name, .lz-bar-count) { color: #00007a; font-size: 16px; }
+[data-skin="ansi"] .lz-bars-editor .lz-bar-tool { font-size: 16px; }
+[data-skin="ansi"] .lz-bars-editor .lz-slot.empty { color: #00007a; }
+[data-skin="ansi"] .lz-bars-editor .lz-slot-key { color: inherit; font-size: 14px; }
+/* top-bar text buttons (ux-hud-topbar-text-buttons; canvas Ansi-Game): no icons, and the tag reads "Auto-Combat: Off" */
+[data-skin="ansi"] .topbar .tb-actions .tbtn > svg.tb-ico { display: none; }
+[data-skin="ansi"] .tb-tag { margin-left: 0; padding: 0; border: 0; border-radius: 0; font: inherit; letter-spacing: normal; text-transform: none; }
+[data-skin="ansi"] .tb-tag::before { content: ": "; }
+
+/* the terminal's Scroll to Bottom chevron: a grey VGA key with a flat shadow */
+[data-skin="ansi"] .term-latest { border-radius: 0; border: 0; background: #a8a8a8; color: #000; box-shadow: 4px 4px 0 #000; }
+[data-skin="ansi"] .term-latest:hover { background: #fcfcfc; color: #000; }
+
+/* P28g status line: a VGA status bar, blue with grey keys; stopped = brown, recording = red */
+[data-skin="ansi"] .status-line { border-radius: 0; background: #0000a8; color: #a8a8a8; font: 400 16px/1.2 var(--font-mono); }
+[data-skin="ansi"] .status-line .sl-tx b { color: #fcfcfc; }
+/* its letters are taller: a two-line reason over the buttons takes no more height than the other looks' */
+@container (max-width: 560px) { [data-skin="ansi"] .status-line[data-acts="1"] { padding-block: 4px; row-gap: 4px; } }
+[data-skin="ansi"] .sl-item + .sl-item::before { background: #54fcfc; }
+[data-skin="ansi"] .sl-dot { border-radius: 0; }
+[data-skin="ansi"] .status-line[data-tone="stopped"] { background: #a85400; border-color: #a85400; color: #fcfcfc; }
+[data-skin="ansi"] .status-line[data-tone="rec"] { background: #a80000; border-color: #a80000; color: #fcfcfc; }
+[data-skin="ansi"] .status-line[data-tone="idle"] .sl-items { opacity: 1; }
+[data-skin="ansi"] .status-line .tbtn { background: #a8a8a8; color: #000; border-color: #a8a8a8; border-radius: 0; box-shadow: 3px 3px 0 #000; }
+[data-skin="ansi"] .status-line .tbtn:hover:not(:disabled) { background: #fcfcfc; }
+[data-skin="ansi"] .status-line .tbtn.primary { background: #00a800; color: #000; }
+[data-skin="ansi"] .sl-more { color: #fcfcfc; font-size: inherit; }

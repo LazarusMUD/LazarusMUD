@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- SYS-platform-beta/admin-console-launcher: keeps the admin console on 127.0.0.1:3600 running, from login on.
+     Don't install by hand: deploy/install-admin-console.sh fills in the paths, loads it and builds the app (deploy/guide/index.html#console-install). -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.lazarusmud.admin-console</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>@REPO@/deploy/admin-console.sh</string>
+    <string>@ENV_FILE@</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>10</integer>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <key>StandardOutPath</key><string>@LOG@</string>
+  <key>StandardErrorPath</key><string>@LOG@</string>
+</dict>
+</plist>

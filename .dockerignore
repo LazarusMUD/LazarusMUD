@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+packages/engine/data
+**/*.db
+**/*.db-*
+logs
+mmud
+scripts
+.instances
+.git
+packages/web-client
+# The offline runner's worker bundles the client's headless modules (ADR-0027): its manifest and sources only.
+!packages/web-client/package.json
+!packages/web-client/src
+packages/engine/src/harness/fixtures

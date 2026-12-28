@@ -1,0 +1,17 @@
+/*
+ * SYS-platform-beta/v15-door-buttons Doors strip (DoorsStrip.tsx, owner s729 pick A): each printed door, its buttons after it; at the end of the status line under the command line; on the phone, a line each above it. Theme tokens
+ * only (style guide §7). Steady: no animation (noFlashing.test.ts). 44 px tap targets on the phone.
+ */
+.lz-doors { display: flex; align-items: center; gap: 12px; flex: none; }
+.lz-door { display: flex; align-items: center; gap: 6px; flex: none; }
+.lz-door-name { color: var(--text-mute); overflow-wrap: anywhere; }
+.lz-door-verbs { display: flex; gap: 4px; flex-wrap: wrap; }
+.lz-sl-doors { display: flex; align-items: center; gap: 12px; min-width: 0; width: 100%; overflow: hidden; }
+.lz-sl-doors > :first-child { flex: none; }
+.lz-sl-doors > .lz-doors { flex: 0 1 auto; margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+/* the size container lets the line's narrow rules (layout.css) give the buttons their own row in the book too, which has no .sl-cell */
+.lz-sl-doors.phone { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; container-type: inline-size; }
+.lz-sl-doors.phone > .lz-doors { margin-left: 0; overflow: visible; }
+.lz-doors.phone { display: grid; gap: 4px; }
+.lz-doors.phone .lz-door { justify-content: space-between; flex-wrap: wrap; }
+.lz-doors.phone .tbtn { min-height: 44px; min-width: 44px; }

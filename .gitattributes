@@ -1,0 +1,7 @@
+# Shell scripts / git hooks MUST stay LF — they run under `sh`, and a CRLF in the
+# shebang line breaks execution on a fresh clone (esp. via core.autocrlf=true).
+scripts/git-hooks/* text eol=lf
+*.sh text eol=lf
+
+# Normalize all text to LF (origin convention; prevents CRLF churn from Windows checkouts).
+* text=auto eol=lf

@@ -1,0 +1,72 @@
+/* SYS-platform-beta/vellum-character-tab-look (owner pick D, 2026-12-15): the book's Character leaf (CharacterLeaf.tsx). Equipped and
+   the coin strip sit on one dark ground (`vl-ch-dark`), Carried on plain paper. The ground remaps the page's ink tokens, so every
+   rule of vellum.css inside it (rubrics, rows, stamps, meters) reads on the dark; Slate and Dark gives the ground its own values. */
+.vl-ch { --ch-ground: #2e1b10; --ch-ground2: #3b2517; --ch-edge: #170b05; --ch-ink: #f6ecd2; --ch-ink2: #dcc9a0; --ch-line: #6f5436; --ch-head: #f3c9a4; --ch-box: #f8f0db; }
+.vl-stage[data-dark] .vl-ch { --ch-ground: var(--dk-well); --ch-ground2: var(--dk-ground2); --ch-edge: var(--dk-black); --ch-ink: var(--dk-ink); --ch-ink2: var(--dk-ink2); --ch-line: var(--dk-line-soft); --ch-head: var(--dk-accent); --ch-box: var(--dk-slip); }
+.vl-ch-dark {
+  --ink: var(--ch-ink); --ink2: var(--ch-ink2); --ink3: var(--ch-ink2); --rule: var(--ch-line); --verm: var(--ch-head); --text: var(--ch-ink); --text-mute: var(--ch-ink2);
+  --vl-field: #140a05; --vl-stamp: transparent; --border: var(--ch-line); --surface: transparent;
+  color: var(--ch-ink); background: linear-gradient(var(--ch-ground2), var(--ch-ground) 70%); border: 1px solid var(--ch-edge); border-radius: 4px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vl-accent) 45%, transparent), 0 1px 3px rgba(30, 14, 4, .45); padding: 10px 12px;
+}
+.vl-stage[data-dark] .vl-ch-dark { box-shadow: inset 0 0 0 1px var(--dk-line); }
+.vl-ch-dark .vl-rub { color: var(--ch-head); border-bottom-color: var(--ch-line); }
+.vl-ch-dark .tbtn { color: var(--ch-ink); border: 1px solid var(--ch-ink2); background: rgba(255, 255, 255, .07); }
+.vl-ch-dark .vl-item[aria-pressed="true"] { background: rgba(255, 255, 255, .15); }
+.vl-ch-dark .vl-meter-rule { border-color: var(--ch-ink2); }
+.vl-ch-dark .vl-meter-rule i { background: var(--ch-ink2); }
+.vl-ch-dark .vl-gline b { color: var(--ch-ink); }
+.vl-ch-dark .empty { color: var(--ch-ink2); }
+
+.vl-ch { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+.vl-ch > *, .vl-ch-pair > * { min-width: 0; }
+
+/* the six main stats */
+.vl-ch-six { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 2px 0 0; }
+.vl-ch-six > div { display: flex; flex-direction: column-reverse; align-items: center; min-width: 0; padding: 6px 2px 5px; background: var(--ch-box); border: 1.5px solid var(--ink3); border-radius: 4px;
+  box-shadow: inset 0 0 0 2px var(--ch-box), inset 0 0 0 3px var(--rule); }
+.vl-ch-six dt { max-width: 100%; overflow-wrap: anywhere; text-align: center; font: 600 max(12px, .88em)/1.2 var(--vl-lab); color: var(--ink2); }
+.vl-ch-six dd { position: relative; margin: 0; font: 700 1.9em/1.1 var(--vl-lab); color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.vl-ch-six .vl-mark-star { position: absolute; left: 100%; top: 0; font-size: .7em; }
+
+/* Equipped beside Carried */
+.vl-ch-pair { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.vl-ch-equipped .vl-item { align-items: center; padding: 4px; }
+.vl-ch-equipped .sl { flex: 0 0 5.5em; font: 500 max(12px, .88em)/1.2 var(--vl-lab); color: var(--ch-ink2); }
+.vl-ch .vl-irow .nm { overflow: visible; white-space: normal; overflow-wrap: anywhere; } /* a long name wraps, never cut */
+.vl-ch-equipped .vl-irow:last-child { border-bottom: 0; }
+.vl-ch-art { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; color: var(--ch-ink2); }
+.vl-ch-carried > .vl-rub { padding-top: 8px; }
+.vl-ch-pair .vl-ch-coins { margin-top: 14px; }
+
+/* the coin strip: coins, wealth, keys, Encumbrance */
+.vl-ch-purse { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ch-ink2); }
+.vl-ch-purse b { font: 700 1.25em/1.2 var(--vl-lab); color: var(--ch-ink); font-variant-numeric: lining-nums; }
+.vl-ch-line { margin-top: 6px; color: var(--ch-ink2); }
+.vl-ch-purse + .vl-ch-line, .empty + .vl-ch-line { padding-top: 6px; border-top: 1px solid var(--ch-line); }
+.vl-ch-line b, .vl-ch-keys .lz-pk-key { color: var(--ch-ink); font-weight: 600; }
+.vl-ch .lz-pk-verbs { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 2px 8px; }
+
+/* the rest of the sheet, in st's own groups */
+.vl-ch-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 18px; }
+.vl-ch-groups h4 { margin: 0 0 3px; padding-bottom: 2px; font: 700 1.05em/1.3 var(--vl-text); color: var(--verm); border-bottom: 1.5px solid var(--verm); }
+.vl-stage[data-dark] .vl-ch-groups h4 { color: var(--dk-accent); border-color: var(--dk-accent); }
+.vl-ch-groups dl { margin: 0; }
+.vl-ch .vl-st dd, .vl-ch .vl-gline b { font-variant-numeric: lining-nums tabular-nums; }
+
+/* the phone: one column, rows and buttons a finger wide */
+.vl-ch[data-phone] .vl-ch-six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vl-ch[data-phone] .vl-ch-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 14px; }
+.vl-ch[data-phone] [data-group="Character"] { grid-column: 1; }
+.vl-ch[data-phone] [data-group="Skills"] { grid-row: span 2; }
+.vl-ch[data-phone] .vl-item { min-height: 44px; align-items: center; }
+.vl-ch[data-phone] .tbtn { min-height: 44px; }
+
+/* a narrow leaf beside the terminal: the slot's name goes above the item's, so the item keeps the width */
+.vl-ch:not([data-phone]) .vl-ch-pair > div { container-type: inline-size; }
+@container (max-width: 270px) {
+  .vl-ch-equipped .vl-item { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 8px; }
+  .vl-ch-equipped .vl-ch-art { grid-row: span 2; }
+}
+/* a jump lands the heading, not the panel's padding, under the head row (vellum-phone-leaf-jump-chips-cover) */
+.vl-ch[data-phone] .vl-ch-equipped[data-jump] { scroll-margin-top: calc(var(--vl-phead-h, 64px) + var(--scroll-fade) - 11px); }

@@ -1,0 +1,20 @@
+/* SYS-platform-beta/v15-scrollback-search (Lazarus only): the terminal's find bar. It sits in the terminal zone (`.term`,
+   position: relative) beside the host, like the Scroll to Bottom chevron, so xterm's DOM never holds it. Steady: no
+   animation (noFlashing.test.ts). Owner pick b (s724): a strip across the foot, over the command line; z 5 keeps it over the desktop Chat window (z 4), which
+   the player may have parked over the terminal's foot (u31 live run). */
+.lz-find { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 12px;
+  background: var(--surface-2); border-top: 1px solid var(--border-strong); color: var(--text); box-shadow: 0 -2px 6px #0006;
+  font: 500 13px/1 var(--font-ui, inherit); }
+.lz-find-ico { flex: none; color: var(--text-mute); }
+.lz-find input { flex: 1 1 auto; min-width: 0; height: 32px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--border-strong);
+  background: var(--bg); color: var(--text); font: inherit; }
+.lz-find input:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
+.lz-find-count { flex: none; min-width: 64px; text-align: right; color: var(--text-mute); font-variant-numeric: tabular-nums; }
+.lz-find-count.none { color: var(--warn); }
+.lz-find-btn { flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border-radius: 6px;
+  background: transparent; border: 0; color: var(--text); cursor: pointer; }
+.lz-find-btn:hover:not(:disabled) { color: var(--focus); background: var(--surface); }
+.lz-find-btn:disabled { color: var(--text-mute); opacity: 0.5; cursor: default; }
+.lz-find-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+/* The strip sits where the chevron and the chip sit: lift them over it. */
+.term:has(.lz-find) { --latest-lift: 46px; }

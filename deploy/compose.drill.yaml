@@ -1,0 +1,4 @@
+# Local drill only: publish the proxy on loopback so the runbook drill can reach it. Never used with the tunnel.
+services:
+  proxy:
+    ports: ["127.0.0.1:3480:80"]

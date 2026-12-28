@@ -1,0 +1,21 @@
+/*
+ * SYS-platform-beta/v15-statsheet-screen: the Stat Sheet (StatSheet.tsx). Theme tokens only (style guide §7), so every theme
+ * draws it. Steady: no animation (noFlashing.test.ts). `st`'s red "*" is the glyph in --danger, never colour alone.
+ */
+.lz-ss { container-type: inline-size; display: grid; gap: 12px; padding: 4px 0; overflow-y: auto; min-height: 0; align-content: start; }
+.lz-ss-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lz-ss .t { margin: 0; font: inherit; font-weight: 600; }
+/* Two by two at every width (owner s709): every row of groups has the same number of columns. */
+.lz-ss-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.lz-ss-group { display: grid; gap: 4px; align-content: start; padding: 6px 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); }
+/* Phone: a little tighter so both columns keep every figure whole. */
+@container (max-width: 420px) { .lz-ss-groups { gap: 8px; } .lz-ss-group { padding: 6px; } }
+.lz-ss-group h4.t { color: var(--text-mute); font-weight: 600; }
+.lz-ss dl { margin: 0; display: grid; gap: 2px; }
+.lz-ss-row { display: flex; justify-content: space-between; gap: 8px; min-width: 0; }
+.lz-ss-row dt { color: var(--text-mute); white-space: nowrap; }
+.lz-ss-row dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lz-ss-mark { color: var(--danger); font-weight: 700; margin-left: 2px; }
+.lz-ss-key { margin: 0; color: var(--text-mute); font-size: 0.9em; }
+.lz-ss-keymark { color: var(--danger); font-weight: 700; margin-right: 4px; }
+.lz-ss-lines { margin: 0; display: grid; gap: 2px; font-family: var(--font-mono); overflow-wrap: anywhere; }

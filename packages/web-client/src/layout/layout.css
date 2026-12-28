@@ -1,0 +1,1171 @@
+/*
+ * Shared game-screen structure (client-ui-spec §4.1, §5.2). Identical for every skin: skins
+ * restyle these boxes (colour, type, borders, ornaments) but never set position, size, display,
+ * grid/flex or gaps on zones, frames or the fixed regions. Track sizes come from the registry
+ * as inline styles.
+ */
+.game-screen,
+.game-screen * {
+  box-sizing: border-box;
+}
+.game-screen {
+  position: fixed;
+  inset: var(--top-notices-h, 0px) 0 0 0;
+  display: grid;
+  grid-template-areas:
+    "top top top"
+    "left term right"
+    "left cmd right"
+    "left status right"
+    "bottom bottom bottom";
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+}
+
+/* fixed regions */
+.topbar { grid-area: top; display: flex; align-items: center; gap: 14px; padding: 0 14px; position: relative; min-width: 0; }
+.topbar .brand { flex: none; min-width: 0; }
+/* SYS-platform-beta/sysop-system-name: the sysop's name in place of the wordmark; one line, cut with an ellipsis. */
+.topbar .brand .system-name { display: block; max-width: 240px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar .loc { flex: 1; text-align: center; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar .tb-actions { display: flex; gap: 8px; flex: none; position: relative; }
+/* the desktop top bar's text buttons (ux-hud-topbar-text-buttons): a leading icon (a skin may hide it; the phone has none)
+   and Auto-Combat's On/Off tag */
+.tb-ico { display: none; }
+.topbar > .tb-actions > .tbtn > .tb-ico, .topbar > .tb-actions > .notices > .tbtn > .tb-ico { display: inline-block; flex: none; margin-right: 7px; vertical-align: -3px; }
+.tb-tag { display: inline-block; margin-left: 7px; padding: 2px 5px; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 4px; font-size: 11px; line-height: 1; letter-spacing: .1em; text-transform: uppercase; }
+/* below 1280 px the room name needs the room: the bar drops the icons and the tag (an on Auto-Combat is still lit) */
+@media (max-width: 1279px) { .topbar .tb-tag, .topbar > .tb-actions > .tbtn > .tb-ico, .topbar > .tb-actions > .notices > .tbtn > .tb-ico { display: none; } }
+.term { grid-area: term; min-height: 0; min-width: 0; overflow: hidden; position: relative; display: flex; padding: 10px 14px; }
+.term > .terminal-host { flex: 1; min-width: 0; min-height: 0; }
+/* the dotted exit lines are in xterm's top layer: isolated, they stay under the Chat window that floats over the text */
+.term .xterm { isolation: isolate; }
+/* a way on the room's exits line takes a tap (stream/tapExits.ts): a dotted line under it, and a target taller and wider
+   than its letters (owner s810 tappable exits) */
+.term-exit { cursor: pointer; border-bottom: 1px dotted color-mix(in srgb, var(--term-fg, currentColor) 75%, transparent); box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+.term-exit::before { content: ""; position: absolute; inset: 0 -6px; }
+.term-exit.top::before { top: -4px; }
+.term-exit.bottom::before { bottom: -12px; }
+.term-exit:active { background: color-mix(in srgb, var(--term-fg, currentColor) 22%, transparent); }
+.cmd { grid-area: cmd; display: flex; align-items: center; gap: 10px; padding: 0 14px; min-width: 0; position: relative; }
+.cmd input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: inherit; font: inherit; }
+
+/* zones: stacks scroll inside themselves; the page never scrolls (§4.1) */
+.zone { position: relative; min-height: 0; min-width: 0; }
+.zone[data-zone="left"] { grid-area: left; }
+.zone[data-zone="right"] { grid-area: right; }
+.zone[data-zone="left"],
+.zone[data-zone="right"] { display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
+.zone[data-zone="bottom"] { grid-area: bottom; display: flex; flex-direction: row; overflow-x: auto; overflow-y: hidden; }
+
+/* module frames */
+.mod { display: flex; flex-direction: column; position: relative; min-width: 0; min-height: 0; }
+.mod-h { flex: none; display: flex; align-items: center; gap: 6px; padding: 0 8px 0 12px; position: relative; }
+.mod-h .mod-hx { flex: none; display: flex; align-items: center; gap: 6px; }
+.mod-h .mod-hx:empty { display: none; }
+.mod-h .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mod-b { flex: 1; min-height: 0; overflow: auto; padding: 8px 12px 10px; scrollbar-width: thin; }
+.mod-b[data-noscroll] { overflow: hidden; }
+/* the content wrapper: auto height where the panel is sized to it (SizedZone measures it); full height where the frame is fixed */
+.mod-c { display: flow-root; }
+.mod-c.fill { height: 100%; }
+
+/* layout editor (§7.1): the edit bar covers the top bar; zones show their outline and accept or refuse the drop */
+.editbar { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+.editbar .eb-msg { flex: none; }
+.editbar .drawer { flex: 1; display: flex; gap: 6px; align-items: center; min-width: 0; overflow: hidden; }
+.editbar .eb-btns { display: flex; gap: 8px; flex: none; }
+.mod-h .ctl-b { flex: none; width: 22px; height: 22px; padding: 0; display: grid; place-items: center; border: 0; background: transparent; color: inherit; cursor: pointer; border-radius: 3px; }
+.mod-h .ctl-b svg { width: 14px; height: 14px; }
+.mod-h .grip { cursor: grab; touch-action: none; }
+.mod.dragging { opacity: .45; }
+.mod.lifted { cursor: grabbing; }
+.game-screen[data-editing="1"] .zone { outline: 1px dashed var(--border-strong); outline-offset: 3px; }
+.game-screen[data-editing="1"] .zone.ok { outline: 2px solid var(--ok); }
+.game-screen[data-editing="1"] .zone.no { outline: 2px solid var(--danger); }
+
+/* module internals (shared structure; skins colour them) */
+.c-row { display: flex; gap: 10px; align-items: center; }
+.sigil { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 50%; }
+.sigil svg { width: 20px; height: 20px; }
+/* SYS-platform-beta/avatar-compositor: the panel's avatar (32x48 at x2) and its facial-hair pick. */
+.avatar { display: block; line-height: 0; image-rendering: pixelated; }
+.c-avatar { position: relative; flex: none; }
+.c-avatar-btn { padding: 0; border: 0; background: none; cursor: pointer; display: block; border-radius: 4px; }
+.c-avatar-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.c-avatar-pop { position: fixed; z-index: 1000; display: grid; color: var(--text, #e8e2d6); font: 13px var(--font-ui, sans-serif); gap: 6px; padding: 8px;
+  min-width: 150px; background: var(--surface-2, #15120f); border: 1px solid var(--border, #444); border-radius: 6px; box-shadow: 0 6px 18px #0008; }
+.c-avatar-pop label { display: flex; align-items: center; gap: 8px; }
+/* the cosmetic picks (avatar-cosmetics-format), shared by the panel popover and the creation wizard */
+.avatar-picks { display: grid; gap: 6px; }
+.avatar-picks label { display: flex; align-items: center; gap: 8px; }
+.avatar-picks select { font: inherit; }
+.c-avatar-pop input[type="color"] { width: 32px; height: 24px; padding: 0; border: 0; background: none; }
+/* original-exp-time-to-level-card (owner s807): the Exp figure is the time-to-level card's control (modules/expCard.tsx) */
+.bar-v { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; border-bottom: 1px dotted currentColor; flex: none; text-transform: none; letter-spacing: 0; }
+.bar-v:focus-visible { outline: 1px solid var(--focus, var(--accent)); outline-offset: 2px; }
+.bar-v > b { white-space: nowrap; }
+.xp-card { position: fixed; z-index: 1000; width: 280px; box-sizing: border-box; display: grid; gap: 6px; padding: 10px 12px; color: var(--text, #e8e2d6);
+  font: 13px var(--font-ui, sans-serif); background: var(--surface-2, #15120f); border: 1px solid var(--border, #444); border-radius: 6px; box-shadow: 0 6px 18px #0008; }
+.xp-card .xpc-head { color: var(--accent); text-transform: uppercase; letter-spacing: .06em; font-size: 11px; font-weight: 600; }
+.xp-card .xpc-bank, .xp-card .xpc-note { margin: 0; }
+.xp-card .xpc-bank { font-weight: 600; }
+.xp-card .xpc-note { font-size: 12px; opacity: .8; }
+.xp-card .xpc-togo { opacity: .8; }
+.xp-card .kv dd { white-space: nowrap; }
+.c-name { line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-sub { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bars { display: grid; gap: 7px; margin-top: 10px; }
+.bar-l { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+/* Values keep their case: "12m" is minutes, not "12M" (owner 2026-10-23). */
+.bar-l b { text-transform: none; }
+.bar-l b { font-weight: 500; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.track { height: 10px; overflow: hidden; margin-top: 2px; }
+.track.thin { height: 5px; }
+.party-member { margin-bottom: 4px; }
+/* Compact member (owner s528): the name row holds name, rank and buff tags; the bars row holds the HP and mana bars with the
+   H/M figures beside them. */
+.party-bars { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; margin-top: 3px; }
+.party-tracks { display: grid; gap: 2px; min-width: 0; }
+.party-tracks .track { margin-top: 0; }
+.party-fig { font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; display: grid; }
+.party-fig > span { grid-area: 1 / 1; }
+.party-fig-ruler { visibility: hidden; }
+/* The shared Party | Online tab strip (owner s528). */
+/* A tabbed frame: the strip stays put while the view under it scrolls (party-panel-qc-renders). Sticky rather than a
+   scrolling view, so the frame's content keeps its natural height for the sizing pass (ModuleFrame onContent). It covers
+   the body's 8px top padding (.mod-b) and takes the panel's colour at its top (--tabs-bg, set per skin). */
+.panel-tabs { display: flex; gap: 4px; margin: -8px 0 5px; padding-top: 8px; border-bottom: 1px solid var(--border-strong);
+  position: sticky; top: -8px; z-index: 1; background: var(--tabs-bg, var(--surface)); }
+.panel-tabs button { all: unset; box-sizing: border-box; cursor: pointer; padding: 1px 10px 2px; font-size: 12px; line-height: 16px; opacity: .65; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.panel-tabs button:hover { opacity: 1; }
+.panel-tabs button[aria-selected="true"] { opacity: 1; color: var(--accent); border-bottom-color: var(--accent); }
+.panel-tabs button:focus-visible { outline: 1px solid var(--focus); outline-offset: -1px; }
+.party-member .bar-l { gap: 6px; }
+.party-member .bar-l > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.party-member .bar-l > b { white-space: nowrap; flex: none; }
+.party-rank { font-style: normal; opacity: .6; letter-spacing: .04em; }
+/* party-panel look E (owner s525): a member's reported buffs as short names on its name row, "+N" for the rest, the full
+   list on hover/tap. The ink is the skin accent (owner s527 pick A of five colours). */
+.party-member .bar-l { position: relative; }
+.party-member .bar-l > span:first-child { flex: 0 1 auto; }
+.party-buffs { flex: 1 1 0; min-width: 0; display: flex; text-transform: none; letter-spacing: 0; }
+.party-buffs-row { all: unset; display: flex; gap: 4px; min-width: 0; max-width: 100%; overflow: hidden; cursor: pointer; color: var(--accent); }
+.party-buffs-row:focus-visible { outline: 1px solid var(--focus); outline-offset: 1px; }
+.party-buffs-row i, .party-buffs-ruler i { font-style: normal; white-space: nowrap; }
+.party-buffs-more { opacity: .75; }
+/* mudplay-party-buffs-glance (owner pick c): a kept buff the member lacks, dashed in the danger colour. */
+.party-buffs-missing { flex: none; display: flex; gap: 4px; text-transform: none; letter-spacing: 0; }
+.party-buffs-missing i { font-style: normal; white-space: nowrap; color: var(--danger); border: 1px dashed var(--danger); border-radius: 4px; padding: 0 3px; font-size: .85em; line-height: 1.3; }
+.party-buffs-ruler { position: absolute; visibility: hidden; pointer-events: none; display: flex; gap: 4px; left: 0; top: 0; }
+.party-buffs-list { position: absolute; z-index: 5; left: 0; right: 0; top: 100%; margin: 2px 0 0; padding: 4px 8px; list-style: none;
+  display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 11px; background: var(--surface-2); border: 1px solid var(--border-strong);
+  color: var(--accent); box-shadow: 0 4px 12px rgb(0 0 0 / .35);
+  /* vellum-party-help-click-lost (owner s824e): the list hangs over the rows below; the pointer goes through it to them. */
+  pointer-events: none; }
+.fill { height: 100%; }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; font-size: 13px; margin: 0; }
+.kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+/* Session's This Loop block (loop-stats-per-loop): a heading row with Reset at its right; the tap area reaches 44 px without taller rows */
+.kv .kv-head { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--border); align-self: center; }
+.kv dt.kv-head { color: var(--accent); text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
+.kv-reset { all: unset; box-sizing: border-box; position: relative; cursor: pointer; font-size: 12px; color: var(--accent); border-bottom: 1px dotted currentColor; }
+.kv-reset::before { content: ""; position: absolute; inset: -14px -10px; }
+.kv-reset:hover { color: var(--text); }
+.kv-reset:focus-visible { outline: 1px solid var(--focus); outline-offset: 2px; }
+/* The notices across the top of every page (components/TopNotices.tsx): one fixed box, banner first, then the maintenance strip.
+   The box publishes its height as --top-notices-h and every page's top offset adds it. */
+.top-notices { position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; z-index: 1000; }
+/* The deploy prompt (update/UpdateBanner.tsx): at the top, in the skin's own colours inverted. */
+.update-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; width: 100%; min-height: 44px; box-sizing: border-box; padding: 6px 16px; border: 0; background: var(--text); color: var(--bg); font: 600 15px/1.3 var(--font-ui, system-ui); text-align: center; }
+/* guide §6.1: "A new version is ready. [Update]": the button in the band's own inverted colours. The long selector outranks every skin's
+   `[data-skin] .tbtn:hover`, which paints a ground for the page's colours, not the band's (update-banner-hover-contrast). */
+.top-notices .update-banner button.tbtn { min-height: 32px; padding: 4px 14px; background: var(--bg); color: var(--text); border: 1px solid var(--bg); font: inherit; cursor: pointer; }
+.top-notices .update-banner button.tbtn:is(:hover, :active) { background: var(--text); color: var(--bg); }
+@media (pointer: coarse) { .top-notices .update-banner button.tbtn { min-height: 44px; } }
+/* SYS-platform-beta/maintenance-notice-other-pages (look A, owner pick): a solid band; amber while counting down, red once closed. */
+.maintenance-strip { box-sizing: border-box; width: 100%; min-height: 40px; padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; font: 600 15px/1.3 var(--font-ui, system-ui); text-align: center; overflow-wrap: anywhere; }
+.maintenance-strip.closing { background: var(--warn); color: var(--accent-text); }
+.maintenance-strip.closed { background: var(--danger); color: #fff; }
+/* web-client-embedded-play: the editor sandbox's marker (editor-experience §17.5 item 4a, pending the owner's pick). */
+.sandbox-strip { box-sizing: border-box; width: 100%; min-height: 32px; padding: 6px 16px; display: flex; align-items: center; justify-content: center; font: 600 14px/1.3 var(--font-ui, system-ui); text-align: center; overflow-wrap: anywhere; background: var(--accent); color: var(--accent-text); }
+.maintenance-strip .maintenance-text { font-weight: 400; }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 13px; }
+.list li { display: flex; justify-content: space-between; gap: 8px; min-width: 0; }
+.list .tgt { all: unset; cursor: pointer; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
+.list .tgt.fighting { font-weight: 700; text-decoration: none; }
+/* Here: a player's avatar beside the name (SYS-platform-beta/avatar-others-look) */
+.list li.player { justify-content: flex-start; align-items: center; }
+.list .here-avatar { flex: none; line-height: 0; }
+.list .here-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* One long-name rule (owner s321): a name that does not fit stays on one line with an ellipsis; its title holds the full text. */
+.nm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The lobby's outlined BOT tag (.realm-bot, screens.css) in the panel's theme colours (owner s494). */
+.bot-tag { margin-left: .6em; padding: 0 .35em; font-size: .8em; color: var(--text-mute); border: 1px solid var(--text-mute); border-radius: 3px; vertical-align: baseline; white-space: nowrap; flex: none; }
+.list .nm-title { flex: 0 1 auto; min-width: 0; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list li > i { white-space: nowrap; }
+.tgt-cond { flex: none; white-space: nowrap; }
+.empty { font-size: 13px; }
+.recover-note { font-size: 13px; margin-bottom: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 13px; padding: 3px 10px; cursor: pointer; }
+/* Exits: five tiles a row, so a room's most exits (10) take two rows in every skin and zone. */
+.mod[data-module="exits"] .chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.mod[data-module="exits"] .mod-b { padding-block: 4px; }
+.mod[data-module="exits"] .chip { padding: 2px 0; line-height: 1; text-align: center; white-space: nowrap; }
+/* An exit with its own words (a door, a secret passage); the tooltip has them. */
+.chip[data-qual]::after { content: "\25AA"; margin-left: 2px; font-size: .8em; vertical-align: .1em; }
+/* the tracks are the box's own size (minmax 0), not the drawing's: else a short, wide box (the phone Map tab at tablet
+   width, bugs #9) grows to the square drawing and the current room drops below the fold */
+.mapbox { width: 100%; height: 100%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; }
+.mapbox .minimap-container { width: 100%; height: 100%; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
+/* client-minimap-facing-zoom: the zoom pair sits bottom centre, inside a round skin's circle too, over the map's own cell. */
+.mapbox { position: relative; }
+.mapbox .minimap-zoom { position: absolute; bottom: var(--zoom-bottom, 4px); left: 50%; transform: translateX(-50%); display: flex; gap: 4px; }
+/* each skin gives the pair a solid face (they sit over the map's drawing): -/+ must read at 4.5:1 (e2e/minimapZoom.spec) */
+.mapbox .minimap-zoom .tbtn { min-width: 24px; padding: 0 6px; line-height: 20px; }
+.mapbox .minimap-zoom .tbtn:disabled { opacity: .4; cursor: default; }
+/* owner s370: on a phone or any touch screen the pair is tap-sized (44px) and spaced apart, and the strip's own padding
+   takes a near miss, so a tap that just misses a button does not open the full map (the map under it opens on a tap) */
+.ph .mapbox .minimap-zoom { gap: 16px; padding: 6px; bottom: var(--zoom-bottom, 2px); --zoom-glyph: 22px; }
+.ph .mapbox .minimap-zoom .tbtn { min-width: 44px; min-height: 44px; line-height: 1; }
+@media (pointer: coarse) {
+  .mapbox .minimap-zoom { gap: 16px; padding: 6px; bottom: var(--zoom-bottom, 2px); --zoom-glyph: 22px; }
+  .mapbox .minimap-zoom .tbtn { min-width: 44px; min-height: 44px; line-height: 1; }
+}
+/* map-trail-heading (owner s627): chevrons on the last five exits walked; each skin sets the colour (the current room's fill), the mark carries opacity and width */
+.minimap-trail { fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+/* the 3D map (client-map.md §5): exits are open polylines; the camera glides on a move; the floors above and
+   below are faint outlines (the skin sets colours, this sets only how much of them shows) */
+.minimap-edge { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.minimap-svg .minimap-edge.minimap-edge-connector { stroke-width: 1; opacity: .55; }
+.minimap-camera { transition: transform .28s ease-out; }
+.minimap-faint { opacity: .4; transition: opacity .25s; }
+.minimap-faint .minimap-room { fill-opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .minimap-camera, .minimap-faint { transition: none; } }
+.mapbox svg { width: 100%; height: 100%; }
+.minimap-opens { cursor: zoom-in; }
+.minimap-opens:focus-visible { outline: 2px solid var(--focus, currentColor); outline-offset: -2px; }
+.minimap-svg .minimap-edge.minimap-edge-route { stroke-width: 3; opacity: 1; }
+.minimap-room-selected { stroke-width: 2.4; }
+/* the expanded map (client-map-expand; rides on the .term-overlay .card skin rules) */
+.term-overlay .card.map-card { width: min(960px, 96vw); height: min(760px, calc(100dvh - 32px - var(--top-notices-h, 0px))); box-sizing: border-box; display: flex; flex-direction: column; justify-items: stretch; align-items: stretch; padding: 12px 14px; gap: 8px; }
+/* map-area-label-covers-rooms: the title and the area's name; the tools drop to their own line when they don't fit beside them */
+.map-head { flex-wrap: wrap; gap: 6px 12px; }
+.map-head .map-tools { margin-left: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.map-north { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; line-height: 1; margin-right: 4px; }
+.map-north svg { transition: transform .2s; }
+.minimap-zoom .zoom-icon { width: 1em; height: 1em; } /* sized by each skin's --zoom-glyph font size */
+/* client-map-north-up / floor-stepper: the Flat | Angled pair, and the floor stepper (up, name, down, Back to Me) */
+.map-style, .map-floors { display: inline-flex; align-items: center; gap: 4px; }
+.map-style .tbtn[aria-pressed="true"] { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; font-weight: 700; }
+.map-floor-name { min-width: 64px; text-align: center; font-size: 12px; font-weight: 600; }
+.map-floors .tbtn:disabled { opacity: .4; cursor: default; }
+/* minimap-north-marker: the small map's N, in its top-left corner (a round skin moves it inside the circle) */
+.mapbox .minimap-north { position: absolute; top: var(--north-top, 4px); left: var(--north-left, 6px); margin: 0; padding: 1px 6px 1px 4px; color: var(--text); background: color-mix(in srgb, var(--surface) 72%, transparent); border-radius: 9px; pointer-events: none; }
+/* the badges on a flat map's rooms with a way up or down (each skin sets the colour) */
+.minimap-way { stroke: none; pointer-events: none; }
+/* the skull is a fine drawing: at the letters' 8px nobody can read it */
+.minimap-svg g[data-mark="death"] .minimap-mark { font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .map-north svg { transition: none; } }
+.map-tilt { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+.map-tilt input { width: 84px; accent-color: currentColor; }
+.map-head .tbtn { min-width: 36px; }
+.map-view { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; cursor: grab; user-select: none; }
+.map-view:active { cursor: grabbing; }
+.map-view svg { width: 100%; height: 100%; display: block; }
+/* No glide in the overlay: a turn or tilt redraws the rooms at once, and the camera must keep up. */
+.map-view .minimap-camera { transition: none; }
+.map-view [data-room] { cursor: pointer; }
+.map-pick { display: flex; align-items: center; gap: 10px; min-height: 36px; flex-wrap: wrap; }
+.map-pick-name { font-weight: 600; }
+.map-pick .chip { margin-left: auto; }
+.map-pick .map-save + .chip { margin-left: 0; }
+/* As the trip plan's Deadly Rooms banner: plain text in a danger frame, since danger-coloured text cannot be read on every card. */
+.map-pick-warn { flex: 1 1 100%; box-sizing: border-box; margin: 0; padding: 8px 12px; font-size: 14px; border: 1px solid var(--hp); background: color-mix(in srgb, var(--hp) 12%, var(--bg)); }
+.map-pick .oneway-risk { box-shadow: 0 0 0 1px var(--danger) inset; }
+/* client-map-area-labels: the small map's area pill (inside its top edge) and the large map's area pills (the current area's is in the top bar) */
+.minimap-area { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); max-width: 92%; padding: 1px 8px; font-size: 11px; font-weight: 600; color: var(--text); background: color-mix(in srgb, var(--surface) 72%, transparent); border-radius: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.area-pills { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.area-leaders { position: absolute; inset: 0; width: 100%; height: 100%; }
+.area-leader line { stroke: var(--text); stroke-width: 1.5; }
+.area-leader circle { fill: var(--text); stroke: var(--bg, #000); stroke-width: 1; }
+.area-pills .area-pill { position: absolute; }
+.map-overlay .area-pill { box-sizing: border-box; margin: 0; padding: 0 6px; display: flex; align-items: center; justify-content: center; pointer-events: auto; cursor: pointer; font: inherit; font-size: 15px; font-weight: 800; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--bg, #111); background: var(--text); border: 1px solid var(--bg, #000); border-radius: 999px; }
+.map-head .area-pill-now { flex: 0 1 auto; min-width: 0; margin-right: auto; max-width: calc(100% - 64px); padding: 5px 12px; font-size: 19px; font-weight: 900; color: var(--accent-text, #111); background: var(--accent, #c9a35a); }
+.map-overlay .area-pill:focus-visible { outline: 2px solid var(--focus, currentColor); outline-offset: 2px; }
+@media (max-width: 640px) { .map-overlay .area-pill { font-size: 14px; } .map-head .area-pill-now { font-size: 18px; } }
+.map-overlay .area-pill-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* s748 audit: a pill is sized to its label (26-33 px tall on the phone); on touch the hit area reaches 44 px without moving
+   the label, so the pill's own box stays out of the clip (the name span ellipsises instead). */
+@media (pointer: coarse), (max-width: 767px), (max-height: 499px) {
+  .area-pills .area-pill { overflow: visible; }
+  .map-head .area-pill-now { min-height: 44px; }
+  .area-pills .area-pill::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, 44px); transform: translateY(-50%); }
+}
+/* the area's rooms: a steady shade, no flash (style guide §7.1 rule 1, both interfaces) */
+.minimap-svg .minimap-room.minimap-room-area { fill: var(--accent, #c9a35a); stroke: var(--text); stroke-width: 2.6; fill-opacity: .55; }
+.mod[data-module="pad"] .mod-b { padding-block: 6px; }
+/* The desktop Exits compass (ux-compass-merge): the pad grid, plus a row of chips for exits with no direction word. */
+.mod[data-module="compass"] .mod-b { padding-block: 6px; }
+.compass { height: 100%; display: flex; flex-direction: column; gap: 4px; }
+.compass .pad { flex: 1; min-height: 0; grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.compass .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.compass .chip { padding: 2px 6px; line-height: 1; white-space: nowrap; }
+.pad button[data-qual]::after { content: "\25AA"; margin-left: 2px; font-size: .8em; vertical-align: .1em; }
+.pad { height: 100%; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, minmax(28px, 1fr)); gap: 4px; }
+.pad button { padding: 0; cursor: pointer; font-size: 12px; }
+.pad .hub { pointer-events: none; display: grid; place-items: center; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
+.acts .gsep { width: 1px; align-self: stretch; margin: 2px 3px; }
+.act { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; padding: 6px 12px; font-size: 14px; }
+.act svg { width: 16px; height: 16px; flex: none; }
+.pack-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.pack-top span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pack-burden { margin-top: 8px; margin-bottom: 8px; }
+.tgt-name { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
+.tgt-cond { font-size: 12px; }
+
+/* overlays on the terminal */
+/* the look card (SYS-platform-beta/avatar-others-look): the terminal's top-right corner, over the text, never the input */
+.look-card { position: absolute; top: 8px; right: 8px; z-index: 4; display: grid; justify-items: center; gap: 6px; padding: 10px 12px 8px;
+  background: var(--surface-2, #15120f); border: 1px solid var(--border, #444); border-radius: 6px; box-shadow: 0 6px 18px #0008; max-width: calc(100% - 16px); }
+.look-card .avatar { line-height: 0; }
+.look-card-name { font-size: 13px; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.look-card-x { all: unset; position: absolute; top: 2px; right: 4px; cursor: pointer; padding: 0 6px; font-size: 16px; line-height: 20px; opacity: .7; }
+.look-card-x:hover, .look-card-x:focus-visible { opacity: 1; outline: 1px solid currentColor; }
+/* the Scroll to Bottom chevron (SYS-platform-beta/client-backscroll-indicator, owner s679 look A, bottom-left: Chat + its chip own the right; on a phone it rises above the open Chat drawer by --latest-lift, set by ChatPane useLiftLatest): only while scrolled back */
+.term-latest { position: absolute; left: 12px; bottom: calc(12px + var(--latest-lift, 0px)); z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
+  border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--accent); cursor: pointer; box-shadow: 0 2px 6px #000a; }
+.term-latest svg { width: 22px; height: 22px; }
+.term-latest:hover { color: var(--focus); }
+.term-latest:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* a card over the game covers the alert strip (.companion-alerts z 8, in the same screen layer since P57) */
+.term-overlay { position: absolute; inset: 0; display: grid; place-items: center; z-index: 9; }
+.term-overlay .card { display: grid; gap: 12px; justify-items: center; padding: 20px 24px; min-width: 260px; }
+.term-overlay .card-btns { display: flex; gap: 8px; }
+
+/* settings popover */
+.settings { position: absolute; top: calc(100% + 8px); right: 0; width: 270px; z-index: 10; padding: 12px; display: grid; gap: 10px; font-size: 13px; }
+.settings h4 { margin: 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+.settings .opt { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.settings .opts { display: grid; gap: 4px; }
+.settings button.opt { padding: 6px 8px; text-align: left; border: 1px solid transparent; background: transparent; color: inherit; font: inherit; }
+.settings .opt small { margin-left: auto; opacity: .7; }
+.settings .hint { margin: 0; font-size: 12px; }
+/* App icon picker (client-brand-icons): four thumbnails a row; the popover scrolls on a short window. */
+.settings { max-height: calc(100vh - 80px); overflow-y: auto; }
+.settings .icon-opts { grid-template-columns: repeat(4, 1fr); }
+.settings button.icon-opt { flex-direction: column; gap: 2px; padding: 4px 2px; text-align: center; font-size: 11px; border-radius: 4px; }
+.settings button.icon-opt img { width: 40px; height: 40px; border-radius: 9px; }
+.settings button.icon-opt[aria-checked="true"] { border-color: currentColor; }
+/* Settings popover (client-settings-tidy, owner s372 look B): groups split by hairlines, one row per setting, control on the right. */
+.settings.sv { width: 290px; gap: 0; padding: 6px 6px 8px; }
+.sv-group { display: grid; gap: 1px; padding: 8px 0; border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
+.sv-group:first-child { border-top: 0; padding-top: 4px; }
+.sv-group h4 { padding: 0 8px 4px; opacity: .85; }
+.sv-row { min-width: 0; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; row-gap: 1px; width: 100%; min-height: 32px; padding: 5px 8px; box-sizing: border-box; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sv-row:hover, .sv-row:focus-visible { background: color-mix(in srgb, currentColor 9%, transparent); outline: none; }
+.sv-row .sv-label { grid-column: 1; grid-row: 1; }
+.sv-row .sv-end { grid-column: 2; grid-row: 1; justify-self: end; }
+.sv-row span.sv-end { opacity: .55; font-size: 1.15em; line-height: 1; }
+.icon.flip { transform: scaleX(-1); }
+.sv-end .icon, .gm-back .icon { vertical-align: middle; }
+.sv-row .hint { grid-column: 1 / -1; font-size: 11.5px; line-height: 1.3; }
+/* the top bar's Help and menu icons and its menu (components/GameMenu.tsx; SYS-platform-beta/client-topbar-menu, s415) */
+:root .tbtn.tb-icon { position: relative; display: inline-flex; align-items: center; justify-content: center; padding-inline: 7px; }
+.tb-glyph { display: block; flex: none; }
+.tb-dot { position: absolute; top: -4px; right: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+.tb-sep { flex: none; width: 1px; margin: 6px 2px; background: var(--border); }
+.game-menu { position: relative; }
+.sv-row:disabled { opacity: .45; cursor: default; }
+.sv-row:disabled:hover { background: none; }
+.sv-row .notices-count.sv-end { opacity: 1; font-size: inherit; line-height: 1.4; margin-left: 0; }
+.gm-back .sv-label { opacity: .85; }
+.ph .ph-menu-panel .gm-list { padding: 6px 0; margin-top: 6px; border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
+.ph .ph-menu-panel .gm-list .sv-row { min-height: 44px; }
+.gm-bank { margin: 2px 14px 6px; }
+.gm-ico, .gm-sep { display: none; }  /* ux-menu-row-icons: a skin shows them (HUD) */
+/* ux-settings-centred-dialog (canvas Modern-Settings): Settings as a centred dialog for a skin with settingsAs "dialog" (HUD).
+   Portalled to the body: fixed to the window, the panel unhooked from the menu button, a sticky head with Done. */
+.term-overlay.settings-overlay { position: fixed; z-index: 50; place-items: start center; padding: 40px 16px; overflow: hidden; font-family: var(--font-ui); color: var(--text); }
+.settings-overlay > .settings.sv { position: relative; top: auto; right: auto; width: min(660px, 100%); max-height: calc(100vh - 80px); box-sizing: border-box; padding: 0 24px 16px; }
+.sv-dlg-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 -24px 6px; padding: 18px 24px 14px; background: inherit; border-bottom: 1px solid var(--border); }
+.sv-dlg-head h2 { margin: 0; }
+.settings-overlay .sv-group { border-top: 0; padding: 14px 0 0; }
+.settings-overlay .sv-group h4 { padding: 0 0 8px 14px; }
+.settings-overlay .sv-row { min-height: 50px; }
+.settings-overlay .sv-foot { margin-top: 22px; border-top: 0; text-align: center; }
+.ph .ph-menu-panel .gm-tail { padding-top: 8px; border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
+.sv-row input.sv-end { margin: 0; width: 16px; height: 16px; }
+.sv-row select.sv-end { font: inherit; font-size: 12px; padding: 2px 4px; max-width: 140px; }
+.sv-row .sv-icons { grid-column: 1 / -1; grid-row: 2; justify-self: start; display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 2px -2px; }
+.sv-icon { padding: 2px; border: 1px solid transparent; border-radius: 7px; background: transparent; cursor: pointer; line-height: 0; }
+.sv-icon img { width: 26px; height: 26px; border-radius: 6px; }
+.sv-icon[aria-checked="true"] { border-color: currentColor; }
+.sv-back { justify-self: start; margin: 0 0 6px 4px; padding: 2px 4px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 12px; opacity: .8; cursor: pointer; }
+/* Ignored Players (chat-ignore-player): a long list scrolls in its own box */
+.ign { display: grid; gap: 8px; padding: 0 8px; }
+.ign p { margin: 0; }
+.ign-add { display: flex; gap: 8px; }
+.ign-add input { flex: 1; min-width: 0; padding: 4px 8px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border-strong); border-radius: 3px; }
+.ign-list { list-style: none; margin: 0; padding: 0; max-height: 40vh; overflow-y: auto; }
+.ign-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; }
+@media (pointer: coarse), (max-width: 767px), (max-height: 499px) {
+  .ign-add input { min-height: 44px; box-sizing: border-box; font-size: 16px; }
+  .ign .tbtn { min-height: 44px; }
+}
+.sv-foot { border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); padding: 8px 8px 0; font-size: 11px; }
+.sv-foot .powered-by { margin: 0; }
+.sv-row .hint.sv-under { grid-row: 3; }
+
+/* Stream Tap (debug module) */
+.debug-panel { display: flex; flex-direction: column; height: 100%; min-height: 0; font: 11px/1.35 var(--font-mono); }
+.debug-panel-header { display: flex; gap: 8px; align-items: center; flex: none; margin-bottom: 4px; }
+.debug-panel-title { display: none; }
+.debug-panel-count { flex: 1; }
+.debug-panel-content { flex: 1; min-height: 0; overflow: auto; }
+.debug-line { display: flex; gap: 6px; white-space: pre-wrap; word-break: break-word; }
+.debug-line-num { flex: none; width: 3ch; text-align: right; opacity: .5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .game-screen * { animation: none !important; transition: none !important; }
+}
+
+/* bug report dialog (rides on the .term-overlay .card skin rules) */
+.term-overlay .bugreport { width: min(480px, 90%); justify-items: stretch; }
+.bugreport textarea { width: 100%; box-sizing: border-box; min-height: 130px; resize: vertical; font: inherit; font-size: 14px; color: inherit; background: transparent; border: 1px solid currentColor; padding: 8px; }
+.bugreport .card-btns { justify-content: flex-end; }
+.bugreport label { font-size: 13px; }
+.bugreport select, .bugreport input { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; color: inherit; background: transparent; border: 1px solid currentColor; padding: 6px 8px; }
+.bugreport button:disabled { opacity: .5; cursor: default; }
+
+/* controls dialog (Settings → Controls; rides on the .term-overlay .card skin rules) */
+.term-overlay.controls-overlay { position: fixed; top: var(--top-notices-h, 0px); z-index: 20; background: rgb(0 0 0 / .45); }
+.term-overlay .controls { width: min(560px, 92vw); max-height: calc(100dvh - 48px - var(--top-notices-h, 0px)); box-sizing: border-box; display: flex; flex-direction: column; }
+.controls .rows { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.controls .hint { margin: 0; font-size: 12px; }
+.controls table { width: 100%; border-collapse: collapse; }
+.controls th { text-align: left; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding: 0 4px 4px; }
+.controls td { padding: 3px 4px; }
+.controls td:first-child { width: 9.5em; }
+.controls td:last-child { width: 2.5em; }
+.controls .key { width: 100%; text-align: left; }
+.controls .key.capturing { outline: 2px solid currentColor; }
+.controls input { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; color: inherit; background: transparent; border: 1px solid currentColor; padding: 4px 6px; }
+.controls .card-btns { justify-content: flex-end; flex-wrap: wrap; }
+/* first-run welcome card and spotlight tour (client-onboarding; ride on the .term-overlay .card skin rules) */
+.term-overlay.onboarding-overlay { z-index: 40; }
+.onboarding-card { max-width: min(380px, 92vw); box-sizing: border-box; text-align: center; }
+.onboarding-title { font-weight: 700; }
+.term-overlay.tour-overlay, .ph .term-overlay.tour-overlay { position: fixed; inset: 0; z-index: 60; display: block; padding: 0; overflow: hidden; background: none; }
+.tour-shield { position: fixed; inset: 0; }
+.tour-spot { position: fixed; box-sizing: border-box; border: 2px solid var(--accent); border-radius: 4px; box-shadow: 0 0 0 9999px rgb(0 0 0 / .55); pointer-events: none; }
+.term-overlay .card.tour-card { position: fixed; width: min(320px, calc(100vw - 24px)); box-sizing: border-box; justify-items: stretch; text-align: left; gap: 8px; padding: 14px 16px; min-width: 0; }
+.tour-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.tour-count { font-size: 12px; opacity: .8; }
+.tour-card .card-btns { margin-left: auto; }
+/* Show Tour sits in the Help column (.help-page: 760 px, 16 px gutters), not at the sheet's corner (style audit s747 item 1). */
+.game-help-tour { max-width: 760px; margin: 0 auto; padding: 0 16px 8px; box-sizing: border-box; }
+/* Settings → Actions (client-actions-editor) and Settings → Automation (client-automation-settings-ui) */
+.controls .rows h4 { margin: 10px 0 4px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+.actions-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.actions-list li { display: flex; align-items: center; gap: 8px; padding: 6px 0; min-width: 0; border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.actions-list li[data-over] { box-shadow: 0 -2px 0 currentColor; }
+.actions-list li[data-dragging] { opacity: .45; }
+.actions-list .grip { flex: none; display: inline-flex; width: 14px; line-height: 1; opacity: .55; cursor: grab; user-select: none; }
+.actions-list .grip.none { cursor: default; visibility: hidden; }
+.actions-name { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.actions-label, .actions-name small, .actions-name code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.actions-name small, .actions-name code { font-size: 11.5px; opacity: .7; }
+.actions-edit { flex: 1; display: grid; gap: 4px; min-width: 0; }
+.actions-list .row-btns { display: flex; gap: 4px; flex: none; align-items: center; }
+.actions-list .row-order { display: flex; gap: 4px; visibility: hidden; } /* space kept: a hover never grows the row */
+.actions-list li:hover .row-order, .actions-list li:focus-within .row-order { visibility: visible; }
+.actions-list .tbtn { padding: 2px 7px; }
+.actions-addrow { padding-left: 22px; }
+.actions-add-btn { background: none; border: 0; color: inherit; font: inherit; padding: 2px 0; opacity: .75; cursor: pointer; }
+.actions-add-btn:hover, .actions-add-btn:focus-visible { opacity: 1; text-decoration: underline; }
+.actions-add { flex: 1; min-width: 0; display: flex; gap: 6px; flex-wrap: wrap; }
+.actions-add input:first-child { flex: 1 1 7em; width: auto; }
+.actions-add input:nth-child(2) { flex: 2 1 10em; width: auto; }
+.actions-sec { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+/* the switch: a real checkbox laid over a track and knob; every switch sits in the row's right-hand column */
+.controls .sw { position: relative; flex: none; width: 30px; height: 18px; margin-left: 4px; }
+.controls .sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.controls .sw i { position: absolute; inset: 0; border-radius: 9px; border: 1px solid color-mix(in srgb, currentColor 55%, transparent); background: transparent; transition: background .12s; }
+.controls .sw i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: currentColor; opacity: .6; transition: transform .12s; }
+.controls .sw input:checked + i { background: color-mix(in srgb, var(--accent, currentColor) 70%, transparent); border-color: var(--accent, currentColor); }
+.controls .sw input:checked + i::after { transform: translateX(12px); opacity: 1; background: var(--text, currentColor); }
+.controls .sw input:focus-visible + i { outline: 2px solid var(--focus, currentColor); outline-offset: 2px; }
+@media (hover: none) { .actions-list .row-order { visibility: visible; } }
+.acts .act.gear { padding: 6px 9px; opacity: .7; }
+.acts .act:disabled { opacity: .45; cursor: default; }
+.acts .act.spell.picking { outline: 2px solid currentColor; }
+.acts .spell-pick { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.automation-settings .rows { padding-right: 2px; }
+/* Automate dialog (client-automation): the Controls card with a path table and number fields */
+.automation td:first-child { width: auto; }
+.automation td:nth-child(2) { width: 7em; white-space: nowrap; }
+.automation td.row-btns { width: auto; white-space: nowrap; }
+.automation td.row-btns .tbtn + .tbtn { margin-left: 6px; }
+.automation-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin: 10px 0 4px; }
+.automation-settings label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.automation-settings small { opacity: .7; }
+.automation-settings > label.wide { grid-column: 1 / -1; } /* party-auto-accept-invite-list: the names field takes the row */
+/* A note under a whole card's fields, not beside the first one (Crowds, solo-crowd-limit s514). */
+.automation-settings > small.settings-note { grid-column: 1 / -1; }
+/* crowd-card-note-size + buff-wait-card-text-size (owner s516 pick C): the Crowds notes and a buff's wait text at 12px, up from the <small> default (11.7px / 10.8px). */
+.automation-settings > small.settings-note, small.buff-wait { font-size: 12px; }
+/* A checkbox row inside the cards (the label rule above would stack it): box beside one flowing line of text (automation-backstab-label-wrap). */
+.automation-settings label.travel-check { flex-direction: row; align-items: flex-start; gap: 6px; font-size: 13px; }
+.travel-check > input[type="checkbox"] { flex: none; width: auto; margin: 2px 0 0; }
+.travel-check > span { min-width: 0; }
+/* Two columns clip a picker's names on a phone (automation-weapon-picker). */
+@media (max-width: 520px) { .automation-settings:has(select), .automation-settings.keep-mana { grid-template-columns: minmax(0, 1fr); } }
+/* A group with one field gives it the row: a half-width label broke in two (the Deadly Rooms and Crowds cards). */
+@media (max-width: 520px) { .automation-settings > label:only-of-type { grid-column: 1 / -1; } }
+/* Travel overlay (nav-overlay): a centred card on desktop, a full-window sheet on a phone */
+.term-overlay .travel { width: min(760px, 94vw); height: min(720px, calc(100dvh - 48px - var(--top-notices-h, 0px))); box-sizing: border-box; display: flex; flex-direction: column; justify-items: stretch; align-items: stretch; gap: 8px; overflow: hidden; }
+.travel-head { display: flex; justify-content: space-between; align-items: center; }
+.travel-head p { margin: 0; font-weight: 600; }
+.travel-search { width: 100%; box-sizing: border-box; padding: 8px; }
+/* fields take the card's colours, as the bug report's do (the overlay is outside the game screen) */
+.travel :is(input:not([type=checkbox]), select) { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; }
+.travel-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.travel-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.travel-body h4 { margin: 8px 0 2px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.travel-quick { display: flex; flex-wrap: wrap; gap: 6px; }
+/* collapsible groups: the heading is the toggle */
+.travel-group { display: flex; gap: 6px; align-items: baseline; width: 100%; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; }
+.travel-group:disabled { cursor: default; }
+.travel-group .count { opacity: .8; font-variant-numeric: tabular-nums; }
+.travel-group:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
+.travel-list, .travel-monsters { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.travel-row { display: flex; gap: 8px; align-items: baseline; width: 100%; padding: 6px 8px; text-align: left; border: 1px solid transparent; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.travel-row:hover, .travel-row:focus-visible { border-color: currentColor; }
+.travel-row .name { flex: 1; min-width: 0; }
+.travel-row .lvl { flex: none; width: 6.5em; font-variant-numeric: tabular-nums; }
+.travel-row .area, .travel-row .mons { opacity: .7; font-size: 12px; }
+.travel-row { flex-wrap: wrap; }
+.travel-row .yield { flex-basis: 100%; display: grid; gap: 1px; padding-left: 6.5em; font-size: 12px; opacity: .85; }  /* the character's own figures, SYS-platform-beta/loop-yield-stats */
+.travel-row .steps, .travel-row .no-route { flex: none; font-size: 12px; white-space: nowrap; }
+.travel-row .steps { text-align: right; margin-left: auto; }  /* the canvas's right column, wrapped or not */
+.travel-row .steps small { display: block; font-size: 11px; opacity: .85; }  /* the lap under the walk there, SYS-platform-beta/ux-loop-row-two-line-steps */
+.travel-row .name { min-width: auto; }  /* keeps its longest word: the row wraps instead of the name running into the area (ux-loop-row-two-line-steps) */
+.travel-row .no-route .why { display: block; max-width: 16em; white-space: normal; text-align: right; }  /* no extra opacity: the row's .off already dims it */
+.travel-row.off { opacity: .7; }  /* dimmer, still AA on every skin (travel.spec.ts) */
+/* The character's loop (SYS-platform-beta/nav-loop-list-outline-current, owner s733 pick C): a tinted row, framed in the mark colour,
+   and a filled badge after the name; lighter once the loop has stopped ("Last Loop"). */
+.travel-row.marked { background: color-mix(in srgb, var(--kit-mark) 16%, transparent); border-color: color-mix(in srgb, var(--kit-mark) 60%, transparent); }
+.travel-row.marked.last { background: color-mix(in srgb, var(--kit-mark) 8%, transparent); }
+.travel-row.marked:hover, .travel-row.marked:focus-visible { border-color: var(--kit-mark); }
+.travel-row .loop-badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 3px; font-size: 11px; font-weight: 700; line-height: 1.4; white-space: nowrap; vertical-align: 1px; background: var(--kit-mark); color: var(--accent-text); }
+.travel-list > li.pinnable { display: flex; align-items: stretch; gap: 2px; }
+.travel-list > li.pinnable > .travel-row { flex: 1; min-width: 0; }
+.travel-pin { flex: none; width: 2.2em; padding: 0; border: 1px solid transparent; background: transparent; color: inherit; font: inherit; cursor: pointer; opacity: .7; filter: grayscale(1); }  /* unpinned: grey, same AA dimming as .travel-row.off */
+.travel-pin:hover, .travel-pin:focus-visible { border-color: currentColor; opacity: .9; }
+.travel-pin.on { opacity: 1; filter: none; }
+.travel-check { display: flex; gap: 6px; align-items: center; font-size: 13px; }
+/* The box's hint goes under its label where both do not fit, so neither breaks into a narrow column (a phone). */
+.travel-check.way-round { flex-wrap: wrap; row-gap: 2px; min-width: 0; }
+.travel-check.way-round > .hint { flex: 1 1 14em; }
+/* Choose Bosses sits beside Skip the Boss, and under it where both do not fit; its list is closed until pressed (loop-choose-bosses). */
+.skip-boss-row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; min-width: 0; }
+.skip-boss-row > .skip-boss { flex: 1 1 16em; flex-wrap: wrap; row-gap: 2px; min-width: 0; }
+.skip-boss-row > .skip-boss > .hint { flex: 1 1 14em; }
+.skip-boss-row > .choose-bosses { flex: none; }
+.boss-choices { margin: 0; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; min-width: 0; }
+.boss-choices > legend { padding: 0 4px; }
+.boss-choices > ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13em, 1fr)); gap: 0 12px; }
+.boss-choices .travel-check { min-height: 32px; }
+@media (pointer: coarse) { .boss-choices .travel-check { min-height: 44px; } }
+/* Beside Go where both fit: a phone held sideways has no row to spare under its map. */
+.map-pick .way-round { flex: 1 1 18em; }
+.loops-note { margin: 0 0 4px; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.party-fields { border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 6px; padding: 2px 10px 8px; margin: 8px 0; display: grid; gap: 4px; }
+.party-fields legend { font-size: 12px; padding: 0 4px; opacity: .8; }
+/* Monster rows (automation-monster-priority-flee, pick 1a): one grid for the list so every rule, Backstab box and remove button
+   lines up across rows (name | rule | Backstab | x); on a phone the Backstab box drops under its rule. */
+.travel-monsters { grid-template-columns: minmax(0, 1fr) auto auto auto; column-gap: 8px; }
+.travel-monsters li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+.travel-monsters li > .name { grid-column: 1; overflow-wrap: anywhere; }
+.travel-monsters li > select { grid-column: 2; }
+.travel-monsters li > .travel-check { grid-column: 3; margin: 0; }
+.travel-monsters li > button { grid-column: 4; }
+/* Item rows (automation-item-economy, pick 1a): name | max | Sell Over + Restock To + Restock At | x; on a phone the marks drop under the name. */
+.travel-items li > .travel-marks { grid-column: 3; display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .travel-monsters { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .travel-monsters li > .travel-check { grid-column: 2; grid-row: 2; }
+  .travel-monsters li > button { grid-column: 3; grid-row: 1; }
+  .travel-items li > .travel-marks { grid-column: 1 / -1; grid-row: 2; }
+}
+.attack-spells { border: 1px solid currentColor; padding: 6px 8px; margin: 4px 0; display: grid; gap: 6px; font-size: 13px; min-width: 0; }
+/* A sub-heading inside a settings card (Mana: In a Fight / Between Fights; Attack Spells: Main Spells), the full row. */
+.settings-sub { grid-column: 1 / -1; margin: 6px 0 0; font-size: 13px; font-weight: 600; line-height: 1.3; }
+.attack-spell-list { margin: 0; padding-left: 1.4em; display: grid; gap: 2px; }
+.attack-spell-list li span { display: inline-block; min-width: 0; margin-right: 6px; overflow-wrap: anywhere; }
+/* An ordered list's Up, Down and Remove (42 px each at most) stay together beside the name, which wraps in what is left. */
+ol.attack-spell-list:not(.heal-list) li > span { max-width: calc(100% - 134px); vertical-align: middle; }
+/* A heal's name wraps on a phone: an inline table sits on its first line, so the row's number does too (an inline block sits on its last). */
+.attack-spell-list.heal-list li > span { display: inline-table; }
+.attack-spell-add { display: flex; gap: 6px; flex-wrap: wrap; }
+/* A buff's "every [n] s" stays one short line (the cards' label rule stacks it; s480 live pass saw a full-width box). */
+.attack-spell-list li label { display: inline-flex; flex-direction: row; align-items: center; gap: 4px; margin-right: 6px; }
+.attack-spell-list li label input { width: 5em; flex: none; }
+.attack-spell-add select { min-width: 0; max-width: 100%; }
+/* party-join-immediately: one row a player: the name, its switch, Remove at the end */
+.invite-list { padding-left: 0; list-style: none; }
+.invite-list li { display: flex; align-items: center; gap: 6px 10px; }
+.invite-list li .invite-name { flex: 1; font-weight: 600; }
+.automation-settings .invite-list li label.travel-check { display: flex; align-items: center; margin: 0; min-height: 32px; }
+.invite-list li label.travel-check input { width: auto; margin: 0; }
+.invite-list li label.travel-check span { margin: 0; }
+.attack-spell-add input[type="text"] { flex: 1 1 10em; min-width: 0; }
+@media (pointer: coarse) { .automation-settings .invite-list li label.travel-check { min-height: 44px; } }
+
+.travel-limit { display: flex; gap: 4px; align-items: center; font-size: 12px; }
+.travel-limit input { width: 4.5em; }
+.travel-settings .card-btns { flex-wrap: wrap; }
+.travel-confirm { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+/* the confirmation is sized to its content, on a phone too */
+.term-overlay .travel.confirming { width: min(1000px, 94vw); height: auto; max-height: calc(100dvh - 48px - var(--top-notices-h, 0px)); }
+.travel-settings-edit { display: grid; gap: 6px; border-top: 1px solid currentColor; padding-top: 6px; }
+.travel-settings-edit .hint { margin: 0; }
+
+.travel-confirm h3 { margin: 0; }
+.travel-confirm ul { margin: 0; padding-left: 1.2em; }
+.travel-confirm .card-btns { justify-content: flex-end; }
+/* travel look D (owner pick, s523; recipe in mmud/docs/ideas/travel-overlay-d): band headers, accent structure, SVG icons only */
+.travel-body h4 { margin: 16px 0 4px; padding: 6px 8px; background: var(--kit-band); border-bottom: 2px solid var(--kit-mark); }
+.travel-group { padding: 0; font: 700 var(--kit-fs-section)/1.2 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--kit-mark); }
+.travel-group .label { flex: 1; }
+.travel-group .caret { width: 14px; height: 14px; flex: none; align-self: center; }
+.travel-group[aria-expanded=true] .caret { transform: rotate(90deg); }
+.travel-group .count { color: inherit; border: 1px solid currentColor; border-radius: 999px; padding: 0 7px; font-weight: 400; font-size: 11px; opacity: .85; }
+.travel-group .sub { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 11px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.travel-row .ico { color: var(--kit-mark); display: inline-flex; align-self: center; justify-content: center; width: 28px; flex: none; }
+.travel-row .name { font-size: 15px; font-weight: 600; }
+.travel-row .lvl { color: var(--kit-mark); font: 600 13px var(--font-mono); }
+.travel-row .steps { opacity: .7; }
+.travel-row .area, .travel-row .mons { opacity: .62; }
+.travel-pin { display: inline-flex; align-items: center; justify-content: center; opacity: .65; filter: none; }
+.travel-pin.on { color: var(--kit-mark); }
+.travel-pin.on svg { fill: currentColor; }
+.travel-quick .tbtn .icon { vertical-align: -3px; margin-right: 2px; }
+/* ux-travel-automation-button (canvas *-Travel): the tabs, then Automation… and (on Loops) Make a loop… at the bar's right */
+.travel-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.travel-bar > .travel-tabs { margin-right: auto; }
+.travel-bar-btn { display: inline-flex; align-items: center; gap: 6px; }
+.travel-head .tbtn .icon { vertical-align: middle; }
+.travel-confirm { gap: 12px; }
+.travel-confirm h3 { margin: 0; padding: 8px 10px; font: 700 var(--kit-fs-card)/1.2 var(--font-display); background: var(--kit-band); border-bottom: 2px solid var(--kit-mark); }
+.travel-confirm .meta { margin: -8px 0 0; font: 600 12.5px var(--font-mono); color: var(--kit-mark); letter-spacing: .06em; text-transform: uppercase; opacity: 1; }
+.travel-confirm .loop-why { border-top: 1px solid var(--kit-rule); padding-top: 8px; }
+.travel-confirm .loop-why > p:first-child { opacity: var(--kit-quiet); }
+.settings-list { margin: 0; flex: 1; min-width: 0; display: grid; gap: 4px; font-size: 13px; }
+.settings-list > div { display: grid; grid-template-columns: 8.5em 1fr; gap: 8px; border-bottom: 1px dotted var(--kit-rule); padding-bottom: 3px; }
+.settings-list dt { margin: 0; opacity: .6; font-family: var(--font-mono); font-size: 12px; }
+.settings-list dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .settings-list > div { grid-template-columns: 7em 1fr; gap: 6px; } }
+/* the details markers are a chevron mask, not the browser's triangle */
+.travel-confirm summary { list-style: none; display: flex; align-items: center; gap: 8px; }
+.travel-confirm summary::-webkit-details-marker { display: none; }
+.travel-confirm summary::before { content: ""; flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--chev-mask) center/contain no-repeat; mask: var(--chev-mask) center/contain no-repeat; }
+.travel-confirm details[open] > summary::before { transform: rotate(90deg); }
+/* ux-loop-confirm-layout (canvas *-LoopConfirm): the body scrolls between the head and a fixed footer; wider than a phone, a loop's
+   page is two columns, the map on the right. Skins colour the tiles, chips and map through the --loop-map-* variables. */
+.travel-head .travel-back { margin-right: auto; display: inline-flex; align-items: center; gap: 6px; }
+.travel.confirming .travel-head:has(.travel-back) > p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.confirm-body { flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 24px; align-items: start; }
+.confirm-main { display: grid; gap: 18px; align-content: start; min-width: 0; }
+.confirm-title { display: grid; gap: 4px; }
+.travel-confirm .confirm-title .meta { margin: 0; }
+.travel-confirm .confirm-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 12px; }
+.confirm-tiles li { padding: 12px 14px; border: 1px solid var(--border); border-radius: 3px; background: color-mix(in srgb, var(--bg) 70%, transparent); box-shadow: inset 0 2px 4px color-mix(in srgb, var(--bg) 50%, transparent); }
+.confirm-tiles b { display: block; font: 400 22px/1.15 var(--font-display); letter-spacing: .02em; }
+.confirm-tiles span { font-size: 13px; color: var(--text-mute); }
+.confirm-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.travel-confirm section h4 { margin: 0 0 8px; font: 400 15px/1.2 var(--font-display); letter-spacing: .07em; color: var(--kit-mark); }
+.travel-confirm .confirm-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.confirm-chips li { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border: 1px solid color-mix(in srgb, var(--npc) 35%, transparent); border-radius: 2px; background: color-mix(in srgb, var(--npc) 9%, var(--bg)); color: var(--npc); font-size: 14px; }
+.travel-confirm .confirm-otw ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.confirm-otw { font-size: 14px; }
+.confirm-otw li::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px; vertical-align: middle; background: var(--kit-mark); }
+.travel-confirm section .hint { margin: 0; }
+.confirm-plays-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.travel-confirm .confirm-plays-head h4 { margin: 0; }
+.confirm-plays-head .tbtn { flex: none; }
+.confirm-plays .settings-list { padding: 8px 14px; border: 1px solid var(--border); border-radius: 3px; background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.confirm-map { position: sticky; top: 0; min-width: 0; }
+@media (min-width: 900px) { .travel-confirm.has-map .confirm-body { grid-template-columns: minmax(0, 1fr) 320px; gap: 26px; } }
+.loop-map { margin: 0; display: grid; gap: 10px;
+  --loop-map-bg: var(--surface-2); --loop-map-edge: var(--border-strong); --loop-map-lap: var(--accent); --loop-map-walk: var(--text-mute);
+  --loop-map-room: var(--surface); --loop-map-room-edge: var(--text-mute); --loop-map-start: var(--accent); --loop-map-me: var(--danger);
+  --loop-map-tag-bg: var(--surface); --loop-map-tag: var(--text); --loop-map-me-turn: 45deg; --loop-map-shadow: color-mix(in srgb, var(--bg) 60%, transparent); }
+.loop-map-box { position: relative; height: 360px; border: 1px solid var(--loop-map-edge); border-radius: 2px; background: var(--loop-map-bg); box-shadow: inset 0 0 22px var(--loop-map-shadow); overflow: hidden; }
+.loop-map-box svg { display: block; width: 100%; height: 100%; }
+.loop-map-walk { fill: none; stroke: var(--loop-map-walk); stroke-width: 1.6; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.loop-map-lap { fill: none; stroke: var(--loop-map-lap); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.loop-map-room { fill: var(--loop-map-room); stroke: var(--loop-map-room-edge); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.loop-map-start { fill: none; stroke: var(--loop-map-start); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.loop-map-me { fill: var(--loop-map-me); transform-box: fill-box; transform-origin: center; transform: rotate(var(--loop-map-me-turn)); }
+.loop-map-area { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 8px; border-radius: 9px; background: var(--loop-map-tag-bg); color: var(--loop-map-tag); font: 700 11px var(--font-ui); }
+.loop-map-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--text-mute); }
+.loop-map-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.loop-map-legend i { display: inline-block; }
+.loop-map-legend .key-me { width: 9px; height: 9px; background: var(--loop-map-me); transform: rotate(var(--loop-map-me-turn)); }
+.loop-map-legend .key-lap { width: 16px; border-top: 2px solid var(--loop-map-lap); }
+.loop-map-legend .key-walk { width: 16px; border-top: 2px dashed var(--loop-map-walk); }
+.confirm-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.travel-confirm .confirm-note { flex: 1 1 16em; margin: 0; font-size: 13px; }
+.confirm-oneway { display: flex; gap: 12px; padding: 12px 14px; border: 1px solid var(--warn); background: color-mix(in srgb, var(--warn) 14%, var(--bg)); font-size: 14px; }
+.confirm-oneway .oneway-ico { flex: none; color: var(--warn); margin-top: 1px; }
+.confirm-oneway h4 { margin: 0 0 4px; color: var(--warn); }
+.confirm-oneway p { margin: 0; }
+.confirm-oneway p + p { margin-top: 6px; }
+/* Deadly rooms on the run (LethalBanner): the danger colour in place of the warning one */
+.confirm-oneway[data-tone="danger"] { border-color: var(--hp); background: color-mix(in srgb, var(--hp) 12%, var(--bg)); }
+.confirm-oneway[data-tone="danger"] .oneway-ico, .confirm-oneway[data-tone="danger"] h4 { color: var(--hp); }
+.confirm-foot .oneway-buy { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 44px; max-width: 260px; }
+.confirm-foot .oneway-buy small { font: 400 12px/1.2 var(--font-ui); letter-spacing: 0; text-transform: none; opacity: .85; }
+.confirm-foot .oneway-risk { box-shadow: 0 0 0 1px var(--danger) inset; }
+@media (max-width: 640px) { .confirm-foot .oneway-buy, .confirm-foot .oneway-risk { flex: 1 1 100%; max-width: none; } }
+.confirm-foot .tbtn.primary .icon { vertical-align: -3px; margin-right: 2px; }
+@media (max-width: 640px) { .loop-map-box { height: 240px; } .travel-confirm .confirm-note { flex-basis: 100%; }
+  .travel-confirm .confirm-tiles { gap: 8px; } .confirm-tiles li { padding: 10px; } .confirm-tiles b { font-size: 18px; } }
+/* Each Travel tab's two parts (SYS-platform-beta/client-my-paths-section): My Places or My Loops, then a rule and the built-in ones. */
+.travel-part { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.travel-part .tbtn .icon { vertical-align: -3px; margin-right: 2px; }
+.travel-part h3 { flex: 1 1 auto; margin: 0; font-size: 18px; line-height: 1.3; }
+.paths-panel, .built-in-loops { display: flex; flex-direction: column; gap: 6px; }
+.built-in-loops { margin-top: 14px; padding-top: 12px; border-top: 3px double currentColor; }
+.paths-panel > p, .built-in-loops > p { margin: 0; }
+.travel-body:focus { outline: none; }  /* holds the keyboard when Travel opens on a path just saved; it is no control */
+.own-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding-bottom: 6px; }
+.own-row .travel-row:not(.own-path) .name { flex-basis: 9em; }  /* on a phone the area wraps under it, not the name into a column */
+.own-row > .own-main { display: flex; align-items: stretch; gap: 2px; flex: 1 1 100%; min-width: 0; }
+.own-main > .travel-row { flex: 1; min-width: 0; }
+@media (min-width: 641px) { .own-main > .travel-row .name { flex-basis: auto; } }  /* the player's own names run long: the facts wrap below, not the name */
+.own-row > .own-path { flex: 1 1 100%; cursor: default; }
+.own-row > .own-path:hover:not(.marked) { border-color: transparent; }
+.own-row > .own-broken { flex: 1 1 100%; margin: 0; padding-left: 44px; }
+.own-btns { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 44px; }
+:is(.own-row, .paths-panel, .map-pick) > .loop-rename { flex: 1 1 100%; padding: 6px 8px; }
+@media (max-width: 640px) { .own-btns, .own-row > .own-broken { padding-left: 8px; } :is(.own-row, .paths-panel, .map-pick) > .loop-rename { flex-wrap: wrap; } }
+@media (pointer: coarse) { .own-btns .tbtn, .travel-part .tbtn, :is(.own-row, .paths-panel, .map-pick) > .loop-rename .tbtn { min-height: 44px; } }
+.delete-list { margin: 0; padding-left: 1.2em; text-align: left; }
+.saved-path-name { display: flex; align-items: center; gap: 8px; }
+.saved-path .vls-foot { flex-wrap: wrap; }
+.saved-path .card-btns .tbtn { padding-inline: 10px; }
+.saved-path-name input { flex: 1; min-width: 0; box-sizing: border-box; padding: 6px 8px; font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; }
+@media (pointer: coarse) { .saved-path-name input { min-height: 44px; font-size: 16px; } }
+/* nav-settings-redesign: the loop/travel settings as summary cards, with the HP and mana marker bars. The cards inherit the
+   overlay card's own colours (the ansi skin's card is cyan with black text), so text is never a token on a token it wasn't made for. */
+.settings-cards { display: grid; gap: 8px; }
+.settings-presets { display: grid; gap: 4px; padding: 8px 10px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 6px; }
+.settings-presets-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.settings-presets-label { font: 600 11px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; opacity: .8; margin-right: 2px; }
+.settings-chip { background: transparent; color: inherit; border: 1px solid color-mix(in srgb, currentColor 55%, transparent); border-radius: 999px; padding: 3px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+.settings-chip[aria-pressed="true"] { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; font-weight: 700; }
+.settings-presets-state { margin: 0; font-size: 13px; opacity: .85; }
+.settings-link { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; font: inherit; font-weight: 700; cursor: pointer; }
+/* Panel hierarchy kit (SYS-platform-beta/settings-visual-hierarchy, owner pick s521 look B "title band"): a panel card's
+   open title row sits on a shaded band ruled in the mark colour; section headers are mark-coloured capitals; groups split
+   by a solid rule; field notes are 12px (were the 10px <small> default). Tints mix currentColor, so they suit any card
+   colour; a card whose ground fights --accent sets --kit-mark (the ansi skin's cyan card). Reuse the kit-* classes. */
+:root {
+  --chev-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E");
+  --kit-fs-card: 19px; --kit-fs-sum: 13px; --kit-fs-section: 12.5px; --kit-fs-label: 13px; --kit-fs-note: 12px;
+  --kit-mark: var(--accent);
+  --kit-band: color-mix(in srgb, currentColor 12%, transparent);
+  --kit-rule: color-mix(in srgb, currentColor 18%, transparent);
+  --kit-quiet: .72; --kit-note-quiet: .65;
+}
+.kit-band-head, .settings-card[data-open="1"] .settings-card-head { background: var(--kit-band); border-bottom: 2px solid var(--kit-mark); }
+.kit-card-title, .settings-card-title { font-family: var(--font-display); font-size: var(--kit-fs-card); font-weight: 700; }
+.kit-section-title, .settings-group h5, .settings-card-body h5 { margin: 0; font: 700 var(--kit-fs-section)/1.2 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--kit-mark); }
+.kit-section + .kit-section { border-top: 1px solid var(--kit-rule); }
+.kit-note, .settings-card-body small { font-size: var(--kit-fs-note); opacity: var(--kit-note-quiet); }
+.settings-card { border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 6px; min-width: 0; overflow: hidden; }
+.settings-card[data-open="1"] { border-color: color-mix(in srgb, currentColor 60%, transparent); }
+.settings-card-head { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; width: 100%; background: none; border: 0; color: inherit; padding: 12px 14px; text-align: left; font: inherit; cursor: pointer; }
+.settings-card[data-open="1"] .settings-card-head { margin-bottom: 6px; }
+.settings-card-sum { grid-column: 1; opacity: var(--kit-quiet); font-size: var(--kit-fs-sum); overflow-wrap: anywhere; }
+.settings-card-chev { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-family: var(--font-mono); }
+.settings-card-body { padding: 0 14px 14px; display: grid; gap: 4px; min-width: 0; }
+.settings-group { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--kit-rule); min-width: 0; }
+.settings-group:first-child { border-top: 0; padding-top: 0; }
+.settings-group-sum { margin: 0; font-size: 12.5px; opacity: var(--kit-quiet); }
+.settings-card-body label { font-size: var(--kit-fs-label); }
+.settings-hidden { margin: 0; font-size: 12px; opacity: .85; }
+/* Settings → Automation, wider than a phone (ux-automation-sidebar; canvas *-Automation pages): header, section sidebar, pane */
+.term-overlay .card.automation-panes { width: min(1120px, calc(100vw - 48px)); height: min(810px, calc(100dvh - 48px - var(--top-notices-h, 0px))); display: flex; flex-direction: column; align-items: stretch; justify-items: stretch; gap: 0; padding: 0; position: relative; }
+.automation-head { flex: none; display: flex; align-items: center; gap: 12px; padding: 18px 24px 14px; border-bottom: 1px solid var(--border, var(--kit-rule)); }
+.automation-head-text { flex: 1; min-width: 0; }
+.automation-head h2 { margin: 0; font: 700 22px/1 var(--font-display); }
+.automation-head .hint { margin: 5px 0 0; font-size: 13px; color: var(--text-mute, inherit); }
+.automation-body { flex: 1; min-height: 0; display: flex; }
+.settings-nav { width: clamp(220px, 27%, 300px); flex: none; box-sizing: border-box; padding: 14px 12px; border-right: 1px solid var(--border, var(--kit-rule)); display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+.settings-nav-item { display: grid; gap: 3px; width: 100%; box-sizing: border-box; padding: 11px 14px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.settings-nav-item:hover { background: var(--kit-band); }
+.settings-nav-item[aria-current="true"] { background: var(--kit-band); box-shadow: inset 3px 0 0 var(--kit-mark); }
+.settings-nav-item:focus-visible { outline: 2px solid var(--focus, currentColor); outline-offset: -2px; }
+.settings-nav-title { font: 600 16px/1.1 var(--font-display); }
+.settings-nav-item[aria-current="true"] .settings-nav-title { color: var(--accent); }
+.settings-nav-sum { font-size: 13px; line-height: 18px; color: var(--text-mute, inherit); overflow-wrap: anywhere; }
+.settings-nav-fill { flex: 1; min-height: 12px; }
+.settings-nav .settings-presets-state { padding: 0 14px; font-size: 13px; line-height: 18px; }
+.settings-pane { flex: 1; min-width: 0; overflow-y: auto; padding: 22px 28px; display: flex; flex-direction: column; gap: 22px; }
+.settings-pane-group { display: grid; gap: 10px; min-width: 0; }
+.settings-pane-group h3 { margin: 0 0 0 4px; font: 600 12px/1 var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--text-mute, inherit); }
+.settings-pane-box { display: grid; gap: 8px; min-width: 0; padding: 16px 18px; border: 1px solid var(--border, var(--kit-rule)); border-radius: 8px; background: var(--surface-2, transparent); }
+.settings-pane-box label { font-size: var(--kit-fs-label); }
+.settings-pane-box small { font-size: var(--kit-fs-note); opacity: var(--kit-note-quiet); }
+.settings-menu { position: relative; flex: none; }
+.settings-menu-btn { display: inline-flex; align-items: center; gap: 8px; }
+.settings-menu-list { position: absolute; top: calc(100% + 4px); right: 0; z-index: 5; min-width: 220px; display: grid; padding: 4px; background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: 0 12px 30px #000c; }
+.settings-menu-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 8px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; white-space: nowrap; cursor: pointer; }
+.settings-menu-item:hover, .settings-menu-item:focus-visible { background: var(--kit-band, var(--surface-2)); outline: none; }
+.settings-menu-item:focus-visible { box-shadow: inset 0 0 0 2px var(--focus, currentColor); }
+.settings-menu-tick { width: 14px; flex: none; display: inline-flex; }
+.marker-bar { display: grid; gap: 6px; }
+.marker-track { position: relative; height: 64px; margin: 0 20px; touch-action: none; }
+.marker-rail { position: absolute; left: 0; right: 0; top: 28px; height: 8px; border-radius: 4px; background: var(--hp-track); border: 1px solid color-mix(in srgb, currentColor 40%, transparent); }
+.marker-zone { position: absolute; top: 28px; height: 8px; }
+.zone-run { background: var(--danger); opacity: .75; border-radius: 4px 0 0 4px; }
+.zone-fight { background: var(--heal-line); opacity: .9; }
+.zone-rest { background: var(--warn); opacity: .55; }
+.zone-pool { background: var(--pool); opacity: .65; }
+.marker-thumb { position: absolute; transform: translateX(-50%); min-width: 40px; height: 26px; padding: 0 5px; border-radius: 4px; border: 1px solid; background: var(--surface-2);
+  font: 600 12px/22px var(--font-mono); text-align: center; touch-action: none; cursor: grab; user-select: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.marker-thumb.above { top: 0; }
+.marker-thumb.below { top: 38px; }
+.marker-thumb:active { cursor: grabbing; z-index: 2; }
+.marker-thumb:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; z-index: 2; }
+/* At 0 the thumb sits flush with the track start instead of centred on it, so it never overhangs the bar's left edge (marker-never-clearance). */
+.marker-thumb.never { border-style: dashed; opacity: .75; transform: none; }
+.tone-run { color: var(--danger); border-color: var(--danger); }
+.tone-fight { color: var(--heal-line); border-color: var(--heal-line); }
+.tone-rest { color: var(--warn); border-color: var(--warn); }
+.tone-until { color: var(--ok); border-color: var(--ok); }
+.tone-pool { color: var(--pool); border-color: var(--pool); }
+/* A thumb's label stays the skin's text colour (red on the dark surface is under 4.5:1 in ironbound); the tone is its border and bar. */
+.marker-thumb { color: var(--text); border-width: 2px; }
+.marker-thumb.tone-run { box-shadow: inset 0 -3px 0 var(--danger); }
+.marker-thumb.tone-fight { box-shadow: inset 0 -3px 0 var(--heal-line); }
+.marker-thumb.tone-rest { box-shadow: inset 0 -3px 0 var(--warn); }
+.marker-thumb.tone-until { box-shadow: inset 0 -3px 0 var(--ok); }
+.marker-thumb.tone-pool { box-shadow: inset 0 -3px 0 var(--pool); }
+.marker-legend { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12px; opacity: .85; }
+.marker-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; background: currentColor; }
+.marker-legend i.tone-run { background: var(--danger); }
+.marker-legend i.tone-fight { background: var(--heal-line); }
+.marker-legend i.tone-rest { background: var(--warn); }
+.marker-legend i.tone-until { background: var(--ok); }
+.marker-legend i.tone-pool { background: var(--pool); }
+.marker-refuse { min-height: 18px; margin: 0; font-size: 12px; font-weight: 600; }
+.marker-refuse.on { background: color-mix(in srgb, var(--danger) 25%, transparent); padding: 2px 6px; border-radius: 3px; }
+.marker-lines { list-style: none; margin: 0; padding: 0; display: grid; }
+.marker-lines li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 9px 0; align-items: center; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.marker-lines li:first-child { border-top: 0; }
+.marker-lines .line-name { font-weight: 700; font-size: 14px; display: flex; align-items: center; }
+.marker-lines .line-chip { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; background: currentColor; }
+.marker-lines .line-chip.tone-run { background: var(--danger); }
+.marker-lines .line-chip.tone-fight { background: var(--heal-line); }
+.marker-lines .line-chip.tone-rest { background: var(--warn); }
+.marker-lines .line-chip.tone-until { background: var(--ok); }
+.marker-lines .line-name, .marker-lines .line-mean { grid-column: 1; }
+.marker-lines .line-mean { font-size: 12.5px; opacity: .82; }
+.marker-lines .line-val { grid-row: 1 / span 2; grid-column: 2; display: flex; align-items: center; gap: 6px; }
+.marker-lines .line-val input { width: 72px; min-height: 44px; }
+.marker-lines .line-hp { font-size: 12px; opacity: .75; font-family: var(--font-mono); }
+.marker-numbers { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+@media (max-width: 640px) {
+  .term-overlay.travel-overlay { place-items: stretch; }
+  .term-overlay .travel { width: 100vw; height: calc(100dvh - var(--top-notices-h, 0px)); max-height: none; margin: 0; border-radius: 0; padding: 12px; }
+  .term-overlay .travel.confirming { width: 100vw; height: auto; max-height: calc(100dvh - var(--top-notices-h, 0px)); align-self: center; }
+  /* the phone Automation sheet fills the window like Travel, so no game text shows round it (§7 solid sheets, style audit s634 item 13) */
+  .term-overlay.controls-overlay:has(> .automation-settings) { place-items: stretch; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .term-overlay .controls.automation-settings { width: auto; height: auto; max-height: none; margin: 0; border-radius: 0; }
+  .travel-row { flex-wrap: wrap; padding: 10px 8px; min-height: 44px; }
+  .travel-pin { width: 44px; }
+  .travel input, .travel select { font-size: 16px; }
+  .travel .tbtn { min-height: 44px; }
+  .settings-chip { min-height: 44px; }
+  .marker-thumb { min-width: 44px; height: 30px; line-height: 28px; }
+  .marker-thumb.below { top: 41px; }
+  .marker-rail, .marker-zone { top: 32px; }
+  .marker-track { height: 72px; }
+  .marker-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .travel-row .mons { flex-basis: 100%; }
+  .travel-row .steps { text-align: left; margin-left: 0; }
+  .term-overlay.map-overlay { place-items: stretch; }
+  .term-overlay .card.map-card { width: 100vw; height: calc(100dvh - var(--top-notices-h, 0px)); margin: 0; border-radius: 0; padding: 8px 10px; }
+  .map-head .tbtn, .map-pick .chip, .map-head .map-floor-back { min-height: 44px; min-width: 44px; }
+  .map-tilt input { min-height: 44px; }
+}
+/* the top bar's boosted-server marker (test-rate-multipliers) */
+.server-badge { font: inherit; font-size: 11px; color: inherit; background: none; cursor: pointer; white-space: nowrap; overflow: hidden; max-width: 28vw; flex-shrink: 1; padding: 1px 6px; border: 1px solid currentColor; border-radius: 3px; opacity: .8; }
+/* vellum-head-narrow-names (main s823): an icon and the name on one row. The name keeps a few letters and an ellipsis; with less
+   room the chip is its icon alone (ServerBadge measures, `data-fit`), and its card still opens whole. The chip gives way before
+   a head's character or room name (each head's flex-shrink). */
+.server-badge { display: inline-flex; align-items: center; gap: 4px; min-width: calc(12px + 4px + 5em + 14px); }
+.server-badge[data-fit="icon"] { min-width: calc(12px + 14px); }
+.server-badge > .sb-ico { flex: none; }
+.server-badge > .sb-text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.server-badge[data-fit="icon"] > .sb-text { display: none; }
+/* a name the event chip sits beside: never cut below its first word (HeadName.tsx sets the floor) */
+.nm-first { white-space: nowrap; }
+/* tapped open: the whole text with the rates in a card under the chip, the chip unchanged (event-shown-once, owner s821) */
+.settings.server-badge-card { position: fixed; top: 0; left: 0; right: auto; width: max-content; max-width: min(360px, calc(100vw - 16px)); z-index: 30; display: block; padding: 8px 12px; overflow-wrap: anywhere; white-space: normal; }
+/* the top bar's notices (SYS-platform-beta/admin-announcements) */
+.notices { position: relative; flex-shrink: 0; }
+.notices-btn.unread { font-weight: 600; }
+.notices-count { display: inline-block; min-width: 1.4em; margin-left: 6px; padding: 0 5px; border-radius: 999px; border: 1px solid currentColor; text-align: center; }
+.notices-list { width: min(360px, calc(100vw - 32px)); max-height: 60vh; overflow-y: auto; }
+.notices-list ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.notices-list li { overflow-wrap: anywhere; }
+/* client-ui-spec §10: the permadeath sheet sits at the bottom so the round's last lines stay readable above it. */
+:root .term-overlay.death-sheet { place-items: end center; padding-bottom: 24px; background: transparent; }
+
+/* Make a loop (SYS-platform-beta/nav-loop-generator): the form, the result and its explanation. */
+.loop-maker-form { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-end; }
+.loop-maker-form label { display: grid; gap: 2px; font-size: 13px; }
+.loop-maker-form .pair { display: flex; gap: 4px; align-items: center; }
+.loop-maker-form input[type=number] { width: 5em; padding: 4px; box-sizing: border-box; }
+.loop-maker-form select { padding: 4px; max-width: 100%; }
+.loop-maker-result { display: grid; gap: 6px; }
+.loop-maker-result p { margin: 0; }
+.loop-maker-name { font-size: 13px; }
+.loop-maker-result input[type=text], .loop-rename input { padding: 6px; box-sizing: border-box; width: 100%; }
+.loop-rename { display: flex; gap: 6px; align-items: center; }
+.loop-why { display: grid; gap: 4px; min-width: 0; }
+.loop-why p { margin: 0; }
+.loop-why details > summary { cursor: pointer; padding: 4px 0; }
+.loop-why ul { margin: 0; padding-left: 1.2em; font-size: 13px; overflow-wrap: anywhere; }
+.loop-why li.dim { opacity: .75; }
+.loop-why .hint { font-size: 13px; }
+@media (max-width: 640px) {
+  .loop-why details > summary { padding: 0; min-height: 44px; }
+  .loop-maker-form input[type=number] { width: 4.5em; }
+}
+
+/* Companions (companions.md §4): the character this window types as. Its name sits on the command line; with more than
+   one character mounted, its colour frames the terminal too. */
+.cmd .p.who { white-space: nowrap; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.character-view[data-several] .term { box-shadow: inset 0 0 0 2px var(--who-color); }
+.term-overlay .leave-card { width: min(480px, 94vw); max-height: calc(100dvh - 48px); box-sizing: border-box; justify-items: stretch; overflow: auto; }
+.term-overlay .leave-card h3, .term-overlay .leave-card p { margin: 0; }
+.term-overlay .leave-card .card-btns { flex-wrap: wrap; justify-content: flex-end; }
+/* s477 live pass: the attack select's long option widened the grid column past the card at 360 px. */
+.term-overlay .autopilot-card { grid-template-columns: minmax(0, 1fr); }
+.term-overlay .autopilot-card .travel-check { flex-wrap: wrap; row-gap: 4px; min-width: 0; }
+.term-overlay .autopilot-card select { min-width: 0; max-width: 100%; }
+.term-overlay .characters-panel { width: min(560px, 94vw); max-height: calc(100dvh - 48px); box-sizing: border-box; display: flex; flex-direction: column; justify-items: stretch; align-items: stretch; gap: 10px; overflow: auto; }
+.characters-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.characters-head h2 { margin: 0; font-size: 1.1em; }
+.characters-cap { margin: 0; color: var(--text-mute); font-size: .9em; }
+.characters-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.characters-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid; border-left-width: 4px; border-radius: 4px; }
+.characters-row[data-active] { background: color-mix(in srgb, var(--who-color, currentColor) 8%, transparent); }
+.characters-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 220px; }
+.characters-detail, .characters-status, .characters-order, .characters-note { font-size: .88em; overflow-wrap: anywhere; }
+.characters-tag { font-size: .8em; text-transform: uppercase; letter-spacing: .04em; opacity: .8; }
+.characters-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* In-game Help (SYS-platform-beta/client-help-in-game): the picker's Help page as a full sheet over the game. */
+.game-help-sheet { position: fixed; inset: var(--top-notices-h, 0px) 0 0 0; z-index: 30; overflow: auto; background: var(--bg); color: var(--text); padding-top: 12px; box-sizing: border-box; }
+
+/* Companions alerts (companions.md §4): over the game, under the top-bar menus (settings 10, phone menu 11) and dialogs. */
+/* P28 (client-phone-reconnect-notice-hides-run-chip): never over the top bar; its bottom edge comes from useTopBarBottom. */
+.companion-alerts { position: fixed; top: max(calc(56px + var(--top-notices-h, 0px)), calc(var(--topbar-bottom, 0px) + 6px)); right: 12px; z-index: 8; display: flex; flex-direction: column; gap: 6px; max-width: min(420px, calc(100vw - 32px)); }
+.companion-alert { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 2px solid; border-radius: 6px; background: var(--bg); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.companion-alert[data-kind="death"] { font-weight: 600; }
+.companion-alert[data-kind="notice"] { border-color: var(--border); }
+.companion-alert-text { flex: 1; font-size: .9em; overflow-wrap: anywhere; }
+.characters-orders { flex-basis: 100%; order: 3; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.characters-orders select { font: inherit; }
+@media (max-width: 600px) { .companion-alerts { left: 16px; right: 16px; max-width: none; } }
+/* Before the game screen (the wizard, CharacterView's wrap) the strip sits in no skinned box: the pages' UI font and size, as
+   .creation-wizard (screens.css), not the browser default (SYS-platform-beta/client-wizard-alert-strip-font). In game it
+   inherits the screen's font. */
+.character-view > .companion-alerts { font-family: var(--font-ui); font-size: 14px; }
+/* The creation wizard has no game top bar: its own header (52-65 px) holds the step bar at the right, so the stack starts
+   under it (the tab-sleep notice covered the steps, style audit s634 item 14). */
+:root:has(.creation-wizard) .companion-alerts { top: calc(72px + var(--top-notices-h, 0px)); }
+:root[data-game-menu] .companion-alerts { display: none; } /* while the game menu is open, any layout (GameMenu.tsx) */
+
+/* The question about a lost member (LostAskCard.tsx): the alert strip's look, inside the game text's box and below the strip
+   (useUnderAlerts.ts), so the input line and the movement buttons stay free. Under the dialogs (9). */
+.lost-ask { position: absolute; z-index: 7; top: var(--under-alerts, 8px); left: 0; right: 0; margin-inline: auto; width: min(420px, calc(100% - 16px)); max-height: calc(100% - var(--under-alerts, 8px) - 8px); display: flex; }
+.lost-ask > .leave-card { box-sizing: border-box; width: 100%; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 2px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,.35); overflow: auto; }
+.lost-ask > .leave-card :is(h3, p) { margin: 0; }
+.lost-ask > .leave-card .card-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.ph .lost-ask .tbtn { min-height: 44px; padding-inline: 16px; }
+@media (pointer: coarse) { .lost-ask :is(.tbtn, .vls-stamp) { min-height: 44px; } }
+.lost-ask > .vls { width: 100%; max-height: none; padding: 12px 16px; }
+/* no room for the whole card: no title (the line names the member too), less padding */
+.lost-ask[data-short] :is(h3, .vls-head) { display: none; }
+/* shorter still (useUnderAlerts FLOOR): the card's text scrolls above its buttons, which stay whole */
+.lost-ask > .leave-card { min-height: 0; }
+.lost-ask > .leave-card > p { min-height: 0; overflow-y: auto; }
+.lost-ask > .leave-card > .card-btns { flex: none; }
+.lost-ask[data-short] > .leave-card { gap: 4px; padding: 4px 8px; }
+.lost-ask[data-short] > .vls { padding: 6px 10px; }
+/* no room even for its buttons (an Original phone with a tab open): over the tab's panel, or the screen's head with the keyboard up, where useUnderAlerts puts it */
+.lost-ask[data-over] { position: fixed; right: auto; margin: 0; }
+.lost-ask[data-short] .vls-foot { margin-top: 4px; padding-top: 0; border-top: 0; }
+
+/* client-quick-char-switch: one chip per character in the window; the one on screen is pressed. */
+.char-chips { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.char-chip { display: inline-flex; align-items: center; gap: 5px; max-width: 12ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.char-chip[aria-pressed="true"] { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; font-weight: 700; }
+.char-chip-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.6; flex: none; }
+.char-chip-needs-you .char-chip-dot, .char-chip-dead .char-chip-dot { background: var(--danger, #e5484d); opacity: 1; }
+.char-chip-fighting .char-chip-dot { background: var(--warn, #f5a524); opacity: 1; }
+
+/* The Online search field (OnlineModule; shown above WHO_SEARCH_MIN online). */
+.who-search { box-sizing: border-box; width: 100%; margin: 0 0 6px; padding: 5px 8px; font: 13px var(--font-ui, sans-serif); color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 3px; }
+
+/* automation-buffs-toggle (look C, s525): "Buffs" toggle + arrow, joined; the arrow's menu drops below. */
+.buffs-ctl { position: relative; display: inline-flex; }
+.buffs-ctl .buffs-btn { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.buffs-ctl .buffs-caret { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left-width: 0; padding-inline: 6px; }
+.buffs-menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 40; min-width: 240px; display: grid; gap: 2px; padding: 4px;
+  background: var(--bg); border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 8px; box-shadow: 0 6px 20px rgb(0 0 0 / .45); }
+.buffs-item { all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border-radius: 6px; font-size: 13px; }
+.buffs-item:hover, .buffs-item:focus-visible { background: color-mix(in srgb, currentColor 12%, transparent); }
+.buffs-item small { display: block; font-size: 11px; opacity: .7; white-space: normal; }
+.buffs-tick { width: 14px; flex: none; padding-top: 1px; }
+/* A loop's danger level (owner s532, candidate C): five pips inline on the line they sit on, never a line of their own. */
+.danger-pips { display: inline-flex; align-items: center; gap: 2px; margin-left: 6px; vertical-align: baseline; white-space: nowrap; }
+.danger-pips .danger-word { margin-right: 4px; font-size: 12px; opacity: var(--kit-quiet, .72); }
+.danger-pips.easy svg { color: var(--ok); }
+.danger-pips.steady svg { color: var(--warn); }
+.danger-pips.tough svg { color: color-mix(in srgb, var(--warn) 50%, var(--danger)); }
+.danger-pips.risky svg { color: var(--danger); }
+/* nav-loop-starved-owner-pick (owner s537): a starved built-in loop's tag beside its danger dots. */
+.few-monsters { display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid currentColor; border-radius: 4px; font-size: 11px; line-height: 15px; color: var(--warn); white-space: nowrap; vertical-align: baseline; }
+/* nav-loop-few-monsters-tag-case (owner s540): lower case in the loop's detail too, not the meta line's mono capitals. */
+.travel-confirm .meta .few-monsters { font-family: var(--font-ui); text-transform: none; letter-spacing: normal; }
+
+/* Deaths section (SYS-platform-beta/death-history): a collapsed row that opens a short list; one block per death, cause first. */
+.deaths { display: grid; }
+.deaths-chev { transition: transform .15s; }
+.deaths[data-open] .deaths-chev { transform: rotate(90deg); }
+.deaths-body { display: grid; gap: 6px; padding: 2px 8px 6px; }
+.deaths-body .hint { margin: 0; }
+.deaths-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.deaths-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 1px; font-size: 13px; }
+.deaths-cause { overflow-wrap: anywhere; }
+.deaths-where { grid-column: 1; opacity: .75; font-size: 12px; overflow-wrap: anywhere; }
+.deaths-when { grid-column: 2; grid-row: 1; opacity: .75; font-size: 12px; white-space: nowrap; }
+.deaths-body .tbtn { justify-self: start; }
+.characters-deaths { border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); padding-top: 6px; }
+.deaths-title { margin: 0; padding: 0 8px 4px; font-size: 1em; }
+
+/* P28 (owner s689, revised option 2 "everything in its place"; screenSlots.tsx): the desktop bar holds navigation only. */
+.topbar > .tb-actions > .notices > .tbtn.notices-bell > .tb-ico { display: inline-block; margin-right: 0; }
+.topbar .notices-bell .notices-count { margin-left: 4px; }
+.game-screen:not(.ph) > .term { flex-direction: column; }
+/* the sysop event: a tab hanging on the terminal frame's top edge */
+.term-tab { position: absolute; top: 0; right: 14px; z-index: 4; max-width: min(60%, 420px); }
+.term-tab > .server-badge { display: flex; max-width: 100%; min-width: calc(12px + 4px + 5em + 22px); padding: 2px 10px; border: 1px solid var(--border); border-top: 0; border-radius: 0 0 6px 6px; background: var(--bg); }
+/* the character tabs on the Character panel's head */
+.mod-h > .char-tabs { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; gap: 2px; align-self: stretch; align-items: flex-end; }
+.char-tabs > .char-chip { flex: 0 1 auto; min-width: 0; max-width: none; padding: 2px 8px; border-radius: 5px 5px 0 0; border-bottom: 0; font-size: 12px; }
+/* companion alerts and page notices sit under the Character panel's head (useCharacterAnchor) */
+:root[data-char-anchor] .companion-alerts { top: calc(var(--char-head-bottom) + 4px); left: var(--char-left); right: auto; width: max(var(--char-width), 300px); max-width: calc(100vw - var(--char-left) - 8px); }
+/* under 900 px (a tablet held upright) Characters and Leave the Realm show their icons in place of their words, so the bar stays one line */
+@media (max-width: 899px) {
+  .game-screen:not(.ph) > .topbar > .tb-actions > .tbtn > .tb-word { display: none; }
+  .game-screen:not(.ph) > .topbar > .tb-actions > .tbtn:has(> .tb-word) > .tb-ico { display: inline-block; margin-right: 0; }
+}
+
+/* P28g (owner-reviewed mock, s691; StatusLine.tsx): one status line under the command line. One line high; it grows only
+   when its buttons wrap (a narrow line) or "+N More" is opened, and pushes the terminal up, never covers it. */
+.sl-cell { grid-area: status; min-width: 0; container-type: inline-size; }
+.status-line { position: relative; min-height: 34px; display: flex; align-items: center; gap: 10px; padding: 0 4px 0 10px; border: 1px solid transparent; border-radius: 7px; font: 500 13.5px/1.2 var(--font-ui); color: var(--text-mute); }
+.sl-items { flex: 1 1 0; min-width: 0; display: flex; align-items: center; overflow: hidden; white-space: nowrap; }
+.sl-item { flex: none; display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.sl-item + .sl-item::before { content: ""; flex: none; width: 1px; height: 14px; margin: 0 10px; background: var(--border-strong); }
+.sl-item[data-squeeze] { flex: 0 1 auto; overflow: hidden; }
+.sl-tx { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sl-tx b { color: var(--text); font-weight: 600; }
+/* a danger ahead is read in full: the run's name beside it gives way first (its title and the opened line keep it whole); still
+   too long, the warning wraps (two lines fit the row), its red word in one piece */
+.sl-item[data-squeeze]:has(+ .sl-item[data-alert]) { flex-shrink: 1000000; }
+.sl-item[data-squeeze][data-alert] { min-width: 88px; white-space: normal; }
+.sl-item[data-squeeze][data-alert]::before { margin: 0 6px; }
+.sl-item[data-squeeze][data-alert] .sl-tx { overflow: visible; }
+.sl-item[data-alert] .sl-tx b { white-space: nowrap; }
+.sl-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+.sl-dot[data-dot="rest"] { background: var(--pool); }
+.sl-dot[data-dot="wait"] { background: var(--warn); }
+.sl-dot[data-dot="rec"] { background: var(--hp); }
+/* why a feature isn't acting (addReasons): one line in what the others leave (StatusLine sets the width), cut with "…" */
+.sl-item[data-reason] { flex: 0 1 auto; overflow: hidden; }
+.sl-item + .sl-item[data-reason]::before { margin: 0 6px; }
+/* A danger room ahead (dangerItem): the danger colour, its icon beside the room (nav-route-lethal-warn-placement) */
+.sl-item[data-alert] { color: var(--hp); }
+.sl-item[data-alert] .sl-tx b { color: inherit; }
+.sl-more { flex: none; margin-left: 10px; padding: 2px 4px; font: inherit; font-size: 12.5px; color: var(--text-mute); background: none; border: 0; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+/* buttons moved into "+N More" (fitActions): measured in the hidden copy, shown after the items when the line is opened */
+.sl-mbtn { flex: none; display: inline-flex; margin-left: 6px; }
+.sl-items > .sl-btn { flex: none; margin-left: 10px; }
+.sl-acts { flex: none; display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.status-line .sl-btn { min-height: 26px; padding: 2px 11px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.status-line .sl-x { padding: 2px 5px; }
+@media (pointer: coarse) { .status-line .sl-btn, .sl-more { min-height: 44px; } .status-line .sl-x { min-width: 44px; justify-content: center; } }
+/* hidden copy of every item: their widths decide how many fit (fitItems) */
+.sl-measure { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; display: flex; white-space: nowrap; height: 0; overflow: hidden; }
+/* every count stacked, so the widest is measured (the book's digits differ: a wider one put the button on a row of its own) */
+.sl-measure > .sl-more { display: inline-grid; }
+.sl-measure > .sl-more > span { grid-area: 1 / 1; }
+.status-line[data-tone="idle"] .sl-items { opacity: .7; }
+.status-line[data-tone="stopped"] { background: color-mix(in srgb, var(--warn) 8%, transparent); border-color: color-mix(in srgb, var(--warn) 33%, transparent); color: var(--text); }
+.status-line[data-tone="rec"] { background: color-mix(in srgb, var(--hp) 7%, transparent); border-color: color-mix(in srgb, var(--hp) 27%, transparent); }
+/* "+N More" opened: every item, wrapped */
+.status-line[data-open] { align-items: flex-start; padding-block: 6px; }
+.status-line[data-open] .sl-items { flex-wrap: wrap; white-space: normal; row-gap: 4px; }
+/* a narrow line (a phone) with buttons: the message keeps its row, the buttons go to their own row under it. A lone Close
+   (data-acts="x": a note such as why Auto-Combat went off) stays on the text row. On the phone (no hover to read a cut
+   message) a message squeezed to one item wraps instead of ending in "…"; a narrow desktop keeps the "…" (owner s694, doubt 1). */
+@container (max-width: 560px) {
+  .status-line[data-acts="1"] { flex-wrap: wrap; padding: 6px 8px; row-gap: 6px; }
+  .status-line[data-acts="1"] .sl-items { flex: 1 1 100%; }
+  .status-line[data-acts="1"] .sl-acts { margin-left: 0; flex-wrap: wrap; }
+  :is(.ph, .vlp) .status-line .sl-item[data-squeeze] { white-space: normal; padding-block: 4px; }
+  /* both wrap here, so both are read in full side by side */
+  :is(.ph, .vlp) .status-line .sl-item[data-squeeze]:has(+ .sl-item[data-alert]) { flex-shrink: 1; }
+  :is(.ph, .vlp) .status-line .sl-item[data-squeeze] .sl-tx { overflow: visible; }
+  /* Original on a phone: a running trip's or loop's name takes two lines at most, so a long one never pushes the move keys down
+     (run-line-long-place-three-lines); "+N More" beside it opens the whole name. The book keeps it whole (s862). */
+  .ph .sl-cell .status-line[data-tone="run"] .sl-item[data-squeeze]:not([data-alert]) .sl-tx { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+}
+/* a narrow line's reason (a phone, any narrow desktop, the book's page) takes two lines, and only then ends in "…" */
+@container (max-width: 560px) {
+  .status-line:not([data-open]) .sl-items > .sl-item[data-reason] .sl-tx { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+}
+.vl-status .status-line:not([data-open]) .sl-items > .sl-item[data-reason] .sl-tx { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* opened, an item longer than the line wraps: nothing in the list is cut */
+.status-line[data-open] .sl-items > .sl-item { flex-shrink: 1; min-width: 0; white-space: normal; }
+.status-line[data-open] .sl-items > .sl-item .sl-tx { overflow: visible; white-space: normal; }
+/* P32 (owner s694): Coins to Leave, closed by default in Picking Up; the summary is its header, with the chevron mask. */
+.coins-leave > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.coins-leave > summary::-webkit-details-marker { display: none; }
+.coins-leave > summary::before { content: ""; flex: none; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--chev-mask) center/contain no-repeat; mask: var(--chev-mask) center/contain no-repeat; }
+.coins-leave[open] > summary::before { transform: rotate(90deg); }
+.coins-leave > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* classic-pack-bottom-half-row (owner pick m, s727): in the bottom row the head and a one-line Encumbrance stay, the list scrolls in whole rows */
+.pack-col { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.pack-rows { position: relative; flex: 1 1 0; min-height: 0; }
+.pack-rows .pack-list { overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: thin; }
+.pack-rows .pack-list li { scroll-snap-align: start; }
+.pack-burden.slim { display: flex; align-items: center; gap: 8px; margin-top: 2px; margin-bottom: 3px; }
+.pack-burden.slim .track { flex: 1 1 auto; margin-top: 0; }
+.pack-burden.slim b { flex: none; font-size: 11px; line-height: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }

@@ -1,0 +1,15 @@
+# SYS-platform-beta/backup-pull-linux-install: the daily pull of another computer's backups to this one (systemd *user* unit),
+# started by lazarusmud-backup-offhost-pull.timer. Don't install by hand: deploy/backup-offhost.sh --install --pull does.
+# The timer's catch-up after a start can come before the network, and a user unit cannot wait for it: a failed pull is tried again.
+[Unit]
+Description=LazarusMUD backup pull from another computer
+# cap: engineering 3 tries, then failed until the next day's run
+StartLimitIntervalSec=1h
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+ExecStart=@SCRIPT@ @ARGS@
+Restart=on-failure
+# cap: engineering wait before the next try
+RestartSec=5min

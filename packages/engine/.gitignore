@@ -1,0 +1,5 @@
+dist/
+node_modules/
+data/players.db
+data/players.db-wal
+data/players.db-shm

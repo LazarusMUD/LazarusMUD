@@ -1,0 +1,30 @@
+/* v15-help-target (owner s732; draft look from the pick page; tokens --help/--help-ink, fallbacks until a skin sets them): green = the Help Target; red stays the monster Target. */
+.help-tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 9px; font-size: 12px; font-weight: 600; line-height: 16px;
+  white-space: nowrap; text-transform: none; letter-spacing: 0; font-variant: normal;
+  background: color-mix(in oklab, var(--help, #46c46e) 30%, #000); color: var(--help-ink, #bff3cf); }
+.help-tag.away { background: color-mix(in oklab, var(--help, #46c46e) 14%, #000); color: color-mix(in oklab, var(--help-ink, #bff3cf) 70%, var(--text-mute, #888)); }
+.help-tag.foe { background: color-mix(in oklab, var(--danger, #ef5a3c) 32%, #000); color: var(--danger-ink, #ffd0c6); }
+/* vellum-party-card-ring (owner s820): every surface showing a party member (Party leaf row, Place card, chat strip) wears
+   `.lz-member` (partyMemberTarget.tsx), so the Help Target looks the same on each. */
+.lz-member.helpable { cursor: pointer; border-radius: 4px; }
+.lz-member.helpable:hover { background: color-mix(in oklab, var(--help, #46c46e) 10%, transparent); }
+.lz-member.help-target, li.player.help-target { outline: 2px solid var(--help, #46c46e); outline-offset: 1px; border-radius: 4px; }
+/* Owner s756: on the party row the outline stands alone (no words), so it is not colour alone: thicker, with a corner notch;
+   dashed while they are not here. The notch sits outside the HP colours, so it reads next to hurt and low-HP rows. */
+.lz-member.help-target { position: relative; outline-width: 3px; }
+.lz-member.help-target::before { content: ""; position: absolute; z-index: 1; top: 0; right: 0; width: 0; height: 0; pointer-events: none;
+  border-style: solid; border-width: 0 12px 12px 0; border-color: transparent var(--help, #46c46e) transparent transparent; }
+.lz-member.help-target.away { outline-style: dashed; }
+li.player.help-target { display: flex; align-items: center; justify-content: space-between; }
+.help-row { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.help-row .tgt-name { display: flex; align-items: center; justify-content: space-between; }
+.help-nm { color: var(--help-ink, #bff3cf); }
+.fill.help { background: var(--help, #46c46e); }
+.help-strip { order: 9; grid-column: 1 / -1; display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 6px; font-size: 11px; line-height: 13px; }
+.help-strip .help-tag { margin-left: 0; font-size: 12px; line-height: 14px; }
+.help-strip .track { height: 4px; }
+.ph-strip-b:has(.help-strip) { row-gap: 3px; }
+.ph .ph-strip .mod-b:has(.help-strip) { padding-block: 3px; }
+/* v15-party-row-help-target-longpress: a held row shows its card (Original) or the ring (Lazarus), not the phone's text callout. */
+.lz-member { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.lz-member.helpable:focus-visible { outline: 2px solid var(--focus, var(--accent, #6aa0ff)); outline-offset: 2px; }

@@ -1,0 +1,31 @@
+{
+  "about": "mmud/docs/writing-guide.md §2 rule 5, one name per thing (owner s760; SYS-platform-beta/copy-checks-whole-client; writing-guide-adopt s856): one word, one meaning. Each entry names a word's one meaning in our text, the word to use for its other meanings, and `misuse`: the shapes that use it in another meaning. copyChecks.test.ts and scripts/copy-check.ts flag those shapes everywhere (client, automation, manual, CHANGELOG, pick pages); `fine` lists shapes that look like a misuse but keep the one meaning. Glossary names (client-style-guide.md §6) are blanked first: renaming one is an owner pick. Each owner correction adds an entry here. Reviewed at the adopt against rule 4 (standard words): both entries stay, since \"continue\" and \"choose\" are the standard words.",
+  "words": [
+    {
+      "word": "keep",
+      "meaning": "hold on to (Keep Mana Above %, keep this much gold)",
+      "use": "continue",
+      "misuse": "\\b(keep|keeps|kept|keeping) (on )?(going|[a-z]+ing)\\b",
+      "fine": ["\\b(keep|keeps|kept|keeping) (nothing|something|everything|anything)\\b"],
+      "why": "owner s759: Keep reads three ways (hold back, go on, retain); go on = continue"
+    },
+    {
+      "word": "pick",
+      "meaning": "the game's Pick Up, and picking a lock (picklock)",
+      "use": "choose",
+      "misuse": "\\b(pick|picks|picked|picking)\\b",
+      "fine": [
+        "\\b(pick|picks|picked|picking)(-| )?ups?\\b",
+        "\\bpickups?\\b",
+        "\\b(pick|picks|picked|picking) (it|them|one|that|this|the key|the item) up\\b",
+        "\\b(pick|picks|picked|picking)(-| )?locks?\\b",
+        "\\b(pick|picks|picked|picking) (the|a|its|that) lock\\b",
+        "\\b(pick|picks|picked|picking)( it)? open\\b",
+        "\\b(pick|picks|picked|picking) (or|and) bash(es|ed|ing)?\\b",
+        "\\bbash(es|ed|ing)? (or|and) (pick|picks|picked|picking)\\b",
+        "\\b(pick|picks) (odds|or bash odds)\\b"
+      ],
+      "why": "owner s760 seed: pick = the game's Pick Up; to select, use choose"
+    }
+  ]
+}

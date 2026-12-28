@@ -1,0 +1,7 @@
+# LazarusMUD release key (SYS-platform-beta/release-signed-tags): the public key(s) whose signature a release tag must
+# carry, in git's allowed-signers format, one per line:
+#   release@lazarusmud.invalid namespaces="git" ssh-ed25519 AAAA...
+# The installer and the console's update check every new release against this file as the running release has it, so
+# a release can only add a key (rotation) when a key already listed here signed it. Made by the owner 2026-12-10 (s778);
+# fingerprint SHA256:isktrL3o+Ze0TjuBH81vkZGCKVNWxQXH1kWEG3UmO1c.
+release@lazarusmud.invalid namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICIV9Kbx/08zrabH1iiJ1PVC9bi/5Oj9ZBK+lKhrkv9Z

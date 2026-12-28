@@ -1,0 +1,94 @@
+/* SYS-platform-beta/vellum-large-map (U s809, owner pick C, s806b page): the large map opened from the book. The map sits in the
+   Place leaf's picture frame, its tools on a ribbon below (the vitals ribbon's band). The current area's name, as the page's
+   heading, and Close stand in a row above the frame, so nothing covers a room (map-area-label-covers-rooms, owner 2026-12-15). Rooms and paths draw as the Map leaf draws them (vellum.css .vl-map). Same tools, words and keys
+   as Original: only the look moves. No Map Key and no Your Trail list (owner, s807). bigmapLook.test.ts fails when the large map
+   gains a class with no book rule here. */
+[data-skin="vellum"] .map-overlay {
+  --bm-lapis: #1b3780; --bm-ochre: #643800; --bm-room: #aab2bb; --bm-ground: color-mix(in srgb, #e9dcbc 70%, #f1e6ca);
+  --bm-page: radial-gradient(ellipse 95% 75% at 30% 92%, #fbf5e4 0%, #f1e6ca 55%, #e2d3ad 100%); --bm-gold: rgba(214, 170, 84, .55);
+  --bm-band: linear-gradient(#7a1c10, #4f0c07); --bm-band-ink: #f6e3b4; --bm-band-word: #fff6dc; --bm-band-on: #4f0c07;
+}
+[data-skin="vellum"]:not([data-vellum="light"]) .map-overlay {
+  --bm-lapis: var(--lapis); --bm-ochre: var(--ochre); --bm-room: var(--vl-accent); --bm-ground: var(--vl-map-ground); --bm-page: var(--vellum); --bm-gold: var(--rule);
+}
+
+/* the page and the frame */
+[data-skin="vellum"] .map-overlay .card.map-card { position: relative; display: grid; grid-template: auto minmax(0, 1fr) auto auto / auto minmax(0, 1fr); gap: 0;
+  padding: 12px; background: var(--bm-page); border: 0; border-radius: 3px; box-shadow: var(--vl-shadow), 0 0 0 1px #2a1408; }
+[data-skin="vellum"] .map-overlay .travel-head.map-head { display: contents; margin: 0; padding: 0; border: 0; }
+[data-skin="vellum"] .map-overlay .map-view { grid-area: 2 / 1 / auto / span 2; margin: 0; background: var(--bm-ground); border: 10px solid var(--ink2);
+  border-image: linear-gradient(#6b5130, #3a2410) 1; outline: 1px solid var(--bm-gold); outline-offset: -4px; border-radius: 0;
+  box-shadow: inset 0 0 0 1px var(--ink), 0 3px 8px rgba(40, 22, 4, .45); }
+/* The heading: the area's name is the page's title, in the ink and blue initial every leaf's title has. "Map" is the title only when the area has no name;
+   otherwise it stays for screen readers (it names the dialog). */
+[data-skin="vellum"] .map-overlay .map-head > p, [data-skin="vellum"] .map-overlay .map-head > .area-pill-now {
+  grid-area: 1 / 1 / auto / span 2; align-self: center; justify-self: start; max-width: calc(100% - 68px); min-height: 44px; margin: 0 0 6px 4px; padding: 0;
+  font: 700 28px/44px var(--vl-text); color: var(--ink); background: none; border: 0; border-radius: 2px; box-shadow: none; }
+[data-skin="vellum"] .map-overlay .map-head > .area-pill-now .area-pill-name { display: block; }
+[data-skin="vellum"] .map-overlay .map-head > p::first-letter, [data-skin="vellum"] .map-overlay .map-head > .area-pill-now .area-pill-name::first-letter { color: var(--lapis); font-size: 1.3em; }
+[data-skin="vellum"] .map-overlay .map-head:has(> .area-pill-now) > p { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
+@media (hover: hover) { [data-skin="vellum"] .map-overlay .map-head > .area-pill-now:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; } }
+[data-skin="vellum"] .map-overlay .panel-placeholder { color: var(--ink2); font: italic 500 15px/1.3 var(--vl-text); }
+
+/* the ribbon of tools under the frame */
+[data-skin="vellum"] .map-overlay .map-tools { grid-area: 3 / 1 / auto / span 2; margin-left: 0; justify-content: center; gap: 10px; margin-top: 10px; padding: 8px 14px; border-radius: 3px;
+  background: var(--bm-band); box-shadow: 0 2px 5px rgba(40, 22, 4, .45), inset 0 0 0 1px color-mix(in srgb, var(--bm-room) 55%, transparent); }
+[data-skin="vellum"]:not([data-vellum="light"]) .map-overlay .map-tools { background: var(--surface-2); box-shadow: 0 0 0 1px var(--border); }
+[data-skin="vellum"] .map-overlay .map-tools .tbtn { font-family: var(--vl-lab); color: var(--bm-band-word); background: transparent; border-color: color-mix(in srgb, var(--bm-band-ink) 70%, transparent); }
+[data-skin="vellum"] .map-overlay .map-tools .tbtn[aria-pressed="true"] { color: var(--bm-band-on); background: var(--bm-band-ink); border-color: var(--bm-band-ink); box-shadow: none; }
+[data-skin="vellum"]:not([data-vellum="light"]) .map-overlay .map-tools .tbtn { color: var(--vl-head); border-color: var(--vl-head); }
+[data-skin="vellum"]:not([data-vellum="light"]) .map-overlay .map-tools .tbtn[aria-pressed="true"] { color: var(--vl-fill-ink); background: var(--vl-fill); border-color: var(--vl-fill); }
+[data-skin="vellum"] .map-overlay .map-north { padding-right: 6px; font: 600 14px/1 var(--vl-lab); color: var(--bm-band-ink); }
+[data-skin="vellum"] .map-overlay .map-style, [data-skin="vellum"] .map-overlay .map-floors { padding: 0 10px; border-right: 1px solid color-mix(in srgb, var(--bm-band-ink) 35%, transparent); }
+[data-skin="vellum"] .map-overlay .map-style { gap: 0; }
+[data-skin="vellum"] .map-overlay .map-style .tbtn:first-child { border-radius: 3px 0 0 3px; }
+[data-skin="vellum"] .map-overlay .map-style .tbtn:last-child { border-radius: 0 3px 3px 0; border-left: 0; }
+[data-skin="vellum"] .map-overlay .map-floor-name { font: italic 600 14px/1.1 var(--vl-text); color: var(--bm-band-ink); }
+[data-skin="vellum"] .map-overlay .map-tilt { font: 600 14px/1 var(--vl-lab); color: var(--bm-band-ink); }
+[data-skin="vellum"] .map-overlay .map-tilt input { accent-color: var(--bm-band-ink); }
+[data-skin="vellum"]:not([data-vellum="light"]) .map-overlay .map-north, [data-skin="vellum"]:not([data-vellum="light"]) .map-overlay .map-floor-name,
+[data-skin="vellum"]:not([data-vellum="light"]) .map-overlay .map-tilt { color: var(--ink); }
+[data-skin="vellum"]:not([data-vellum="light"]) .map-overlay .map-tilt input { accent-color: var(--vl-fill); }
+[data-skin="vellum"] .map-overlay .map-floor-back { font: 600 13px/1 var(--vl-lab); color: var(--bm-band-on); background: var(--bm-band-ink); border: 1.5px solid var(--bm-band-ink); }
+[data-skin="vellum"]:not([data-vellum="light"]) .map-overlay .map-floor-back { color: var(--vl-fill-ink); background: var(--vl-fill); border-color: var(--vl-fill); }
+/* Close: a stamp over the frame's top-right corner, centred on the heading's line */
+[data-skin="vellum"] .map-overlay .map-tools > .tbtn[aria-label="Close"] { position: absolute; top: 34px; right: 12px; transform: translateY(-50%); z-index: 2; color: var(--vl-stamp-ink);
+  background: var(--slip); border-color: var(--vl-stamp-ink); box-shadow: 0 2px 5px rgba(0, 0, 0, .35); }
+
+/* the picked room, under the ribbon */
+[data-skin="vellum"] .map-overlay .map-pick { grid-area: 4 / 1 / auto / span 2; justify-content: center; padding: 8px 4px 0; }
+[data-skin="vellum"] .map-overlay .map-pick-name { font: 700 15px/1.2 var(--vl-text); color: var(--ink); }
+[data-skin="vellum"] .map-overlay .map-pick-note { font: italic 500 14px/1.3 var(--vl-text); color: var(--ink2); }
+[data-skin="vellum"] .map-overlay .map-pick-warn { font: 500 14px/1.35 var(--vl-text); color: var(--ink); background: var(--vl-field); border-color: var(--rule); border-left: 3px solid var(--verm); }
+[data-skin="vellum"] .map-overlay .map-pick .oneway-risk { box-shadow: none; outline: 2px solid var(--verm); outline-offset: 2px; }
+[data-skin="vellum"] .map-overlay .map-pick .chip { font: 600 14px/1 var(--vl-lab); color: var(--vl-fill-ink); background: var(--vl-fill); border: 1.5px solid var(--vl-fill); padding: 6px 16px; }
+[data-skin="vellum"] .map-overlay .map-pick .map-save { color: var(--vl-fill); background: none; }
+
+/* rooms, paths and area names in the Map leaf's inks */
+[data-skin="vellum"] .map-overlay .minimap-edge { stroke: var(--ink); stroke-width: 2.4; opacity: 1; }
+[data-skin="vellum"] .map-overlay .minimap-edge.minimap-edge-connector { stroke-width: 1.6; opacity: .7; }
+[data-skin="vellum"] .map-overlay .minimap-edge-stub { stroke: var(--ink2); stroke-width: 2; stroke-dasharray: 2 2.5; opacity: 1; }
+[data-skin="vellum"] .map-overlay .minimap-edge-door { stroke: var(--bm-ochre); stroke-dasharray: none; }
+[data-skin="vellum"] .map-overlay .minimap-edge-locked { stroke: var(--verm); }
+[data-skin="vellum"] .map-overlay .minimap-edge-hidden { stroke-dasharray: 1 3; }
+[data-skin="vellum"] .map-overlay .minimap-edge-route { stroke: var(--bm-lapis); stroke-width: 3.2; }
+[data-skin="vellum"] .map-overlay .minimap-room { fill: var(--bm-room); stroke: var(--ink); stroke-width: 1.4; }
+[data-skin="vellum"] .map-overlay .minimap-room-current { fill: var(--verm); stroke: var(--ink); }
+[data-skin="vellum"] .map-overlay .minimap-trail { stroke: var(--verm); }
+[data-skin="vellum"] .map-overlay .minimap-mark { fill: var(--vl-map-mark); }
+[data-skin="vellum"] .map-overlay .minimap-way { fill: var(--verm); stroke: var(--vl-map-way-edge); stroke-width: 1; transform: none; }
+[data-skin="vellum"] .map-overlay .minimap-room-current + .minimap-mark { fill: var(--slip); }
+[data-skin="vellum"] .map-overlay .area-pill { font-family: var(--vl-lab); font-weight: 600; color: var(--ink); background: var(--slip); border: 1px solid var(--rule); border-radius: 2px; box-shadow: 0 2px 5px rgba(40, 22, 4, .3); }
+[data-skin="vellum"] .map-overlay .area-pill-name { font: inherit; }
+[data-skin="vellum"] .map-overlay .area-leader line { stroke: var(--ink2); }
+[data-skin="vellum"] .map-overlay .area-leader circle { fill: var(--ink2); stroke: var(--slip); }
+
+/* phone */
+@media (max-width: 640px) {
+  [data-skin="vellum"] .map-overlay .card.map-card { padding: 6px; border-radius: 0; }
+  [data-skin="vellum"] .map-overlay .map-head > p, [data-skin="vellum"] .map-overlay .map-head > .area-pill-now { font-size: 22px; }
+  [data-skin="vellum"] .map-overlay .map-view { border-width: 7px; }
+  [data-skin="vellum"] .map-overlay .map-tools { gap: 6px; padding: 6px 8px; }
+  [data-skin="vellum"] .map-overlay .map-tools > .tbtn[aria-label="Close"] { top: 28px; right: 6px; }
+  [data-skin="vellum"] .map-overlay .map-style, [data-skin="vellum"] .map-overlay .map-floors { padding: 0 4px; }
+}

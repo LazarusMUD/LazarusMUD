@@ -1,0 +1,42 @@
+/* @lazarus/themes: the hud theme's tokens (client-ui-spec §5.3), moved verbatim from web-client skins/hud/skin.css (O49).
+ * The client and the editor both read them; the client's skin.css keeps its component styles. */
+:root[data-skin="hud"] {
+  /* client-themed-controls: a dark skin, so native menus, checkboxes and scrollbars draw dark */
+  color-scheme: dark;
+  --bg: #0a0d12;
+  --surface: #111823;
+  --surface-2: #0d131b;
+  --border: #243246;
+  --border-strong: #3a5272;
+  --text: #e3e9f2;
+  --text-mute: #8193aa;
+  --accent: #f0a43a;
+  --fx1: #f0a43a;
+  --fx2: #6fb7ff;
+  --accent-text: #1a1004;
+  --hp: #e3574a;
+  --hp-track: #05070a;
+  --pool: #4d8fe0;
+  --xp: #b48cff;
+  --danger: #e3574a;
+  --warn: #f2d24b;
+  --ok: #4cc38a;
+  --exit: #4cc38a;
+  --npc: #e9a6e0;
+  --heal-line: #f9aeee;
+  /* v15-spell-icons (owner pick M): the Action Bar tiles' effect colours */
+  --fx-heal: #46c46e;
+  --fx-guard: #e6b93f;
+  --fx-harm: #ef5a3c;
+  --fx-cold: #4fa8ff;
+  --fx-cure: #2cc2b0;
+  --fx-bind: #b07cff;
+  --fx-song: #ff7eb6;
+  --fx-kai: #ff9a3d;
+  --fx-sight: #a9c8ff;
+  --fx-act: #c9ced8;
+  --focus: #f0a43a;
+  --font-display: "Saira Condensed", "Arial Narrow", sans-serif;
+  --font-ui: "Saira", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}

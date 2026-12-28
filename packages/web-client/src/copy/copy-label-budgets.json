@@ -1,0 +1,30 @@
+{
+  "about": "Label budgets (owner s700; SYS-platform-beta/copy-concision-gate) and Title Case on controls, from mmud/docs/writing-guide.md §2 rules 10 and 13 since s856 (writing-guide-adopt); labelBudgets.test.ts. A label over budget and not on `allow` fails; every `allow` entry has a why (the short form is ambiguous, or a glossary name), and an entry whose label is gone or now fits fails. The hint budget became 2 sentences and 25 words at the adopt, so hints that now fit left `allow`. `titleCase` holds controls and titles not yet in Title Case on the adopt day: writing-guide-label-map renames them, and the list only shrinks.",
+  "allow": [
+    {"file":"web-client/src/components/PathsPanel.tsx","kind":"button","text":"Add Bank and Training Trips","why":"Names what the press adds; Add to Loops misled on a row already in My Loops"},
+    {"file":"web-client/src/components/AccountPanel.tsx","kind":"button","text":"Sign Out Everywhere Else","why":"Everywhere Else tells it apart from Sign Out"},
+    {"file":"web-client/src/components/CodeStepCard.tsx","kind":"button","text":"Sign Up Without Email","why":"Short form ambiguous: Skip would be banned and unclear"},
+    {"file":"web-client/src/components/LeaveDialog.tsx","kind":"button","text":"Leave All and Sign Out","why":"All says every character; short form ambiguous"},
+    {"file":"web-client/src/components/ManualLink.tsx","kind":"button","text":"More in the Manual","why":"More points at chapter; short form ambiguous"},
+    {"file":"web-client/src/components/OfflineCard.tsx","kind":"header","text":"While You Were Away","why":"Established title; shorter is ambiguous"},
+    {"file":"web-client/src/components/SettingsCards.tsx","kind":"settings-label","text":"Heal With Spells (in fights and between them)","why":"Check has no hint slot; parenthetical is the only scope note"},
+    {"file":"web-client/src/components/SettingsCards.tsx","kind":"settings-label","text":"Use Heal Items Below HP %","why":"Glossary name (Use Heal Items Below HP %)"},
+    {"file":"web-client/src/components/SettingsCards.tsx","kind":"settings-label","text":"Most Monsters to Fight Alone","why":"Most is the limit; short form ambiguous"},
+    {"file":"web-client/src/components/SettingsCards.tsx","kind":"settings-label","text":"…If a Bank Is Within (Steps)","why":"Ellipsis chain with sibling; unit needed"},
+    {"file":"web-client/src/components/SettingsCards.tsx","kind":"settings-label","text":"…and Keep This Much Gold","why":"Ellipsis chain with sibling"},
+    {"file":"web-client/src/components/SettingsCards.tsx","kind":"settings-label","text":"Train When You Can Level","why":"Train is the game's word; the short form loses when it fires"},
+    {"file":"web-client/src/components/settings/listFields.tsx","kind":"settings-label","text":"Levels to Train Before a Trip","why":"Owner glossary s707 (levels to train)"},
+    {"file":"web-client/src/components/SettingsCards.tsx","kind":"settings-label","text":"Wait for Members Below HP %","why":"Owner-approved name (U47 pick page): the leader waits for members; a shorter form loses who"},
+    {"file":"web-client/src/components/SettingsCards.tsx","kind":"settings-label","text":"Wait for Members Below Mana %","why":"Owner-approved name (U47 pick page), as the HP field"},
+    {"file":"web-client/src/components/SettingsCards.tsx","kind":"settings-label","text":"Ask to Wait While Recovering","why":"Owner-approved name (U47 pick page): what it asks, and when"},
+    {"file":"web-client/src/components/SettingsCards.tsx","kind":"settings-label","text":"Aid a Member Here Who Is Down, in a Fight Too","why":"Short form ambiguous; Check has no hint slot"},
+    {"file":"web-client/src/components/settings/spellFields.tsx","kind":"settings-label","text":"Keep Casting While at Least","why":"Glossary name"},
+    {"file":"web-client/src/components/settings/spellFields.tsx","kind":"settings-label","text":"Room Spell Casts per Fight","why":"Glossary name"},
+    {"file":"web-client/src/components/settings/spellFields.tsx","kind":"settings-label","text":"Main Spell Casts per Monster","why":"Glossary pair Opener / Main Spells"},
+    {"file":"web-client/src/components/TravelOverlay.tsx","kind":"header","text":"Nearby and For You","why":"Glossary name (Nearby and For You)"},
+    {"file":"web-client/src/layout/StatusLine.tsx","kind":"status-button","text":"Cancel Recording","why":"bare Cancel is ambiguous beside Save Path and Stop Path"}
+  ],
+  "titleCase": [
+  ],
+  "baseline": []
+}

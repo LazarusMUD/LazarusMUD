@@ -1,0 +1,414 @@
+/*
+ * SKIN · MODERN HUD — unit frames and a hotbar around the log. From mockup v2 (owner sign-off
+ * 2026-10-11). Visual properties only (client-ui-spec §5.2): no position, size, display,
+ * grid/flex or gaps on zones, frames or fixed regions.
+ */
+/* The :root[data-skin="hud"] tokens live in @lazarus/themes (src/hud.css), shared with the editor (O49). */
+
+[data-skin="hud"] .game-screen { background: radial-gradient(80% 60% at 50% 40%, #121a26 0%, var(--bg) 70%); font-size: 14px; }
+[data-skin="hud"] .game-screen button:focus-visible,
+[data-skin="hud"] .game-screen input:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+/* top bar */
+[data-skin="hud"] .topbar { background: #0d131bcc; border: 1px solid var(--border); border-radius: 8px; }
+[data-skin="hud"] .brand { font: 700 18px/1 var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+[data-skin="hud"] .loc { font: 700 18px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
+[data-skin="hud"] .tbtn { font: 600 13px/1 var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: var(--text-mute); background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; cursor: pointer; }
+[data-skin="hud"] .tbtn:hover,
+[data-skin="hud"] .tbtn[aria-expanded="true"] { color: var(--text); border-color: var(--border-strong); }
+[data-skin="hud"] .tbtn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+/* ux-themes-full-restyle H1 (canvas Modern-Game): the top bar's buttons use the canvas's mixed-case condensed face, and
+   Leave the Realm is the bar's one amber button. Count badges are round red pills with white numbers. */
+[data-skin="hud"] .topbar .tbtn { font: 600 15px/1 var(--font-display); letter-spacing: .03em; text-transform: none; }
+[data-skin="hud"] .tbtn.tb-leave { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+[data-skin="hud"] .tbtn.tb-leave:hover:not(:disabled) { background: #f5b65c; border-color: #f5b65c; color: var(--accent-text); }
+/* white on the HP red is 3.7:1; this deeper red carries the 11px number at 5.8:1 (AA) */
+[data-skin="hud"] .notices-count { border: 0; border-radius: 9px; background: #b8382c; color: #fff; font: 700 11px/18px var(--font-ui); min-width: 18px; }
+
+/* the Menu drop-down: a frosted sheet (backdrop-filter on this surface only, never on scrolling or per-tick elements);
+   the chosen row is amber */
+[data-skin="hud"] .game-menu > .settings.sv:has(> .gm-list) { padding: 6px; background: #111823f7; border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: 0 20px 40px #000c; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-skin="hud"] .game-menu > .settings.sv:has(> .gm-list) { background: #111823e0; -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-skin="hud"] .game-menu > .settings.sv:has(> .gm-list) { background: #111823f7; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+[data-skin="hud"] .gm-list .sv-row { font: 400 14px var(--font-ui); color: var(--text); border-radius: 6px; }
+[data-skin="hud"] .gm-list .sv-row .hint { color: var(--text-mute); font-size: 12px; opacity: 1; }
+[data-skin="hud"] .gm-list .sv-row span.sv-end { color: var(--text-mute); opacity: 1; }
+[data-skin="hud"] .gm-list .sv-row:hover:not(:disabled),
+[data-skin="hud"] .gm-list .sv-row:focus-visible { background: var(--accent); color: var(--accent-text); outline: none; }
+[data-skin="hud"] .gm-list .sv-row:is(:hover:not(:disabled), :focus-visible) :is(.hint, span.sv-end) { color: var(--accent-text); }
+[data-skin="hud"] .gm-list .gm-bank { color: var(--text-mute); }
+[data-skin="hud"] .gm-list .gm-ico { display: inline-block; vertical-align: -3px; margin-right: 10px; color: var(--text-mute); }  /* Modern-Game menu rows (ux-menu-row-icons) */
+[data-skin="hud"] .gm-list .sv-row:is(:hover:not(:disabled), :focus-visible) .gm-ico { color: var(--accent-text); }
+[data-skin="hud"] .gm-list .sv-row .hint { padding-left: 27px; }  /* under the label, past its icon */
+[data-skin="hud"] .gm-list .gm-sep { display: block; height: 1px; background: var(--border); margin: 5px 8px; }
+
+/* module frames: unit frames with clipped corners */
+[data-skin="hud"] .mod { background: #111823e6; border: 1px solid var(--border); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+[data-skin="hud"] :is(.mod-h, .chat-title .t, .chat-dhead .t) { font: 600 12px/1 var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--text-mute); }
+/* (the Chat window's title joins the panel titles: it was orange mixed case, style audit s634 item 12) */
+
+/* terminal and command line */
+[data-skin="hud"] .term { background: #070a0ee6; border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 20px 50px #000a; }
+[data-skin="hud"] .game-screen[data-combat="1"] .term { border-color: #7c2b24; box-shadow: 0 0 0 1px #e3574a33, inset 0 0 60px #e3574a14; }
+[data-skin="hud"] .cmd { background: #05080cf2; border: 1px solid var(--border-strong); border-radius: 8px; font: 400 14px var(--font-mono); }
+[data-skin="hud"] .cmd:focus-within { border-color: var(--accent); }
+[data-skin="hud"] .cmd input:focus-visible { outline: none; }
+[data-skin="hud"] .cmd .p { color: var(--accent); font-weight: 700; }
+[data-skin="hud"] .cmd input::placeholder { color: var(--text-mute); opacity: .7; }
+
+/* module internals */
+[data-skin="hud"] .sigil { border: 2px solid var(--accent); background: radial-gradient(circle at 50% 35%, #2a3240, #0b0f15); color: var(--accent); }
+[data-skin="hud"] .c-name { font: 600 18px var(--font-display); }
+[data-skin="hud"] .c-sub,
+[data-skin="hud"] .kv dt,
+[data-skin="hud"] .list i,
+[data-skin="hud"] .tgt-cond { color: var(--text-mute); font-style: normal; }
+[data-skin="hud"] .empty { color: var(--text-mute); font-style: normal; }
+/* The display font's own line height left Session 3px taller than its frame. */
+[data-skin="hud"] .kv { line-height: 1.5; }
+[data-skin="hud"] .bar-l { font: 600 12px/17px var(--font-display); letter-spacing: .04em; text-transform: none; color: var(--text-mute); }
+[data-skin="hud"] .bar-l b { color: var(--text); font-weight: 600; }
+[data-skin="hud"] .track { background: var(--hp-track); border: 1px solid #1d2a3b; border-radius: 3px; }
+[data-skin="hud"] .fill.hp { background: linear-gradient(180deg, var(--hp), #9c2a22); }
+[data-skin="hud"] .fill.pool { background: linear-gradient(180deg, var(--pool), #24548f); }
+[data-skin="hud"] .fill.xp { background: linear-gradient(90deg, #7a5bd6, var(--xp)); }
+[data-skin="hud"] .chip { font: 600 13px/1 var(--font-display); letter-spacing: .06em; text-transform: uppercase; color: var(--exit); border: 1px solid #2a5a44; background: #0d1f18; padding: 5px 9px; border-radius: 4px; }
+[data-skin="hud"] .chip:hover { border-color: var(--exit); }
+[data-skin="hud"] .npc { color: var(--npc); }
+[data-skin="hud"] .list .player { color: var(--text); }
+
+/* map: a round radar */
+[data-skin="hud"] .mapbox { --minimap-round: 1; border-radius: 50%; border: 2px solid var(--border-strong); background: radial-gradient(circle, #16263a 0%, #0b131d 75%); box-shadow: inset 0 0 20px #000; aspect-ratio: 1; height: 100%; width: auto; margin-inline: auto; }
+[data-skin="hud"] .mapbox svg { width: 80%; height: 80%; }
+[data-skin="hud"] .mapbox .panel-placeholder { color: var(--text-mute); font-size: 12px; text-align: center; }
+[data-skin="hud"] .minimap-edge { stroke: #3e5a7c; stroke-width: 1.6; }
+/* the round map clips its bottom corners: the zoom pair sits higher so a touch-size pair stays inside the circle */
+[data-skin="hud"] .mapbox { --zoom-bottom: 8%; }
+[data-skin="hud"] .mapbox .minimap-zoom .tbtn { color: var(--text); font-size: var(--zoom-glyph, 16px); }
+[data-skin="hud"] .minimap-edge-door { stroke-dasharray: 3 2; }
+[data-skin="hud"] .minimap-edge-locked { stroke: var(--danger); }
+[data-skin="hud"] .minimap-edge-hidden { stroke-dasharray: 1 2; opacity: .7; }
+[data-skin="hud"] .minimap-room { fill: #1c2d42; stroke: #4f7096; stroke-width: 1.2; }
+[data-skin="hud"] .minimap-room-current { fill: var(--accent); stroke: var(--accent); }
+[data-skin="hud"] .minimap-trail { stroke: var(--accent); }
+[data-skin="hud"] .minimap-edge-stub { opacity: .6; }
+[data-skin="hud"] .minimap-way { fill: #9fd3ff; }
+[data-skin="hud"] .mapbox { --north-top: 12%; --north-left: 22%; }
+[data-skin="hud"] .mapbox .minimap-north { color: var(--text-mute); background: #0d131bd9; border: 1px solid var(--border); border-radius: 4px; }
+[data-skin="hud"] .minimap-mark { fill: #9fd3ff; font: bold 8px monospace; pointer-events: none; }
+[data-skin="hud"] .minimap-room-current + .minimap-mark { fill: #1c2d42; }
+[data-skin="hud"] .minimap-edge-route { stroke: var(--accent); }
+[data-skin="hud"] .minimap-room-selected { stroke: #9fd3ff; }
+
+/* movement pad */
+/* unlit pad labels: #5b6b80 was 3.4:1 (style audit s749); #7a8aa0 is 5.3:1, still under the lit green */
+[data-skin="hud"] .pad button { font: 600 13px var(--font-display); letter-spacing: .06em; border: 1px solid var(--border); background: #0d141e; color: #7a8aa0; border-radius: 6px; }
+[data-skin="hud"] .pad button.ok { color: var(--ok); border-color: #2a5a44; background: #0d1f18; }
+[data-skin="hud"] .pad button:hover { border-color: var(--border-strong); }
+/* H2 (canvas Modern-Game): the hub is the map's you-are-here mark, an amber dot in a 26px ring, drawn by an ornament so
+   the cell keeps its size (the dot is text, hidden here) */
+[data-skin="hud"] .pad .hub { font-size: 0; border: 0; background: none; }
+[data-skin="hud"] .pad .hub::before { content: ""; box-sizing: border-box; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--border-strong); background: radial-gradient(circle, var(--accent) 0 4px, transparent 4.5px); pointer-events: none; }
+/* H2: the map's area name is a quiet tag, as in the canvas's Map header */
+[data-skin="hud"] .minimap-area { font: 500 12px/1.4 var(--font-ui); color: var(--text-mute); background: #0d131bd9; border: 1px solid var(--border); border-radius: 4px; }
+
+/* actions: a hotbar */
+[data-skin="hud"] .act { flex-direction: column; justify-content: center; gap: 4px; width: 70px; height: 50px; padding: 4px 0; font: 600 12px/1 var(--font-display); letter-spacing: .04em; color: var(--text); border: 1px solid var(--border); border-radius: 8px; background: linear-gradient(180deg, #15202e, #0d141e); }
+[data-skin="hud"] .act svg { width: 20px; height: 20px; color: #a9bdd6; }
+[data-skin="hud"] .act:hover { border-color: var(--border-strong); }
+[data-skin="hud"] .act[data-group="combat"] { border-color: #5a2520; background: linear-gradient(180deg, #2a1416, #150b0d); }
+[data-skin="hud"] .act[data-group="combat"] svg { color: #ff9b8f; }
+[data-skin="hud"] .act[data-group="stealth"] { border-color: #2c3f5c; background: linear-gradient(180deg, #16223a, #0c1220); }
+[data-skin="hud"] .act[data-group="stealth"] svg { color: #7aa7d9; }
+[data-skin="hud"] .act[data-group="loot"] { border-color: #6a5220; }
+[data-skin="hud"] .act[data-group="loot"] svg { color: var(--accent); }
+[data-skin="hud"] .act.hot { box-shadow: 0 0 0 1px var(--hp), 0 0 14px #e3574a66; }
+[data-skin="hud"] .gsep { background: var(--border); }
+
+/* overlays and settings */
+[data-skin="hud"] .term-overlay { background: #070a0ecc; }
+[data-skin="hud"] .term-overlay .card { background: #111823f2; color: var(--text); border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: 0 20px 40px #000c; font-family: var(--font-ui); }
+/* a phone's sheets fill the window: solid, so no game text shows through below a short list (owner pick, 2026-11-22) */
+@media (max-width: 640px) {
+  [data-skin="hud"] :is(.term-overlay .card, .stat-editor, .char-form) { background: var(--surface); }
+}
+[data-skin="hud"] .term-overlay .card p { margin: 0; }
+[data-skin="hud"] .term-overlay .card .error { color: var(--danger); }
+[data-skin="hud"] .settings { background: #111823f2; border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: 0 20px 40px #000c; color: var(--text); }
+[data-skin="hud"] .settings h4 { font-family: var(--font-display); color: var(--text-mute); }
+[data-skin="hud"] .settings .hint { color: var(--text-mute); }
+[data-skin="hud"] .settings input { accent-color: var(--accent); }
+[data-skin="hud"] .settings .opt { border-radius: 6px; }
+[data-skin="hud"] .settings .opt[aria-checked="true"] { border-color: var(--accent); color: var(--accent); }
+/* H3 Settings (canvas Modern-Settings): each group is a dark rounded box under a tracked caps title, rows split by a hairline,
+   an amber switch and a dark pop-up. */
+[data-skin="hud"] .settings.sv:not(:has(> .gm-list)) .sv-group:not(:has(> .gm-back)) > .sv-row:first-of-type { border-top-left-radius: 8px; border-top-right-radius: 8px; }
+[data-skin="hud"] .settings.sv:not(:has(> .gm-list)) .sv-group:not(:has(> .gm-back)) > .sv-row:last-child { border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
+[data-skin="hud"] .settings.sv:not(:has(> .gm-list)) .sv-group:not(:has(> .gm-back)) > .sv-row { background: #0d131b; border: 1px solid var(--border); border-radius: 0; padding: 8px 12px; }
+[data-skin="hud"] .settings.sv:not(:has(> .gm-list)) .sv-group:not(:has(> .gm-back)) { gap: 0; }
+[data-skin="hud"] .settings.sv:not(:has(> .gm-list)) .sv-group:not(:has(> .gm-back)) > h4 { margin-bottom: 6px; }
+[data-skin="hud"] .settings.sv:not(:has(> .gm-list)) .sv-group:not(:has(> .gm-back)) > .sv-row + .sv-row { border-top: 0; box-shadow: inset 0 1px 0 var(--border); }
+[data-skin="hud"] .settings.sv:not(:has(> .gm-list)) .sv-group:not(:has(> .gm-back)) > .sv-row:not(:first-of-type) { border-top-width: 0; }
+[data-skin="hud"] .settings.sv .sv-group > h4 { font: 600 12px/1 var(--font-display); letter-spacing: .14em; text-transform: uppercase; opacity: 1; }
+[data-skin="hud"] .settings.sv .sv-row .sv-label { font-size: 15px; }
+[data-skin="hud"] .settings.sv .sv-row .hint { font-size: 13px; opacity: 1; }
+[data-skin="hud"] .settings.sv .sv-row span.sv-end { color: var(--text-mute); opacity: 1; }
+[data-skin="hud"] .settings.sv:not(:has(> .gm-list)) .sv-row:is(button, label):hover { background-color: #15202e; }
+/* ux-focus-indicator-gaps: the grouped-row fill above beats the base focus tint, so a focused row needs its own ring */
+[data-skin="hud"] .settings.sv:not(:has(> .gm-list)) .sv-row:is(button):focus-visible { background-color: #15202e; outline: 2px solid var(--focus); outline-offset: -2px; }
+[data-skin="hud"] .settings.sv .sv-foot { color: var(--text-mute); }
+[data-skin="hud"] .settings-overlay > .settings.sv { background: #111823f7; }  /* Modern-Settings: opaque window over the dim backdrop */
+[data-skin="hud"] .sv-dlg-head { background: #111823; border-radius: 10px 10px 0 0; }
+[data-skin="hud"] .sv-dlg-head h2 { font: 700 22px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--text); }
+[data-skin="hud"] .sv-dlg-head .tbtn.primary { height: 32px; padding: 0 18px; font: 600 15px/1 var(--font-display); letter-spacing: .04em; text-transform: none; border-radius: 8px; }
+[data-skin="hud"] .sv-dlg-head .tbtn.primary:hover { background: #f5b65c; border-color: #f5b65c; }
+[data-skin="hud"] .settings-overlay .sv-foot { font-size: 13px; }
+[data-skin="hud"] .settings.sv .sv-row select.sv-end { appearance: none; font: 500 14px/1 var(--font-ui); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 28px 6px 10px; max-width: 170px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath d='M7 9l5-5 5 5M7 15l5 5 5-5' fill='none' stroke='%238193aa' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 9px center / 12px no-repeat, var(--surface-2); }
+[data-skin="hud"] .settings.sv .sv-icon { border-radius: 8px; }
+[data-skin="hud"] .settings.sv .sv-icon[aria-checked="true"] { border-color: transparent; outline: 2px solid var(--accent); outline-offset: 2px; }
+/* switches: the real checkbox keeps focus, keyboard and its checked state; only its face is drawn. Forced colours and high
+   contrast get the native box back. */
+[data-skin="hud"] .settings.sv .sv-row input[type="checkbox"].sv-end { appearance: none; width: 44px; height: 26px; border: 0; border-radius: 13px; cursor: pointer;
+  background: radial-gradient(circle at 13px 13px, #c4ccd6 0 10px, transparent 10.5px), #26303d; }
+[data-skin="hud"] .settings.sv .sv-row input[type="checkbox"].sv-end:checked { background: radial-gradient(circle at 31px 13px, #fff 0 10px, transparent 10.5px), var(--accent); }
+[data-skin="hud"] .settings.sv .sv-row input[type="checkbox"].sv-end:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (forced-colors: active), (prefers-contrast: more) {
+  [data-skin="hud"] .settings.sv .sv-row input[type="checkbox"].sv-end { appearance: auto; width: 16px; height: 16px; border-radius: 0; background: none; }
+}
+
+/* ux-themes-full-restyle H4 Travel (canvas Modern-Travel): an uppercase condensed title, a square close, a dark search
+   field with a magnifier, the tabs as one segmented control (the chosen tab amber), mixed-case condensed buttons, rounded
+   amber check boxes on the real checkbox, plain muted group heads with a bare count, boxed lists with rule lines, and an
+   amber edge on the row under the pointer or focus. The canvas's separate Automation… button, its danger pips and its
+   two-line steps are not skin work (handoff-ux "Canvas items the build lacks"). */
+[data-skin="hud"] .travel .travel-head > p { font: 700 22px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
+[data-skin="hud"] .travel .tbtn { font: 600 15px/1 var(--font-display); letter-spacing: .03em; text-transform: none; color: var(--text); }
+[data-skin="hud"] .travel .tbtn:hover:not(:disabled) { border-color: var(--border-strong); background: #172233; }
+[data-skin="hud"] .travel .tbtn.primary { color: var(--accent-text); }
+[data-skin="hud"] .travel .tbtn.primary:hover:not(:disabled) { background: #f5b65c; border-color: #f5b65c; }
+[data-skin="hud"] .travel .travel-search { background: #05080c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='%238193aa' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6'/%3E%3Cpath d='M20 20l-4.5-4.5'/%3E%3C/svg%3E") no-repeat 12px 50%;
+  border: 1px solid var(--border-strong); border-radius: 8px; padding: 9px 12px 9px 38px; font: 400 14px var(--font-ui); color: var(--text); }
+[data-skin="hud"] .travel .travel-search::placeholder { color: var(--text-mute); opacity: 1; }
+[data-skin="hud"] .travel .travel-search:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--border-strong); }
+/* the segments share one dark track: the chosen one is amber, inset by the track's own colour */
+[data-skin="hud"] .travel .travel-tabs { gap: 0; }
+[data-skin="hud"] .travel .travel-tabs > .tbtn { background: #05080c; color: var(--text-mute); border: 1px solid var(--border); border-radius: 0; margin-left: -1px; padding: 8px 18px; }
+[data-skin="hud"] .travel .travel-tabs > .tbtn:first-child { margin-left: 0; border-radius: 8px 0 0 8px; }
+[data-skin="hud"] .travel .travel-tabs > .tbtn:last-child { border-radius: 0 8px 8px 0; }
+[data-skin="hud"] .travel .travel-tabs > .tbtn:hover:not(:disabled) { background: #05080c; color: var(--text); border-color: var(--border); }
+[data-skin="hud"] .travel .travel-tabs > .tbtn.primary,
+[data-skin="hud"] .travel .travel-tabs > .tbtn.primary:hover:not(:disabled) { background: var(--accent); color: var(--accent-text); border-color: var(--border); box-shadow: inset 0 0 0 2px #05080c; border-radius: 8px; }
+/* a phone wraps the four tabs: a joined strip would break mid-row, so each is its own rounded key */
+@media (max-width: 640px) {
+  [data-skin="hud"] .travel .travel-tabs { gap: 6px; }
+  [data-skin="hud"] .travel .travel-tabs > .tbtn { margin-left: 0; border-radius: 8px; }
+}
+[data-skin="hud"] .travel-check { font-size: 14px; color: var(--text); }
+[data-skin="hud"] .travel-check input[type="checkbox"] { appearance: none; width: 18px; height: 18px; margin: 0; border: 1px solid var(--border-strong); border-radius: 5px; background: #05080c; cursor: pointer; }
+[data-skin="hud"] .travel-check input[type="checkbox"]:checked { border-color: var(--accent); background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231a1004' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") no-repeat center; }
+[data-skin="hud"] .travel-check input[type="checkbox"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (forced-colors: active), (prefers-contrast: more) {
+  [data-skin="hud"] .travel-check input[type="checkbox"] { appearance: auto; width: 16px; height: 16px; border-radius: 0; background: none; }
+}
+[data-skin="hud"] .travel-body h4 { background: none; border-bottom: 0; padding: 0 0 0 6px; margin: 20px 0 8px; }
+/* the muted ink is 4.49:1 on the card at this size; a step lighter clears AA */
+[data-skin="hud"] .travel-group { font: 600 12px/1 var(--font-display); letter-spacing: .14em; color: #8d9eb4; }
+[data-skin="hud"] .travel-group .label { flex: none; }
+[data-skin="hud"] .travel-group .count { border: 0; padding: 0; font: 600 12px/1 var(--font-display); letter-spacing: .04em; color: inherit; opacity: 1; }
+[data-skin="hud"] .travel-list { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; gap: 0; }
+[data-skin="hud"] .travel-list > li + li { border-top: 1px solid var(--border); }
+[data-skin="hud"] .travel-row { border: 0; padding: 11px 14px; }
+[data-skin="hud"] .travel-row:is(:hover, :focus-visible) { border-color: transparent; }
+[data-skin="hud"] .travel-row .name { font: 600 17px/1.15 var(--font-display); letter-spacing: .02em; }
+[data-skin="hud"] .travel-row .ico { color: var(--accent); }
+[data-skin="hud"] .travel-row .lvl { font: 600 14px var(--font-display); letter-spacing: .02em; color: var(--accent); }
+[data-skin="hud"] .travel-row :is(.area, .mons, .yield) { color: var(--text-mute); opacity: 1; font-size: 13px; }
+[data-skin="hud"] .travel-row :is(.steps, .no-route) { font: 600 15px var(--font-display); letter-spacing: .02em; opacity: 1; }
+[data-skin="hud"] .travel-row .steps small { font: 400 12px var(--font-ui); letter-spacing: 0; color: var(--text-mute); }  /* Modern-Travel: "60-step lap" under the walk */
+[data-skin="hud"] .travel-pin { border: 0; color: var(--text-mute); opacity: 1; }
+[data-skin="hud"] .travel-pin:is(:hover, :focus-visible) { border-color: transparent; color: var(--text); }
+[data-skin="hud"] .travel-pin.on { color: var(--accent); }
+[data-skin="hud"] .travel-list > li:is(:hover, :focus-within) { background: #172233; box-shadow: inset 3px 0 0 var(--accent); }
+[data-skin="hud"] .travel-list > li :is(.travel-row, .travel-pin):focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; }
+[data-skin="hud"] .travel .hint { color: var(--text-mute); opacity: 1; }
+
+/* H5 Loop Confirm (canvas Modern-LoopConfirm): the loop's name big and uppercase with no band, a muted plain meta line, the
+   steps as cut-corner tiles (the laps figure amber), muted uppercase section heads, plum monster chips, the plan as a boxed
+   list with rules, a round radar map, a glowing amber Start. */
+[data-skin="hud"] .travel-confirm h3 { background: none; border-bottom: 0; padding: 4px 8px; font: 700 30px/1.05 var(--font-display); letter-spacing: .06em; text-transform: uppercase; }
+/* focus lands on the heading when the confirmation opens: the ring sits inside, where the scroller does not clip it */
+[data-skin="hud"] .travel-confirm h3:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 6px; }
+[data-skin="hud"] .travel-confirm .meta { margin: -4px 0 0; padding: 0 8px; font: 400 14px var(--font-ui); letter-spacing: normal; text-transform: none; color: var(--text-mute); }
+[data-skin="hud"] .confirm-tiles li { background: var(--surface-2); border: 1px solid var(--border); border-radius: 0; box-shadow: none; padding: 12px 16px;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+[data-skin="hud"] .confirm-tiles b { font: 700 26px/1.1 var(--font-display); }
+[data-skin="hud"] .confirm-tiles .laps b { color: var(--accent); }
+@media (max-width: 640px) { [data-skin="hud"] .confirm-tiles li { padding: 10px; } [data-skin="hud"] .confirm-tiles b { font-size: 20px; } [data-skin="hud"] .loop-map .loop-map-box { width: 240px; } }
+[data-skin="hud"] .travel-confirm section h4 { font: 600 12px/1 var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: #8d9eb4; margin: 0 0 10px 2px; }
+[data-skin="hud"] .confirm-chips li { border: 1px solid #5a3654; border-radius: 4px; background: #1f1220; font: 600 14px var(--font-display); letter-spacing: .03em; }
+[data-skin="hud"] .confirm-otw li::before { background: var(--accent); border-radius: 50%; }
+[data-skin="hud"] .confirm-plays .settings-list { background: var(--surface-2); border-radius: 8px; }
+[data-skin="hud"] .loop-map { justify-items: center;
+  --loop-map-bg: radial-gradient(circle, #16263a 0%, #0b131d 75%); --loop-map-edge: #3a5272; --loop-map-lap: #f0a43a; --loop-map-walk: #4f7096;
+  --loop-map-room: #1c2d42; --loop-map-room-edge: #4f7096; --loop-map-start: #f0a43a; --loop-map-me: #9fd3ff; --loop-map-tag-bg: transparent;
+  --loop-map-tag: var(--text-mute); --loop-map-me-turn: 0deg; }
+[data-skin="hud"] .loop-map-box { width: min(320px, 100%); height: auto; aspect-ratio: 1; border-width: 2px; border-radius: 50%; box-shadow: inset 0 0 30px #000; }
+[data-skin="hud"] .loop-map-me { rx: 50%; }
+[data-skin="hud"] .loop-map-area { top: 22px; font: 600 12px var(--font-display); letter-spacing: .14em; text-transform: uppercase; }
+[data-skin="hud"] .loop-map-legend .key-me { border-radius: 50%; }
+[data-skin="hud"] .travel-confirm .loop-why { border-top: 1px solid var(--border); }
+[data-skin="hud"] .settings-list > div { border-bottom: 1px solid var(--border); padding: 4px 0 6px; }
+[data-skin="hud"] .settings-list > div:last-child { border-bottom: 0; }
+[data-skin="hud"] .settings-list dt { opacity: 1; color: var(--text-mute); font: 400 14px var(--font-ui); }
+[data-skin="hud"] .settings-list dd { font-weight: 500; font-size: 14px; }
+[data-skin="hud"] .travel-confirm .card-btns .tbtn.primary { padding: 11px 24px; font: 700 17px/1 var(--font-display); letter-spacing: .06em; border-radius: 8px; box-shadow: 0 0 18px #f0a43a40; }
+
+/* H5 Automation (canvas Modern-Automation): an uppercase condensed title, Start From as squared chips (the chosen one amber),
+   each section a dark rounded box whose head goes navy with an amber edge and title when open, muted condensed group heads,
+   dark fields in the mono face, a dark select with chevrons, red-yellow-green gradient zones on a rounded rail and dark
+   rounded thumbs. The canvas's sidebar is layout: the build keeps its stacked sections. */
+[data-skin="hud"] .card.automation-settings > p:first-child { font: 700 22px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
+[data-skin="hud"] .card.automation-settings .hint,
+[data-skin="hud"] .automation-settings :is(small, .settings-note, .settings-hidden, .settings-group-sum, .settings-presets-state, .marker-legend) { color: var(--text-mute); opacity: 1; }
+[data-skin="hud"] .automation-settings .tbtn { font: 600 15px/1 var(--font-display); letter-spacing: .03em; text-transform: none; color: var(--text); }
+[data-skin="hud"] .automation-settings .tbtn.primary { color: var(--accent-text); border-radius: 8px; padding-inline: 18px; }
+[data-skin="hud"] .settings-presets { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; }
+[data-skin="hud"] .settings-presets-label { font: 600 12px/1 var(--font-display); letter-spacing: .14em; color: #8d9eb4; opacity: 1; }
+[data-skin="hud"] .settings-chip { border: 1px solid var(--border); border-radius: 6px; background: #05080c; color: var(--text); font: 600 15px/1 var(--font-display); letter-spacing: .03em; padding: 7px 12px; }
+[data-skin="hud"] .settings-chip:hover { border-color: var(--border-strong); background: #172233; }
+[data-skin="hud"] .settings-chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); box-shadow: none; font-weight: 600; }
+[data-skin="hud"] .settings-chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+[data-skin="hud"] .settings-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; }
+[data-skin="hud"] .settings-card[data-open="1"] { border-color: var(--border-strong); }
+[data-skin="hud"] .settings-card-title { font: 600 17px/1.1 var(--font-display); letter-spacing: .03em; }
+[data-skin="hud"] .settings-card-sum { color: var(--text-mute); opacity: 1; font-size: 13px; }
+[data-skin="hud"] .settings-card-chev { color: var(--text-mute); }
+[data-skin="hud"] .settings-card-head:hover { background: #121b28; }
+[data-skin="hud"] .settings-card[data-open="1"] .settings-card-head { background: #172233; box-shadow: inset 3px 0 0 var(--accent); border-bottom: 1px solid var(--border); }
+[data-skin="hud"] .settings-card[data-open="1"] .settings-card-title { color: var(--accent); }
+[data-skin="hud"] .settings-card-head:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+[data-skin="hud"] .settings-card-body h5,
+[data-skin="hud"] .settings-group h5 { font: 600 12px/1 var(--font-display); letter-spacing: .14em; color: #8d9eb4; }
+[data-skin="hud"] .settings-group { border-top: 1px solid var(--border); }
+[data-skin="hud"] .automation-settings :is(label, label.travel-check) { font-size: 14px; }
+[data-skin="hud"] .automation-settings :is(input:not([type="checkbox"]):not([type="radio"]), select) { background: #05080c; color: var(--text); border: 1px solid var(--border); border-radius: 6px; font: 400 14px var(--font-mono); padding: 6px 10px; }
+[data-skin="hud"] .automation-settings select:not([multiple]):not([size]) { appearance: none; padding-right: 28px; font-family: var(--font-display); font-weight: 600; font-size: 15px; letter-spacing: .03em;
+  background: #0d131b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238193aa' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9l5-5 5 5M7 15l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center; }
+[data-skin="hud"] .automation-settings :is(input, select):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+[data-skin="hud"] .automation-settings :is(.attack-spells, .party-fields) { border: 1px solid var(--border); border-radius: 8px; }
+[data-skin="hud"] .settings-sub { font-family: var(--font-display); letter-spacing: .06em; }
+[data-skin="hud"] .automation-settings .party-fields legend { color: #8d9eb4; opacity: 1; }
+[data-skin="hud"] .marker-rail { border-radius: 5px; border-color: #1d2a3b; background: #05070a; }
+[data-skin="hud"] .zone-run { background: linear-gradient(180deg, #e3574a, #9c2a22); opacity: 1; border-radius: 5px 0 0 5px; }
+[data-skin="hud"] .zone-rest { background: linear-gradient(180deg, #f2d24b, #a08420); opacity: 1; }
+[data-skin="hud"] .zone-pool { background: linear-gradient(180deg, #4d8fe0, #2a5a96); opacity: 1; }
+[data-skin="hud"] .marker-thumb { border-radius: 6px; background: #0a0d12; font: 600 13px/22px var(--font-display); letter-spacing: .04em; box-shadow: 0 2px 6px #000b; }
+[data-skin="hud"] .marker-legend i { border-radius: 50%; }
+
+/* H6 other dialogs (no canvas page of their own: the same parts as Travel and Automation on every overlay card): uppercase
+   condensed titles, mixed-case condensed buttons, dark fields, muted notes, amber switches in the Controls and Actions
+   editors. A disabled button is a dark key with muted words: the shared half opacity left "Send request" at 2.90:1. */
+[data-skin="hud"] .term-overlay .card:is(.bugreport, .controls:not(.automation-settings)) > p:first-child,
+[data-skin="hud"] .characters-head h2 { font: 700 22px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--text); }
+[data-skin="hud"] .term-overlay .card .tbtn { font: 600 15px/1 var(--font-display); letter-spacing: .03em; text-transform: none; color: var(--text); }
+[data-skin="hud"] .term-overlay .card .tbtn:hover:not(:disabled) { border-color: var(--border-strong); background: #172233; }
+[data-skin="hud"] .term-overlay .card .tbtn.primary { color: var(--accent-text); border-radius: 8px; padding-inline: 18px; }
+[data-skin="hud"] .term-overlay .card .tbtn.primary:hover:not(:disabled) { background: #f5b65c; border-color: #f5b65c; }
+[data-skin="hud"] .term-overlay .card .tbtn.tbtn:disabled { opacity: 1; background: var(--surface-2); border: 1px dashed var(--border-strong); color: var(--text-mute); box-shadow: none; }
+/* Travel and Automation style their own fields (H4/H5: the magnifier, the chevrons, the mono face) */
+[data-skin="hud"] .term-overlay .card:not(.travel, .automation-settings) :is(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select) { background: #05080c; color: var(--text); border: 1px solid var(--border-strong); border-radius: 8px; font: 400 14px var(--font-ui); }
+[data-skin="hud"] .term-overlay .card :is(textarea, input)::placeholder { color: var(--text-mute); opacity: 1; }
+[data-skin="hud"] .term-overlay .card :is(button, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+[data-skin="hud"] .term-overlay .card .hint,
+[data-skin="hud"] .term-overlay .card :is(.characters-cap, .lobby-slot-note) { color: var(--text-mute); opacity: 1; }
+[data-skin="hud"] .characters-row { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; }
+[data-skin="hud"] .characters-row :is(.characters-detail, .characters-status) { color: var(--text-mute); opacity: 1; }
+[data-skin="hud"] .controls .rows h4 { font: 600 12px/1 var(--font-display); letter-spacing: .14em; color: #8d9eb4; }
+[data-skin="hud"] .controls th { font: 600 12px/1 var(--font-display); letter-spacing: .14em; color: #8d9eb4; }
+[data-skin="hud"] .controls .sw i { border: 0; background: #26303d; }
+[data-skin="hud"] .controls .sw i::after { background: #c4ccd6; opacity: 1; }
+[data-skin="hud"] .controls .sw input:checked + i { background: var(--accent); }
+[data-skin="hud"] .controls .sw input:checked + i::after { background: #fff; }
+[data-skin="hud"] .controls .sw input:focus-visible + i { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (forced-colors: active), (prefers-contrast: more) {
+  [data-skin="hud"] .controls .sw i { border: 1px solid CanvasText; background: none; }
+}
+
+/* H6 phone menu: the same frosted sheet as the desktop Menu (backdrop-filter on this surface only); its top buttons read like
+   the bar's, not the muted defaults */
+[data-skin="hud"] .ph .ph-menu-panel { padding: 8px; background: #111823f7; border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: 0 20px 40px #000c; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-skin="hud"] .ph .ph-menu-panel { background: #111823e0; -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-skin="hud"] .ph .ph-menu-panel { background: #111823f7; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+[data-skin="hud"] .ph .ph-menu-panel .tbtn:not(.tb-leave) { font: 600 15px/1 var(--font-display); letter-spacing: .03em; text-transform: none; color: var(--text); background: #0d131bcc; border-radius: 8px; }
+[data-skin="hud"] .ph .ph-menu-panel .tbtn.tb-leave { border-radius: 8px; }
+[data-skin="hud"] .ph .ph-menu-panel :is(.gm-list, .gm-tail) { border-top-color: var(--border); }
+[data-skin="hud"] .ph .ph-menu-panel .gm-list .sv-row { font-size: 15px; }
+
+/* Stream Tap */
+[data-skin="hud"] .debug-panel-clear { font: 600 11px var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--text-mute); background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; cursor: pointer; }
+[data-skin="hud"] .debug-panel-count { color: var(--text-mute); }
+
+/* scrollbars on every screen (client-themed-controls, owner s362) */
+[data-skin="hud"] * { scrollbar-color: var(--border-strong) transparent; }
+
+/* screens outside the game (login, wizard, stat editor, character form; client-ui-spec §5.5.6) */
+[data-skin="hud"] :is(.auth-page, .connection-status, .creation-wizard) { background: radial-gradient(80% 60% at 50% 40%, #121a26 0%, var(--bg) 70%); }
+[data-skin="hud"] :is(.auth-card, .stat-editor, .char-form) { background: #111823f2; border-radius: 10px; box-shadow: 0 20px 50px #000a; }
+[data-skin="hud"] :is(.race-card, .class-card, .race-detail, .class-detail) { background: #111823e6; border-radius: 0; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+/* ux-focus-indicator-gaps: the cut corners (clip-path) clip the card's outer focus outline, so the ring sits inside, on the
+   pick button's stretched ::after, above the band. A selected card is already amber, so its ring is light. */
+[data-skin="hud"] :is(.race-card, .class-card):has(.wz-card-pick:focus-visible) { outline: none; }
+[data-skin="hud"] .wz-card-pick:focus-visible::after { box-shadow: inset 0 0 0 2px var(--focus); }
+[data-skin="hud"] .wz-card.selected .wz-card-pick:focus-visible::after { box-shadow: inset 0 0 0 2px var(--text), inset 0 0 0 4px var(--bg); }
+[data-skin="hud"] :is(.auth-card h1, .creation-wizard-header h1) { font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+[data-skin="hud"] :is(.stat-editor-header h2, .char-form-header h2, .creation-step-content h2) { font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+[data-skin="hud"] .btn { border-radius: 8px; font: 600 1em var(--font-display); letter-spacing: .1em; text-transform: uppercase; }
+[data-skin="hud"] .auth-mode-btn { font: 600 .93em var(--font-display); letter-spacing: .1em; text-transform: uppercase; }
+[data-skin="hud"] :is(.form-field input, .stat-editor-field input, .stat-editor-field select) { border-radius: 6px; }
+
+/* layout editor (mockup v2) */
+[data-skin="hud"] .editbar { background: #1d1608; border: 1px solid var(--accent); border-radius: 8px; font: 500 13px var(--font-ui); color: var(--text); }
+[data-skin="hud"] .dchip { font: 600 12px/1 var(--font-display); letter-spacing: .06em; text-transform: uppercase; padding: 6px 9px; border: 1px dashed var(--border-strong); background: none; color: var(--text); border-radius: 4px; cursor: pointer; white-space: nowrap; }
+[data-skin="hud"] .mod.lifted { border-color: var(--accent); }
+[data-skin="hud"] .panel-tabs { --tabs-bg: #111823; }
+/* Automation, wider than a phone (ux-automation-sidebar; canvas Modern-Automation): an uppercase title over the
+   character line, dark secondary keys with a chevron, the selected section on a band with an accent edge */
+[data-skin="hud"] .automation-head h2 { font: 700 22px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
+[data-skin="hud"] .automation-settings .tbtn.settings-menu-btn { height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); }
+[data-skin="hud"] .automation-settings .tbtn.settings-menu-btn:hover { border-color: var(--border-strong); background: #172233; }
+[data-skin="hud"] .settings-menu-btn svg { color: var(--text-mute); }
+[data-skin="hud"] .settings-menu-list { background: #111823; border-color: var(--border-strong); border-radius: 10px; }
+[data-skin="hud"] .settings-menu-item { font: 600 15px/1.1 var(--font-display); letter-spacing: .03em; }
+[data-skin="hud"] .settings-menu-item:is(:hover, :focus-visible) { background: #172233; }
+[data-skin="hud"] .settings-menu-tick { color: var(--accent); }
+[data-skin="hud"] .settings-nav-item:hover { background: #121b28; }
+[data-skin="hud"] .settings-nav-item[aria-current="true"] { background: #172233; box-shadow: inset 3px 0 0 var(--accent); }
+[data-skin="hud"] .settings-nav-title { font: 600 16px/1.1 var(--font-display); letter-spacing: .03em; }
+[data-skin="hud"] .settings-nav-item:not([aria-current="true"]) .settings-nav-title { color: var(--text); }
+[data-skin="hud"] .settings-nav .settings-link { color: var(--accent); text-decoration: none; font-weight: 400; }
+[data-skin="hud"] .settings-pane-group h3 { color: #8d9eb4; }
+[data-skin="hud"] .settings-pane-box { background: #0d131b; }
+/* top-bar text buttons (ux-hud-topbar-text-buttons; canvas Modern-Game): the On/Off tag on Auto-Combat */
+[data-skin="hud"] .tb-tag { font: 600 11px/1 var(--font-display); color: var(--text-mute); border-color: var(--border); }
+[data-skin="hud"] .tbtn.primary .tb-tag { color: inherit; border-color: currentColor; }
+/* ux-hud-primary-focus-ring: an amber ring vanishes on an amber button, so amber-filled controls take a light ring
+   with a dark gap (light ring on the dark ground about 16:1). The second selector outranks the overlay card's ring. */
+[data-skin="hud"] :is(.tbtn.primary, .tbtn.tb-leave, .btn:not(.btn-secondary), .settings-chip[aria-pressed="true"]):focus-visible,
+[data-skin="hud"] .term-overlay .card :is(.tbtn.primary, .tbtn.tb-leave, .btn:not(.btn-secondary)):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* the terminal's Scroll to Bottom chevron: a clipped-corner unit frame */
+[data-skin="hud"] .term-latest { border-radius: 0; background: color-mix(in srgb, var(--surface) 90%, transparent); box-shadow: none;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+
+/* P28g status line (the mock's HUD look): condensed caps keys, 26 px */
+[data-skin="hud"] .status-line .sl-btn { font: 600 12px/1 var(--font-display); letter-spacing: .06em; border-radius: 5px; border-color: var(--border-strong); color: var(--text); }
+[data-skin="hud"] .status-line .sl-btn.primary { color: var(--accent-text); }

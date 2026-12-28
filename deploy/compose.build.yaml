@@ -1,0 +1,12 @@
+# Dev checkouts (and the owner's Mac beta): build the engine image from this checkout instead of loading a release's image
+# file. Use it with compose.yaml: COMPOSE_FILE=compose.yaml:compose.build.yaml, or -f compose.yaml -f compose.build.yaml.
+# The edge runs from the same image (C4): both name the build, so either service's `up` finds the image built.
+services:
+  engine:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.engine
+  edge:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.engine

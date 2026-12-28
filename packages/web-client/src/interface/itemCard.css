@@ -1,0 +1,7 @@
+/* SYS-platform-beta/vellum-item-description-popover: an item's name as its own target, and its card (the key card's look, every
+   skin: actionBars.css .lz-card, skins/vellum/popovers.css). Steady: no fade or slide (noFlashing.test.ts). */
+.lz-item-name { display: inline; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: default; }
+.lz-item-name:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lz-item-card { z-index: 60; }
+.lz-item-card .lz-card { max-width: min(340px, calc(100vw - 16px)); }
+.lz-item-card .lz-card-row dd { white-space: pre-line; }

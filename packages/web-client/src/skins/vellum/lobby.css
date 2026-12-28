@@ -1,0 +1,56 @@
+/*
+ * The Lazarus lobby in the book's look (U s805; owner: "a vellum lobby makes a lot of sense"). An account on Lazarus opens the
+ * lobby with <html data-skin="vellum"> (VellumProvider useLobbyBook), so the tokens and the auth-card frames of surfaces.css apply;
+ * this file adds the lobby's own pieces in the book's language (Grenze titles, Vollkorn bands on the well, paper rows, stamps).
+ * Visual properties only; Original accounts never match these selectors.
+ */
+
+/* heads: the book's section heads (Grenze in the head ink) */
+[data-skin="vellum"] :is(.lobby-pane-title, .lobby-hub-sub) { font: 600 1.1em/1.2 var(--vl-lab); letter-spacing: .3px; color: var(--vl-head); }
+[data-skin="vellum"] .lobby-hub-count b { font: 600 1.6em/1 var(--vl-lab); color: var(--vl-head); }
+
+/* the character rows: paper cards on the rule; an empty slot is its dashed outline on the page */
+[data-skin="vellum"] .lobby-slot { background: var(--vl-card); border-color: var(--rule); border-radius: 3px; box-shadow: inset 0 0 0 3px var(--vl-card), inset 0 0 0 4px color-mix(in srgb, var(--rule) 45%, transparent); }
+[data-skin="vellum"] .lobby-hub-row.lobby-slot-empty { background: none; box-shadow: none; border-color: var(--rule); }
+[data-skin="vellum"] .lobby-hub-l1 strong { font-family: var(--vl-lab); font-weight: 600; letter-spacing: .2px; }
+[data-skin="vellum"] .lobby-hub-standing { color: var(--vl-head); }
+
+/* the Realm lists' tabs: the book's top tabs (vellum.css .vl-ttab): the open one filled, on a head rule */
+[data-skin="vellum"] .lobby-hub-tabs { border-bottom: 2px solid var(--vl-head); gap: 3px; }
+[data-skin="vellum"] .lobby-hub-tab { font: 600 .95em/1.15 var(--vl-lab); letter-spacing: .2px; color: var(--ink); background: var(--vl-well); border: 1px solid var(--rule); border-bottom: 0; border-radius: 6px 6px 0 0; }
+[data-skin="vellum"] .lobby-hub-tab:hover { background: var(--vl-hover); }
+[data-skin="vellum"] .lobby-hub-tab[aria-selected="true"] { color: var(--vl-fill-ink); background: var(--vl-fill); border-color: var(--vl-fill); margin-bottom: 0; }
+
+/* the lists: heads in the book's type, rules in its ink */
+[data-skin="vellum"] .lobby-hub-table th { font: 600 .85em/1.2 var(--vl-lab); letter-spacing: .3px; color: var(--ink2); background: var(--surface); border-bottom: 1px solid var(--vl-head); }
+[data-skin="vellum"] .lobby-hub-table td { border-color: color-mix(in srgb, var(--rule) 60%, transparent); }
+[data-skin="vellum"] .lobby-hub-chip { font-family: var(--vl-text); color: var(--ink2); border-color: var(--rule); background: none; }
+[data-skin="vellum"] .lobby-hub-empty { border-color: var(--rule); color: var(--ink2); font-style: italic; }
+[data-skin="vellum"] .lobby-hub-empty svg { color: var(--vl-head); }
+[data-skin="vellum"] .lobby-hub-error { color: var(--danger); }
+
+/* the phone's bar (Characters, The Realm, Menu): the book's phone tab row (vellum.css .vlp-tabs) */
+[data-skin="vellum"] .lobby-bar { background: var(--vl-well); border-top: 2px solid var(--vl-head); box-shadow: 0 -2px 8px color-mix(in srgb, var(--ink) 18%, transparent); }
+[data-skin="vellum"] .lobby-bar button { font: 600 .85em/1.1 var(--vl-lab); letter-spacing: .2px; color: var(--ink2); border-radius: 3px; }
+[data-skin="vellum"] .lobby-bar button[aria-pressed="true"] { color: var(--vl-fill-ink); background: var(--vl-fill); }
+[data-skin="vellum"] .lobby-bar-count { font-family: var(--vl-lab); color: var(--vl-fill-ink); background: var(--vl-head); }
+[data-skin="vellum"] .lobby-bar button[aria-pressed="true"] .lobby-bar-count { color: var(--vl-fill); background: var(--vl-fill-ink); }
+
+/* the recovery code: a dialog on the page ground (surfaces.css .auth-card) with the code on the well, in the book's mono */
+[data-skin="vellum"] .recovery-card { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); border-radius: 3px; box-shadow: var(--vl-shadow); }
+[data-skin="vellum"] .recovery-card h2 { font: 600 1.35em/1.2 var(--vl-lab); color: var(--vl-head); }
+[data-skin="vellum"] .recovery-code { font-family: var(--vl-mono); background: var(--vl-well); border: 1px solid var(--rule); color: var(--ink); }
+[data-skin="vellum"] .recovery-notice { background: var(--vl-scrim); }
+
+/* the open pane's menu button (Help, Account, Message Sysop…): filled, as the book's open tab */
+[data-skin="vellum"] .lobby-menu .btn[aria-pressed="true"] { color: var(--vl-fill-ink); background: var(--vl-fill); border-color: var(--vl-fill); }
+
+/* words the lobby draws in the accent: the book's head ink (the same vermilion on paper; the darkened pages' chalk blue, where the
+   accent is a button fill too dark to read as text) */
+[data-skin="vellum"] .auth-page :is(.auth-footnote a, .info-card a, .info-card h2, .link-btn, .lobby-ok, .server-rates-event, .help-header h1, .help-topic-name, .help-link, .help-tag-game) { color: var(--vl-head); }
+[data-skin="vellum"] .auth-page .help-header h1 { font-family: var(--vl-lab); }
+[data-skin="vellum"] .auth-page :is(.help-topic:hover, .help-topic:focus-visible, .help-link:hover, .help-link:focus-visible) { border-color: var(--vl-head); }
+/* the character creation reached from the lobby: the same, its words in the head ink, its picked toggle filled */
+[data-skin="vellum"] .creation-wizard :is(.wz-card-exp, .wz-seal, .wz-more, .lawful-text p.lawful-warning, .stat-val-display[data-tier="mid"]) { color: var(--vl-head); }
+[data-skin="vellum"] .creation-wizard .wz-card.selected .wz-seal { color: var(--vl-fill); }
+[data-skin="vellum"] .creation-wizard .toggle-btn.active { color: var(--vl-fill-ink); background: var(--vl-fill); border-color: var(--vl-fill); }

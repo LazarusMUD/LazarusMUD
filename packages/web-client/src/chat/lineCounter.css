@@ -1,0 +1,3 @@
+/* The chat limit counter (chat/lineLimit.ts): from 80% of the limit, red past it. Shared with the command line. */
+.line-count { flex: none; font: 400 12px var(--font-mono); color: var(--text-mute); font-variant-numeric: tabular-nums; }
+.line-count.over { color: var(--danger); font-weight: 600; }

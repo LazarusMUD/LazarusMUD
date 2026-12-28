@@ -1,0 +1,14 @@
+# SYS-platform-beta/host-maintenance-restart: one pass of the restart for system updates (systemd *user* unit), started every
+# 60 s by lazarusmud-host-restart.timer. Don't install by hand: deploy/linux/install-host-restart.sh fills in the paths.
+[Unit]
+Description=LazarusMUD restart for system updates, one pass
+
+[Service]
+Type=oneshot
+WorkingDirectory=@REPO@
+Environment=NODE_NO_WARNINGS=1
+ExecStart=@NODE@ deploy/host-restart.mjs tick --env @ENV_FILE@
+# cap: engineering (the countdown is at most 60 minutes, HOSTRESTARTWARN; the pass after a boot waits up to 30 for the game)
+TimeoutStartSec=100min
+StandardOutput=append:@LOG@
+StandardError=append:@LOG@
